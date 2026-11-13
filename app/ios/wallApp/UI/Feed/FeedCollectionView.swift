@@ -27,7 +27,6 @@ class FeedCollectionView: UICollectionViewController {
     
     private var previousScrollToTopCounter = 0
     
-    var nativeAdsCacheManager: NativeAdsCacheManager!
     
     private var paddingHeaderViewState: PaddingHeaderViewState?
     
@@ -51,7 +50,6 @@ class FeedCollectionView: UICollectionViewController {
         self.feedScrollPositionUpdate = feedScrollPositionUpdate
         self.scrollOffsetControllers = scrollOffsetControllers
         self.viewsVisibleListener = viewsVisibleListener
-        self.nativeAdsCacheManager = NativeAdsCacheManager()
         self.highlightCarouselViewState = highlightCarouselViewState
         self.paddingHeaderViewState = paddingHeaderViewState
         if let layout = collectionViewLayout as? StaggeredGridLayout {
@@ -88,7 +86,6 @@ class FeedCollectionView: UICollectionViewController {
         collectionView?.register(CollectionWallpaperFeedPreviewCell.self, forCellWithReuseIdentifier: "CollectionWallpaperFeedPreviewCell")
         collectionView?.register(SpacerViewCell.self, forCellWithReuseIdentifier: "SpacerViewCell")
         collectionView?.register(CarouselViewCell.self, forCellWithReuseIdentifier: "CarouselViewCell")
-        collectionView?.register(NativeAdCollectionViewCell.self, forCellWithReuseIdentifier: "NativeAdCollectionViewCell")
         collectionView?.register(PresetAdViewCell.self, forCellWithReuseIdentifier: "PresetAdViewCell")
         collectionView?.register(ArtistPreviewCell.self, forCellWithReuseIdentifier: "ArtistPreviewCell")
         collectionView?.register(ProfileCuratorCell.self, forCellWithReuseIdentifier: "ProfileCuratorCell")
@@ -108,12 +105,9 @@ class FeedCollectionView: UICollectionViewController {
         
         collectionView?.showsHorizontalScrollIndicator = false
         collectionView?.showsVerticalScrollIndicator = false
-        collectionView?.prefetchDataSource = self
         collectionView.contentInsetAdjustmentBehavior = .never
         
         configureDataSource()
-        
-        nativeAdsCacheManager.prefetchAds(for: feedViews)
     }
     
     func updateContentEdgeInset(top: CGFloat = 0, bottom: CGFloat = 0) {
@@ -180,8 +174,8 @@ class FeedCollectionView: UICollectionViewController {
             }
             
             if let state = viewState as? FeedAdViewState {
-                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "NativeAdCollectionViewCell", for: indexPath) as? NativeAdCollectionViewCell
-                cell?.configureCell(render: self.render, theme: self.theme, fallbackAdViewState: state.fallbackAdViewState, nativeAdsCacheManager: self.nativeAdsCacheManager, index: indexPath.item)
+                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "PresetAdViewCell", for: indexPath) as? PresetAdViewCell
+                cell?.configureCell(render: self.render, theme: self.theme, adViewState: state.fallbackAdViewState)
                 return cell
             }
             
@@ -251,8 +245,6 @@ class FeedCollectionView: UICollectionViewController {
         
         // Apply the snapshot to the data source to update the UI
         dataSource.apply(snapshot, animatingDifferences: false)
-        
-        nativeAdsCacheManager.prefetchAds(for: feedViews)
     }
     
     private func updateThemeChanges() {
@@ -426,21 +418,6 @@ extension FeedCollectionView : StaggerGridLayoutDelegate {
     
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
         return .init(width: view.frame.width, height: 340)
-    }
-    
-}
-
-extension FeedCollectionView: UICollectionViewDataSourcePrefetching {
-    
-    func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
-        indexPaths.forEach { indexPath in
-            let view = feedViews[indexPath.item]
-            let index = indexPath.item
-            if view.viewState is FeedAdViewState {
-                Log.d("[NativeAds] collectionView(): Loading ad at index: \(index)")
-                nativeAdsCacheManager.prefetchAd(for: index)
-            }
-        }
     }
     
 }

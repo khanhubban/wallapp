@@ -108,9 +108,6 @@ kotlin {
 
         iosMain {
             dependencies {
-                // iOS keeps these until Phase 3 (iOS ads removal).
-                implementation(project(":shared:data:ads-admob"))
-                implementation(project(":shared:data:privacymessaging-google"))
                 implementation(project(":shared:data:account-data-firebase"))
                 implementation(project(":shared:data:account-firebase"))
                 implementation(project(":shared:data:remoteconfig-firebase"))

@@ -20,7 +20,6 @@ struct WallApp: App {
   
     private var googleSignInHelper: GoogleSignInHelper = GoogleSignInHelper()
     private var appleSignInHelper: AppleSignInHelper = AppleSignInHelper()
-    private var googleAdInitializer = GoogleAdInitializer()
     
     private var interopModules: InteropModulesIos { InteropModulesIos.shared }
     private var deepLinkManager: DeepLinkManager { interopModules.deepLinkManager }
@@ -129,8 +128,6 @@ struct WallApp: App {
             .onAppear {
                 guard !hasViewAppeared else { return }
                 hasViewAppeared = true
-                print("[Ad] onAppear")
-                self.googleAdInitializer.initialize()
             }
             .onChange(of: router.fullscreenCoverArgument) { argument in
                 if let argument {

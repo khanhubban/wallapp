@@ -6,11 +6,8 @@ import FirebaseCrashlytics
 import FirebaseFirestore
 import FirebaseMessaging
 import FirebaseStorage
-import GoogleMobileAds
 import GoogleSignIn
 import RevenueCat
-import AppTrackingTransparency
-import AdSupport
 
 
 class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate, UNUserNotificationCenterDelegate {

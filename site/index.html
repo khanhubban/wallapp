@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>StillScenes · Calm wallpapers, photographed from orbit</title>
+<meta name="description" content="StillScenes is a calm wallpaper app for iPhone and Android. Earth, photographed from the International Space Station. Free, with no ads.">
+<meta name="theme-color" content="#0a0b0d">
+<meta property="og:title" content="StillScenes">
+<meta property="og:description" content="Calm wallpapers, photographed from orbit. Free, with no ads.">
+<meta property="og:image" content="/img/iss072e757530@2x.webp">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body class="home">
+
+<header class="nav" data-nav>
+  <div class="nav__inner">
+    <a class="brand" href="/"><span class="brand__mark" aria-hidden="true"></span>StillScenes</a>
+    <nav class="pill" aria-label="Main">
+      <a href="#how" data-spy="how">How it works</a>
+      <a href="#try" data-spy="try">Try one on</a>
+      <a href="#collection" data-spy="collection">Collection</a>
+      <a href="/support/">Support</a>
+    </nav>
+    <span class="soon">Coming soon</span>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Hero: floating cards that fly in, follow the pointer and drift apart on scroll -->
+  <section class="hero" data-hero>
+    <canvas class="stars" data-stars aria-hidden="true"></canvas>
+    <div class="float" aria-hidden="true">
+      <div class="card c1" style="--depth:28;--speed:.35;--i:0"><img src="/img/iss074e0491096.webp" alt="" fetchpriority="high"></div>
+      <div class="card c2" style="--depth:14;--speed:.18;--i:3"><img src="/img/iss069e060929.webp" alt=""></div>
+      <div class="card c3" style="--depth:8;--speed:.10;--i:5"><img src="/img/iss069e005471.webp" alt=""></div>
+      <div class="card c4" style="--depth:30;--speed:.38;--i:1"><img src="/img/iss043e093710.webp" alt="" fetchpriority="high"></div>
+      <div class="card c5" style="--depth:16;--speed:.2;--i:4"><img src="/img/iss074e0603585.webp" alt=""></div>
+      <div class="card c6" style="--depth:9;--speed:.12;--i:6"><img src="/img/iss070e025882.webp" alt=""></div>
+      <div class="card c7" style="--depth:6;--speed:.07;--i:2"><img src="/img/iss073e0516005.webp" alt=""></div>
+      <div class="card c8" style="--depth:6;--speed:.07;--i:2"><img src="/img/iss072e757530.webp" alt=""></div>
+    </div>
+    <div class="hero__copy">
+      <span class="eyebrow rise" style="--i:0">New collection · From Orbit</span>
+      <h1>
+        <span class="line"><span style="--i:1">The quiet side</span></span>
+        <span class="line"><span style="--i:2">of your <em>phone.</em></span></span>
+      </h1>
+      <p class="rise" style="--i:3">Calm, scenic wallpapers, starting with Earth as astronauts see it from the International Space Station.</p>
+      <div class="hero__meta rise" style="--i:4">
+        <span class="tag">Free</span>
+        <span class="tag">No ads</span>
+        <span class="tag">iPhone &amp; Android · coming soon</span>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#manifesto" aria-label="Scroll down"><span></span></a>
+  </section>
+
+  <!-- 2. Statement: words light up as you scroll -->
+  <section class="manifesto" id="manifesto" data-manifesto>
+    <p class="manifesto__text" data-words>Your phone is the first thing you see in the morning and the last thing you see at night. It should feel like a window, not a billboard.</p>
+  </section>
+
+  <!-- 3. How it works: the phone stays put while the steps change -->
+  <section class="story" id="how" data-story style="--steps:4">
+    <div class="story__sticky">
+      <div class="story__copy">
+        <p class="kicker">How it works</p>
+        <ol class="story__steps">
+          <li class="story__step" data-step="0"><span class="story__num">01</span><h3>Find a scene</h3><p>Browse calm collections, starting with Earth from orbit. More are on the way.</p></li>
+          <li class="story__step" data-step="1"><span class="story__num">02</span><h3>Look closer</h3><p>Open any wallpaper full screen to see every detail before you choose.</p></li>
+          <li class="story__step" data-step="2"><span class="story__num">03</span><h3>Save it in one tap</h3><p>It downloads at full 1440 × 3120 resolution, sharp on the largest phones.</p></li>
+          <li class="story__step" data-step="3"><span class="story__num">04</span><h3>Make it yours</h3><p>On Android, StillScenes sets it for you. On iPhone, it's two taps away in Photos.</p></li>
+        </ol>
+        <div class="story__dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+
+      <div class="story__stage" aria-hidden="true">
+        <div class="phone phone--story">
+          <div class="phone__screen">
+            <span class="phone__island"></span>
+            <!-- screen 0: browse grid -->
+            <div class="scr scr--grid" data-screen="0">
+              <div class="scr__bar">From Orbit</div>
+              <div class="scr__grid">
+                <img src="/img/iss074e0491096.webp" alt=""><img src="/img/iss069e060929.webp" alt="">
+                <img src="/img/iss072e757530.webp" alt=""><img src="/img/iss074e0603585.webp" alt="">
+                <img src="/img/iss069e005471.webp" alt=""><img src="/img/iss048e028394.webp" alt="">
+              </div>
+            </div>
+            <!-- screen 1: full view -->
+            <div class="scr scr--full" data-screen="1"><img src="/img/iss072e757530@2x.webp" alt="" loading="lazy"><span class="scr__label">Orbital Sunset<small>Don Pettit / NASA</small></span></div>
+            <!-- screen 2: saved -->
+            <div class="scr scr--full" data-screen="2"><img src="/img/iss072e757530@2x.webp" alt="" loading="lazy"><span class="toast"><b>✓</b> Saved to Photos</span></div>
+            <!-- screen 3: lock screen -->
+            <div class="scr scr--full" data-screen="3"><img src="/img/iss072e757530@2x.webp" alt="" loading="lazy"><span class="phone__date">Fri 14 November</span><span class="phone__time">9:41</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Try one on: pick a scene, it sweeps across the phone -->
+  <section class="section try" id="try">
+    <div class="wrap try__grid">
+      <div class="try__copy" data-reveal>
+        <p class="kicker">Try one on</p>
+        <h2 class="h2">Pick a view.</h2>
+        <p class="lede">Tap a scene to see it on the phone.</p>
+        <div class="seg" role="group" aria-label="Screen">
+          <button type="button" class="seg__btn" aria-pressed="true" data-mode="lock">Lock screen</button>
+          <button type="button" class="seg__btn" aria-pressed="false" data-mode="home">Home screen</button>
+        </div>
+        <div class="swatches" role="group" aria-label="Wallpapers" data-swatches>
+          <button type="button" class="swatch" aria-pressed="true" data-src="iss072e757530" data-label="Orbital Sunset" data-credit="Don Pettit / NASA"><img src="/img/iss072e757530.webp" alt="Orbital Sunset"></button>
+          <button type="button" class="swatch" aria-pressed="false" data-src="iss074e0491096" data-label="Aurora Under the Milky Way" data-credit="Chris Williams / NASA"><img src="/img/iss074e0491096.webp" alt="Aurora Under the Milky Way"></button>
+          <button type="button" class="swatch" aria-pressed="false" data-src="iss069e060929" data-label="Turquoise Bahamas" data-credit="NASA"><img src="/img/iss069e060929.webp" alt="Turquoise Bahamas"></button>
+          <button type="button" class="swatch" aria-pressed="false" data-src="iss074e0603585" data-label="Himalayan Glaciers" data-credit="Jessica Meir / NASA"><img src="/img/iss074e0603585.webp" alt="Himalayan Glaciers"></button>
+          <button type="button" class="swatch" aria-pressed="false" data-src="iss069e005471" data-label="Richat Structure, Mauritania" data-credit="NASA"><img src="/img/iss069e005471.webp" alt="Richat Structure, Mauritania"></button>
+          <button type="button" class="swatch" aria-pressed="false" data-src="iss043e093710" data-label="Orbital Sunrise" data-credit="Terry Virts / NASA"><img src="/img/iss043e093710.webp" alt="Orbital Sunrise"></button>
+        </div>
+        <p class="try__now" aria-live="polite" data-now><b>Orbital Sunset</b> · Don Pettit / NASA</p>
+      </div>
+      <div class="try__stage" data-reveal style="--i:1">
+        <div class="phone phone--try is-lock" data-try-phone>
+          <div class="phone__screen" data-try-screen>
+            <span class="phone__island"></span>
+            <img class="layer" src="/img/iss072e757530@2x.webp" alt="">
+            <span class="phone__date">Fri 14 November</span>
+            <span class="phone__time">9:41</span>
+            <div class="homegrid" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <div class="dock"><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Collection: two endless rows drifting in opposite directions -->
+  <section class="section collection" id="collection">
+    <div class="wrap center" data-reveal>
+      <p class="kicker">From Orbit</p>
+      <h2 class="h2">The whole planet,<br>one screen at a time.</h2>
+      <p class="lede">Hover a row to pause it.</p>
+    </div>
+    <div class="marquee" data-marquee>
+      <div class="marquee__row">
+        <div class="marquee__track">
+          <figure class="mtile"><img src="/img/iss058e007722.webp" alt="Sunlight glinting on the Atlantic" loading="lazy"><figcaption>Sunglint on the Atlantic<span>NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss071e378517.webp" alt="Kilimanjaro above the clouds" loading="lazy"><figcaption>Kilimanjaro above the Clouds<span>NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss075e0088834.webp" alt="Lago San Martín, Patagonia" loading="lazy"><figcaption>Lago San Martín, Patagonia<span>Jessica Meir / NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss048e028394.webp" alt="Noctilucent clouds above the horizon" loading="lazy"><figcaption>Noctilucent Clouds<span>Jeff Williams / NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss069e004762.webp" alt="Wadis of Yemen" loading="lazy"><figcaption>Wadis of Yemen<span>Woody Hoburg / NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss073e0516005.webp" alt="Milky Way over Earth" loading="lazy"><figcaption>Milky Way over Earth<span>NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss070e025882.webp" alt="Great Barrier Reef" loading="lazy"><figcaption>Great Barrier Reef<span>NASA</span></figcaption></figure>
+        </div>
+      </div>
+      <div class="marquee__row marquee__row--rev">
+        <div class="marquee__track">
+          <figure class="mtile"><img src="/img/iss071e365062.webp" alt="Acklins Island, Bahamas" loading="lazy"><figcaption>Acklins Island, Bahamas<span>Mike Barratt / NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss063e002730.webp" alt="Rhine–Meuse Delta" loading="lazy"><figcaption>Rhine–Meuse Delta<span>Christopher Cassidy / NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss074e0312817.webp" alt="Cosigüina Volcano, Nicaragua" loading="lazy"><figcaption>Cosigüina Volcano, Nicaragua<span>Chris Williams / NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss072e397228.webp" alt="Brahmaputra River" loading="lazy"><figcaption>Brahmaputra River<span>NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss069e005471.webp" alt="Richat Structure, Mauritania" loading="lazy"><figcaption>Richat Structure, Mauritania<span>NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss074e0603585.webp" alt="Himalayan Glaciers" loading="lazy"><figcaption>Himalayan Glaciers<span>Jessica Meir / NASA</span></figcaption></figure>
+          <figure class="mtile"><img src="/img/iss069e060929.webp" alt="Turquoise Bahamas" loading="lazy"><figcaption>Turquoise Bahamas<span>NASA</span></figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Why -->
+  <section class="section" id="why">
+    <div class="wrap">
+      <p class="kicker" data-reveal>Why StillScenes</p>
+      <h2 class="h2" data-reveal style="--i:1">A wallpaper app<br>that stays out of the way.</h2>
+      <div class="trio">
+        <div class="promise" data-reveal style="--i:2">
+          <div class="promise__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div>
+          <h3>No ads</h3>
+          <p>No banners, no videos to watch before you can download, and no tracking across other apps.</p>
+        </div>
+        <div class="promise" data-reveal style="--i:3">
+          <div class="promise__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 5.5h4"/></svg></div>
+          <h3>Sharp on any phone</h3>
+          <p>Wallpapers download at 1440 × 3120, enough for the largest phone screens.</p>
+        </div>
+        <div class="promise" data-reveal style="--i:4">
+          <div class="promise__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/><circle cx="12" cy="8" r="4"/></svg></div>
+          <h3>Every photo credited</h3>
+          <p>When we know the astronaut who took a photo, their name appears next to it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Closing: the horizon rises as you arrive -->
+  <section class="closing" data-closing>
+    <div class="closing__bg" aria-hidden="true"><img src="/img/iss043e093710@2x.webp" alt="" loading="lazy"></div>
+    <div class="wrap">
+      <p class="kicker" data-reveal>Coming soon</p>
+      <h2 class="h2" data-reveal style="--i:1">Coming to the App Store<br>and Google Play.</h2>
+      <p class="lede" data-reveal style="--i:2">Questions in the meantime? <a href="/support/">Visit support</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__row">
+      <a class="brand" href="/"><span class="brand__mark" aria-hidden="true"></span>StillScenes</a>
+      <div class="footer__links">
+        <a href="/support/">Support</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </div>
+    </div>
+    <p class="footer__credit">Photographs courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. NASA does not endorse StillScenes. © 2026 StillScenes.</p>
+  </div>
+</footer>
+
+</body>
+</html>

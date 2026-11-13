@@ -1,0 +1,15 @@
+{
+  // StillScenes marketing site: static files only, no Worker code.
+  "name": "stillscenes-site",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "stillscenes.app", "custom_domain": true },
+    { "pattern": "www.stillscenes.app", "custom_domain": true }
+  ],
+  "workers_dev": false
+}

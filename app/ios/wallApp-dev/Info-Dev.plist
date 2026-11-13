@@ -9,8 +9,6 @@
 		<key>rewardAdUnitId</key>
 		<string>ca-app-pub-3940256099942544/1712485313</string>
 	</dict>
-	<key>AppStoreID</key>
-	<string>6480510347</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleIcons</key>
@@ -152,14 +150,14 @@
 		<dict>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>com.googleusercontent.apps.809386236419-9s0tuj6dft86cpu3072falreivuql6gg</string>
+				<string>com.googleusercontent.apps.809386236419-o7cj0o9alj296tp40m0se2tjjte5fko9</string>
 			</array>
 		</dict>
 	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>GIDClientID</key>
-	<string>com.example.wallpapers.appstore.development</string>
+	<string>809386236419-o7cj0o9alj296tp40m0se2tjjte5fko9.apps.googleusercontent.com</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

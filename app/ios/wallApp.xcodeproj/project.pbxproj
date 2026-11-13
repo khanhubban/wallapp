@@ -43,6 +43,7 @@
 		46CC992D2CF882F4009AFC2D /* BottomSheetHostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CC992B2CF882F4009AFC2D /* BottomSheetHostingController.swift */; };
 		46DECF462C5A65CD0003B5B9 /* heart_small.json in Resources */ = {isa = PBXBuildFile; fileRef = 46DECF452C5A65CD0003B5B9 /* heart_small.json */; };
 		46DECF472C5A65CD0003B5B9 /* heart_small.json in Resources */ = {isa = PBXBuildFile; fileRef = 46DECF452C5A65CD0003B5B9 /* heart_small.json */; };
+		4C83DD4D3EA508BBFD7B4CC6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F6E5E8E61AFB9A762827BFA0 /* PrivacyInfo.xcprivacy */; };
 		819B41982E448C7FFEFCF6D9 /* Pods_wallApp_dev.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 905A36339E34AF7C857ABEC7 /* Pods_wallApp_dev.framework */; };
 		9D343EC42CB2E8CE00B2B041 /* ic_ad_free.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D343EC32CB2E8CE00B2B041 /* ic_ad_free.png */; };
 		9D343EC52CB2E8CE00B2B041 /* ic_ad_free.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D343EC32CB2E8CE00B2B041 /* ic_ad_free.png */; };
@@ -597,6 +598,7 @@
 		9DA237BB2B62F510006EFD58 /* montserrat_medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9DA237BA2B62F510006EFD58 /* montserrat_medium.ttf */; };
 		9DBCA5672C9B3CD900F82261 /* photos_app_icon_apple.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DBCA5662C9B3CD900F82261 /* photos_app_icon_apple.png */; };
 		9DBCA5682C9B3CD900F82261 /* photos_app_icon_apple.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DBCA5662C9B3CD900F82261 /* photos_app_icon_apple.png */; };
+		9DD347677CA620BE9D4AD15E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F6E5E8E61AFB9A762827BFA0 /* PrivacyInfo.xcprivacy */; };
 		9DE05D0A2B6A2C2600205704 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE05D092B6A2C2600205704 /* AppDelegate.swift */; };
 		9DE2C4F12B849152005F23CF /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9DE2C4F02B849152005F23CF /* StoreKit.framework */; };
 		9DEEC8122C2A6DDF004E47FE /* app_icon_citrus.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DEEC80E2C2A6DDF004E47FE /* app_icon_citrus.png */; };
@@ -986,6 +988,7 @@
 		ED58C118F1D59C4097654199 /* Pods-wallApp-dev.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp-dev.debug.xcconfig"; path = "Target Support Files/Pods-wallApp-dev/Pods-wallApp-dev.debug.xcconfig"; sourceTree = "<group>"; };
 		ED78DD64E603E70A7AE33B0B /* Pods-wallApp-wallAppUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp-wallAppUITests.release.xcconfig"; path = "Target Support Files/Pods-wallApp-wallAppUITests/Pods-wallApp-wallAppUITests.release.xcconfig"; sourceTree = "<group>"; };
 		F6D20EFEEBEF45C2D514A9EF /* Pods-wallApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp.debug.xcconfig"; path = "Target Support Files/Pods-wallApp/Pods-wallApp.debug.xcconfig"; sourceTree = "<group>"; };
+		F6E5E8E61AFB9A762827BFA0 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1648,6 +1651,7 @@
 				9D4C41C82CE436BD00CB950F /* SystemPhoto */,
 				9D4C425C2CE436C000CB950F /* UI */,
 				9D4C43652CE436C200CB950F /* Util */,
+				F6E5E8E61AFB9A762827BFA0 /* PrivacyInfo.xcprivacy */,
 			);
 			path = wallApp;
 			sourceTree = "<group>";
@@ -2019,6 +2023,7 @@
 				9DF1D49A2E6681BD00851872 /* ic_plus_on_background.png in Resources */,
 				9DF1D49B2E6681BD00851872 /* ic_plus_circle_outline.png in Resources */,
 				9DEEC8152C2A6DDF004E47FE /* app_icon_ivory.png in Resources */,
+				9DD347677CA620BE9D4AD15E /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2136,6 +2141,7 @@
 				9DFD07202CA6BC4500FE2DB3 /* ic_ai_enhanced.png in Resources */,
 				9DFD07212CA6BC4500FE2DB3 /* ic_ai_enhanced_circle_outline.png in Resources */,
 				9DEEC8292C2B5553004E47FE /* app_icon_celebration_dev.png in Resources */,
+				4C83DD4D3EA508BBFD7B4CC6 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3063,11 +3069,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = wallApp/wallApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"wallApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FJ2SN4S3GL;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -3075,12 +3081,11 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp/Info-Prod.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "($CFBundleDisplayName)";
+				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "($NSUserTrackingUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3097,7 +3102,7 @@
 					"-framework",
 					WallApp,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.Wallapp;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -3118,10 +3123,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = wallApp/wallApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"wallApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FJ2SN4S3GL;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -3129,12 +3134,11 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp/Info-Prod.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "($CFBundleDisplayName)";
+				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "($NSUserTrackingUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3151,7 +3155,7 @@
 					"-framework",
 					WallApp,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.Wallapp;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -3170,12 +3174,12 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.wallapp.wallAppTests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -3190,12 +3194,12 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.wallapp.wallAppTests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -3209,11 +3213,11 @@
 			baseConfigurationReference = 5658AA4D98B516D7E1082660 /* Pods-wallApp-wallAppUITests.debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.wallapp.wallAppUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -3227,11 +3231,11 @@
 			baseConfigurationReference = ED78DD64E603E70A7AE33B0B /* Pods-wallApp-wallAppUITests.release.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.wallapp.wallAppUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -3248,11 +3252,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = wallApp/wallApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"wallApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FJ2SN4S3GL;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -3260,12 +3264,11 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp-dev/Info-Dev.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "($CFBundleDisplayName)";
+				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "($NSUserTrackingUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3282,7 +3285,7 @@
 					"-framework",
 					WallApp,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.development.Wallapp;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -3299,10 +3302,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = wallApp/wallApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"wallApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FJ2SN4S3GL;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -3310,12 +3313,11 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp-dev/Info-Dev.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "($CFBundleDisplayName)";
+				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "($NSUserTrackingUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3332,7 +3334,7 @@
 					"-framework",
 					WallApp,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.development.Wallapp;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;

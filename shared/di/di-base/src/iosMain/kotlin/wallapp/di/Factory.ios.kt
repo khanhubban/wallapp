@@ -169,7 +169,7 @@ object FactoryIos : FactoryCommon() {
     }
 
     fun applicationId(scope: Scope): String {
-        return "com.wallapp.example"
+        return platform.Foundation.NSBundle.mainBundle.bundleIdentifier ?: "app.stillscenes"
     }
 
     override fun appNavigator(scope: Scope): AppNavigator {

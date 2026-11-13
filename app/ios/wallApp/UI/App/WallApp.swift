@@ -121,7 +121,6 @@ struct WallApp: App {
                 }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-                AdTrackingTransparencyInitializer.shared.initialize()
                 interopModules.appLifecycleManager.appCameToForeground()
             }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in

@@ -1,4 +1,3 @@
-"CFBundleDisplayName" = "WallAppD";
-"NSPhotoLibraryAddUsageDescription" = "Allows app to save images to Photos so you can set them as your wallpaper";
-"NSPhotoLibraryUsageDescription" = "Allows app to save images to Photos so you can set them as your wallpaper";
-"NSUserTrackingUsageDescription" = "This identifier will be used to deliver personalized ads to you.";
+"CFBundleDisplayName" = "StillScenes Dev";
+"NSPhotoLibraryAddUsageDescription" = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+"NSPhotoLibraryUsageDescription" = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";

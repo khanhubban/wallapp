@@ -605,6 +605,7 @@
 		9DFD07222CA6BC4500FE2DB3 /* ic_ai_enhanced.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DFD071E2CA6BC4500FE2DB3 /* ic_ai_enhanced.png */; };
 		9DFD07232CA6BC4500FE2DB3 /* ic_ai_enhanced_circle_outline.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DFD071F2CA6BC4500FE2DB3 /* ic_ai_enhanced_circle_outline.png */; };
 		9DFE4E9C2ADE43D500FF4202 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DFE4E9B2ADE43D500FF4202 /* ContentView.swift */; };
+		BD0278C355857599B12F78DD /* ScreenTourUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E41EDDB80816BBDFD26A6E5A /* ScreenTourUITests.swift */; };
 		C54C04DCD374C079119ECC96 /* PresetAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A7F8E7EBE969CCA75F7D36 /* PresetAdView.swift */; };
 		D420CD75B7AFD54FAA55778A /* Pods_wallAppTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2260013AF4C12170BC12FEBB /* Pods_wallAppTests.framework */; };
 		F4A5802750F5BDA0E6BFDB11 /* Pods_wallApp_wallAppUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10E9FD9E8CBDB8377AABCBB /* Pods_wallApp_wallAppUITests.framework */; };
@@ -955,6 +956,7 @@
 		B10E9FD9E8CBDB8377AABCBB /* Pods_wallApp_wallAppUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_wallApp_wallAppUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		C50362FE335679B06039600D /* Pods_wallApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_wallApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E0F5E2CEBC5C32A83CAEA653 /* Pods-wallAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallAppTests.debug.xcconfig"; path = "Target Support Files/Pods-wallAppTests/Pods-wallAppTests.debug.xcconfig"; sourceTree = "<group>"; };
+		E41EDDB80816BBDFD26A6E5A /* ScreenTourUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenTourUITests.swift; sourceTree = "<group>"; };
 		ED58C118F1D59C4097654199 /* Pods-wallApp-dev.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp-dev.debug.xcconfig"; path = "Target Support Files/Pods-wallApp-dev/Pods-wallApp-dev.debug.xcconfig"; sourceTree = "<group>"; };
 		ED78DD64E603E70A7AE33B0B /* Pods-wallApp-wallAppUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp-wallAppUITests.release.xcconfig"; path = "Target Support Files/Pods-wallApp-wallAppUITests/Pods-wallApp-wallAppUITests.release.xcconfig"; sourceTree = "<group>"; };
 		F6D20EFEEBEF45C2D514A9EF /* Pods-wallApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp.debug.xcconfig"; path = "Target Support Files/Pods-wallApp/Pods-wallApp.debug.xcconfig"; sourceTree = "<group>"; };
@@ -1621,6 +1623,7 @@
 			children = (
 				9D57DDC32A0B0F7400680ABD /* wallAppUITests.swift */,
 				9D57DDC52A0B0F7400680ABD /* wallAppUITestsLaunchTests.swift */,
+				E41EDDB80816BBDFD26A6E5A /* ScreenTourUITests.swift */,
 			);
 			path = wallAppUITests;
 			sourceTree = "<group>";
@@ -2569,6 +2572,7 @@
 			files = (
 				9D57DDC42A0B0F7400680ABD /* wallAppUITests.swift in Sources */,
 				9D57DDC62A0B0F7400680ABD /* wallAppUITestsLaunchTests.swift in Sources */,
+				BD0278C355857599B12F78DD /* ScreenTourUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

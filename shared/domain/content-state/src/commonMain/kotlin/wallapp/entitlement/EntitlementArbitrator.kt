@@ -6,6 +6,7 @@ import wallapp.content.model.Id
 import wallapp.content.model.WallpaperItem
 import wallapp.content.model.WallpaperRemix
 import wallapp.data.entitlement.EntitlementState
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.purchase.CollectionBillingSkuSpec
 import wallapp.data.purchase.Purchasable
 import wallapp.license.state.LicenseStateType
@@ -57,6 +58,11 @@ object EntitlementArbitrator {
 
         if (isRewardUnlocked) {
             return EntitlementState.UnlockedReward
+        }
+
+        // FreeLaunch: everything is HD-unlocked; billing returns in 1.1.
+        if (FreeLaunch.ENABLED) {
+            return EntitlementState.UnlockedFreeHd
         }
 
         if (isInCollection) {

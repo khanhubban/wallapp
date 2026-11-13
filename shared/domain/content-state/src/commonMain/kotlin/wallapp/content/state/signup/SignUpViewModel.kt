@@ -1,5 +1,6 @@
 package wallapp.content.state.signup
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -30,7 +31,8 @@ class SignUpViewModel(
         return viewStateFactory.createSignUpViewState(
             googleSignInButtonViewState = signInViewModel.googleSignInButtonViewState,
             appleSignInButtonViewState = signInViewModel.appleSignInButtonViewState,
-            showUpgradeButton = true,
+            // FreeLaunch: no "Join Plus" on sign-up.
+            showUpgradeButton = !FreeLaunch.ENABLED,
         ) {
             
         }

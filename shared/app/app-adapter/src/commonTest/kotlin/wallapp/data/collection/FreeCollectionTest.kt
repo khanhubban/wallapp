@@ -9,6 +9,7 @@ import wallapp.content.model.WallpaperCategory
 import wallapp.content.model.WallpaperCategoryType
 import wallapp.content.model.WallpaperRemixMock
 import wallapp.content.model.WallpaperRemixPreviewImages
+import wallapp.data.entitlement.FreeLaunch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -73,7 +74,8 @@ class FreeCollectionTest {
             isFree = false,
         )
 
-        assertFalse(state.isUnlocked)
+        // FreeLaunch: every collection is unlocked while the switch is on; billing returns in 1.1.
+        assertEquals(FreeLaunch.ENABLED, state.isUnlocked)
     }
 
     @Test fun paidCollection_unlocksOnPurchaseOrSubscription() {

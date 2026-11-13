@@ -1,5 +1,6 @@
 package wallapp.data.collection
 
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.content.model.Id.CollectionId
 
 data class CollectionConnectionState(
@@ -10,5 +11,6 @@ data class CollectionConnectionState(
     val isFree: Boolean = false,
 ) {
     val isUnlocked: Boolean
-        get() = isFree || isPurchased == true || isUnlockedViaSubscription == true
+        // FreeLaunch: all collections are unlocked; billing returns in 1.1.
+        get() = FreeLaunch.ENABLED || isFree || isPurchased == true || isUnlockedViaSubscription == true
 }

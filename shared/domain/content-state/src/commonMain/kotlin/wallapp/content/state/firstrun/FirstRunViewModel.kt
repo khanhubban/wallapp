@@ -1,5 +1,6 @@
 package wallapp.content.state.firstrun
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -117,7 +118,8 @@ class FirstRunViewModel(
             showAcceptedTermsShimmer = showAcceptedTermsShimmer.value,
             continueEventHandler = createContinueViewEventHandler(),
             isShowSocialButton = isShowSocialButton,
-            showUpgradeButton = !isSubscriber,
+            // FreeLaunch: no "Join Plus" on the welcome screen.
+            showUpgradeButton = !FreeLaunch.ENABLED && !isSubscriber,
             skipOnClick = skipOnClick,
         )
     }

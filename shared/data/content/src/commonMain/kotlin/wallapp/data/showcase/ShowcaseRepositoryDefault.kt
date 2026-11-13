@@ -1,5 +1,6 @@
 package wallapp.data.showcase
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -175,7 +176,8 @@ class ShowcaseRepositoryDefault(
 
     private val plusHighlights: Flow<List<Highlight>> =
         showPlus.map { showPlus ->
-            if (!showPlus) {
+            // FreeLaunch: no Plus card in the Explore carousel.
+            if (!showPlus && !FreeLaunch.ENABLED) {
                 listOf(
                     PlusHighlight(
                         upgradePlusImage = imageRepository.plusHighlightBackground,

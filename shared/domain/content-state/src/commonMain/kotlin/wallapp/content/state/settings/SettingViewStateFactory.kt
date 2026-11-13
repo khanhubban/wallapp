@@ -1,5 +1,6 @@
 package wallapp.content.state.settings
 
+import wallapp.data.entitlement.FreeLaunch
 import androidx.compose.ui.unit.dp
 import io.ktor.http.quote
 import kotlinx.coroutines.CoroutineScope
@@ -471,7 +472,8 @@ class SettingViewStateFactory(
         get() = licenseState.licenseStateType
 
     private val SubscriptionPlan?.lockedImage: Image?
-        get() = this?.let {
+        // FreeLaunch: app icons are all unlocked (no lock badge, no paywall).
+        get() = if (FreeLaunch.ENABLED) null else this?.let {
             val licenseStateType = licenseStateType.value
             when (it) {
                 SubscriptionPlan.PlusBasic -> {

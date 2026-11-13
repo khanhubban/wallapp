@@ -1,5 +1,6 @@
 package wallapp.view
 
+import wallapp.data.entitlement.FreeLaunch
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -466,8 +467,9 @@ class ViewStateFactoryDefault(
                     onChangedEvent = viewEventFactory.createReceiveNewsletter(),
                 )
             },
-            settingViewStateFactory.spacerSection,
-            restorePurchases,
+            // FreeLaunch: nothing to restore; hide the setting.
+            if (FreeLaunch.ENABLED) null else settingViewStateFactory.spacerSection,
+            if (FreeLaunch.ENABLED) null else restorePurchases,
         )
             .filterNotNull()
             .toMutableList()
@@ -587,7 +589,8 @@ class ViewStateFactoryDefault(
         val welcomeLabel = TextDisplay(strings.welcomeLabel)
         val skipLabel = TextStyleSubheading(strings.skipForNow)
 
-        val upgradeButton = if (showUpgradeButton) {
+        // FreeLaunch: never build the Join Plus button.
+        val upgradeButton = if (showUpgradeButton && !FreeLaunch.ENABLED) {
             createUpgradeButtonViewState(
                 showFullLabel = true,
                 heroSize = true,
@@ -1339,7 +1342,8 @@ class ViewStateFactoryDefault(
         } else {
             strings.accountSignInInstructions
         }
-        val upgradeButton = if (showPurchasePlusUi) {
+        // FreeLaunch: no Plus purchase UI in the profile header.
+        val upgradeButton = if (showPurchasePlusUi && !FreeLaunch.ENABLED) {
             menuItemFactory.createPlusButton()
         } else {
             null

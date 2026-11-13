@@ -1,5 +1,6 @@
 package wallapp.data.content
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -394,7 +395,8 @@ class ContentRepositoryDefault(
                 purchaseRecord = purchaseRecord,
                 isFree = collection.isFree,
             )
-            val showAdFreeCollectionLockedInfo = licenseState is LicenseStateType.AdFree
+            // FreeLaunch: never show the Plus/ad-free locked info (collections are unlocked anyway).
+            val showAdFreeCollectionLockedInfo = !FreeLaunch.ENABLED && licenseState is LicenseStateType.AdFree
                     && !connectionState.isUnlocked
 
             CollectionState(

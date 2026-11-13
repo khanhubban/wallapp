@@ -1,5 +1,6 @@
 package wallapp.data.showcase
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -62,7 +63,8 @@ class ShowcaseRepositoryHighlightsConfigDefault(
 
     override val showPlus: StateFlow<Boolean>
         get() = licenseState.licenseStateType
-            .map { it.isLicensedAny() }
+            // FreeLaunch: report "Plus shown/owned" so the Explore upgrade card never appears.
+            .map { FreeLaunch.ENABLED || it.isLicensedAny() }
             .stateIn(
                 coroutineScopeMain,
                 SharingStarted.Lazily,

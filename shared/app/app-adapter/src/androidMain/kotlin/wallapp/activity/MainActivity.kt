@@ -105,9 +105,6 @@ class MainActivity : FragmentActivity() {
             }
         }
 
-        privacyMessagingManager.consentGather(uiControllerAndroid) { _ ->
-        }
-
         signInProviderController.signInNavigationEvents.collectIn(lifecycleScope) {
             if (it == SignInNavigationEvent.NavigateToGoogleSignIn) {
                 startActivityForResult(googleSignInClient.signInIntent, GOOGLE_SIGN_IN_REQUEST_CODE)

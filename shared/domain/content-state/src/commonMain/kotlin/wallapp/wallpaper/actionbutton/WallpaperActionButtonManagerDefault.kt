@@ -273,13 +273,18 @@ class WallpaperActionButtonManagerDefault(
                     if (staticWallpaperSize != StaticWallpaperSize.FullResolution) {
                         Log.w("Static wallpaper size must be FullResolution if the wallpaper is not unlocked.")
                     }
-                    require(remainingAds != 0) { "Remaining ads should not be 0 if the wallpaper is not unlocked" }
-                    require(showRewardAd != null) { "showRewardAd should not be null for displaying ads." }
-                    wallpaperActionButtonMapper.mapWatchRewardAdButtonState(
-                        wallpaperId = wallpaperId,
-                        remainingAds = remainingAds,
-                        showRewardAd = showRewardAd,
-                    )
+                    if (remainingAds == 0 || showRewardAd == null) {
+                        // No reward ads available (e.g. builds without an ads SDK): fail safe with
+                        // the locked/upgrade button instead of crashing or showing a dead button.
+                        Log.w("Reward ad unavailable for a locked wallpaper; showing the upgrade button.")
+                        wallpaperActionButtonMapper.mapPlusButtonState(wallpaperId)
+                    } else {
+                        wallpaperActionButtonMapper.mapWatchRewardAdButtonState(
+                            wallpaperId = wallpaperId,
+                            remainingAds = remainingAds,
+                            showRewardAd = showRewardAd,
+                        )
+                    }
                 }
             }
 
@@ -385,13 +390,18 @@ class WallpaperActionButtonManagerDefault(
                     if (staticWallpaperSize != StaticWallpaperSize.FullResolution) {
                         Log.w("Static wallpaper size must be FullResolution if the wallpaper is not unlocked.")
                     }
-                    require(remainingAds != 0) { "Remaining ads should not be 0 if the wallpaper is not unlocked" }
-                    require(showRewardAd != null) { "showRewardAd should not be null for displaying ads." }
-                    wallpaperActionButtonMapper.mapWatchRewardAdButtonState(
-                        wallpaperId = wallpaperId,
-                        remainingAds = remainingAds,
-                        showRewardAd = showRewardAd,
-                    )
+                    if (remainingAds == 0 || showRewardAd == null) {
+                        // No reward ads available (e.g. builds without an ads SDK): fail safe with
+                        // the locked/upgrade button instead of crashing or showing a dead button.
+                        Log.w("Reward ad unavailable for a locked wallpaper; showing the upgrade button.")
+                        wallpaperActionButtonMapper.mapPlusButtonState(wallpaperId)
+                    } else {
+                        wallpaperActionButtonMapper.mapWatchRewardAdButtonState(
+                            wallpaperId = wallpaperId,
+                            remainingAds = remainingAds,
+                            showRewardAd = showRewardAd,
+                        )
+                    }
                 }
             }
         }

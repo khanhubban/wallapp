@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import androidx.lifecycle.ViewModelProvider
 import org.koin.core.module.Module
 import org.koin.dsl.module
-import wallapp.ads.inline.support.InlineAdConfigFactoryAdMob
 import wallapp.appicon.AppIconManagerAndroid
 import wallapp.application.ApplicationLifecycleObserver
 import wallapp.apprestarter.AppRestarter
@@ -52,7 +51,6 @@ import wallapp.pixel.view.ViewRenderer
 import wallapp.preferences.SharedPreferencesUpgrader
 import wallapp.preferences.SharedPreferencesUpgraderNoOp
 import wallapp.prefs.DevicePreferenceStorage
-import wallapp.privacymessaging.PrivacyMessagingManagerGoogleAndroid
 import wallapp.process.Process
 import wallapp.process.bus.ProcessBusAidl
 import wallapp.process.bus.ProcessBusIntraBroadcast
@@ -112,7 +110,6 @@ val AppPlatformModule: Module = module {
     single<InAppBrowserManagerAndroid> { InAppBrowserManagerAndroid(get(), get(), get()) }
     single<InAppReviewManagerAndroid> { InAppReviewManagerAndroid(get(), get(), get(NamedScope.CoroutineScopeMain), get(NamedScope.CoroutineScopeIo)) }
     single<InAppUpdateChecker> { InAppUpdateCheckerRemoteConfig(get(), get(), get(NamedScope.CoroutineScopeMain)) }
-    single<InlineAdConfigFactoryAdMob> { InlineAdConfigFactoryAdMob(get(), get(), get(NamedScope.LazyInlineAdConfigFactory)) }
     single<InstantAppManagerSystem> { InstantAppManagerSystem(get()) }
     single<Intent>(NamedScope.MainAppIntent) { FactoryAndroid.appMainIntent(this) }
     single<LanguageRepository> { LanguageRepositoryAndroid(get()) }
@@ -122,7 +119,6 @@ val AppPlatformModule: Module = module {
     single<NetworkStateAndroid> { NetworkStateAndroid(get(), get(), get()) }
     single<PermissionsProvider> { PermissionsProviderSystem(get(), get(), get(NamedScope.AccessibilityServiceName)) }
     single<PlayStoreDescriptor> { PlayStoreDescriptor }
-    single<PrivacyMessagingManagerGoogleAndroid> { PrivacyMessagingManagerGoogleAndroid(get(), get()) }
     single<Process> { FactoryAndroid.process(this) }
     single<ProcessBusAidl> { ProcessBusAidl(get(), get(), get()) }
     single<ProcessBusIntraBroadcast> { ProcessBusIntraBroadcast(get(), get()) }

@@ -146,7 +146,6 @@ dependencies {
     implementation(project(":shared:core:common"))
     implementation(project(":shared:core:di"))
     implementation(project(":shared:data:account"))
-    implementation(project(":shared:data:ads-admob"))
     implementation(project(":shared:data:ads-api"))
     implementation(project(":shared:data:ads-internal"))
     implementation(project(":shared:data:billing:api"))

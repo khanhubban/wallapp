@@ -29,31 +29,10 @@ kotlin {
                 implementation(project(":shared:domain:ads-support"))
             }
         }
-
-        androidMain {
-            dependencies {
-                implementation(libs.androidx.activity.compose)
-                implementation(libs.androidx.appcompat)
-                implementation(libs.androidx.constraintlayout)
-                implementation(libs.androidx.core)
-                implementation(libs.compose.material3)
-                implementation(libs.compose.ui)
-                implementation(libs.gms.play.services.ads)
-                implementation(libs.material)
-
-                implementation(project(":shared:data:resources"))
-                implementation(project(":shared:presentation:pixel-ui"))
-                implementation(project(":shared:presentation:wallapp-ui"))
-            }
-        }
     }
 }
 
 android {
     namespace = "wallapp.ads_admob"
-
-    buildFeatures {
-        resValues = true
-    }
 }
 

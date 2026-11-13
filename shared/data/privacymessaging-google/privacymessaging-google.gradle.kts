@@ -25,12 +25,6 @@ kotlin {
             }
         }
 
-        androidMain {
-            dependencies {
-                implementation(libs.google.usermessagingplatform)
-            }
-        }
-
         commonTest {
             dependencies {
                 implementation(libs.kotlinx.coroutines.test)

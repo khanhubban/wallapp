@@ -53,9 +53,8 @@ class WallpaperShowcaseViewController: UIViewController {
 
     /// Wallpaper id for a pager item ("<id>-wp" view id → "<id>"); matches the grid's hero ids.
     static func wallpaperId(of item: WallpaperPreviewViewState) -> String {
-        let viewId = item.viewId.id
-        let suffix = "-wp" // WallpaperPreviewViewState.IdSuffix
-        return viewId.hasSuffix(suffix) ? String(viewId.dropLast(suffix.count)) : viewId
+        // Same id the grid tiles register with (FeedContentView uses favoriteViewState.id).
+        item.favorite.id
     }
 
     override func viewDidLoad() {

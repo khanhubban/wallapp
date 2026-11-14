@@ -4,6 +4,7 @@ import wallapp.content.model.Id.RemixId
 import wallapp.content.model.WallpaperId
 import wallapp.content.model.WallpaperRemix
 import wallapp.content.state.error.permissionSystemMediaDenied
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.wallpaper.StaticWallpaperSize
 import wallapp.pixel.text.Text
 import wallapp.pixel.view.ViewEventHandler
@@ -42,7 +43,8 @@ class WallpaperShowcaseActionButtonMapper(
             } else {
                 menuItemFactory.createActionButton(
                     image = imageRepository.wallpaperGet,
-                    text = TextButtonLabel(strings.getWallpaper),
+                    // FreeLaunch: the primary action reads "Save" (nothing to "get" - it is free).
+                    text = TextButtonLabel(if (FreeLaunch.ENABLED) strings.save else strings.getWallpaper),
                     eventHandler = eventHandler,
                 )
             }

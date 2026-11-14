@@ -258,6 +258,7 @@ val StringsEn = """
   "rewardCountdownPlural": "Reward in %d seconds",
   "rewardCountdownSingle": "Reward in %d second",
   "rewardGranted": "Reward granted",
+  "save": "Save",
   "search": "Search",
   "searchHint": "Search",
   "searchResults": "Search Results",

@@ -265,6 +265,7 @@ interface Strings {
     val rewardCountdownPlural: String get() = get("rewardCountdownPlural")
     val rewardCountdownSingle: String get() = get("rewardCountdownSingle")
     val rewardGranted: String get() = get("rewardGranted")
+    val save: String get() = get("save")
     val search: String get() = get("search")
     val searchHint: String get() = get("searchHint")
     val searchResults: String get() = get("searchResults")

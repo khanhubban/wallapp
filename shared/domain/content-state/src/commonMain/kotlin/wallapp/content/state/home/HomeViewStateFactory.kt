@@ -11,6 +11,7 @@ import wallapp.data.artist.ArtistState
 import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.HomeContentResult
 import wallapp.data.content.ContentResult.HomePagedContentResult
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.home.HomeContentType
 import wallapp.graphics.Color
 import wallapp.image.Image
@@ -143,16 +144,18 @@ class HomeViewStateFactory(
             selectedContentColorToken = ColorToken.ThemeOnBackground,
         )
 
+        val visibleTabs = visibleHomeTabs(
+            suggested = suggestedTab,
+            liked = likedTab,
+            library = purchasedTab,
+        )
         val tabs = TabsViewState.Indicator(
             viewSpec = viewSpecFactory.tabsIndicatorViewSpec(),
-            tabs = listOf(
-                suggestedTab,
-                likedTab,
-                purchasedTab,
-            ),
+            tabs = visibleTabs,
             indicatorColorToken = indicatorColorToken,
             containerColorToken = tabsContainerColor,
-            initialIndex = initialTabIndex,
+            // A pager position saved while the Library tab existed may now be out of range.
+            initialIndex = initialTabIndex.coerceIn(0, visibleTabs.lastIndex),
         )
 
         val homeTopBar = createHomeTopBar(
@@ -538,4 +541,17 @@ class HomeViewStateFactory(
         }
         return feedViewSpec to formattedViews
     }
+}
+
+/** The home tabs in display order. */
+internal fun <T> visibleHomeTabs(
+    suggested: T,
+    liked: T,
+    library: T,
+    freeLaunch: Boolean = FreeLaunch.ENABLED,
+): List<T> = if (freeLaunch) {
+    // FreeLaunch: no Library (purchases) tab - nothing can be bought yet.
+    listOf(suggested, liked)
+} else {
+    listOf(suggested, liked, library)
 }

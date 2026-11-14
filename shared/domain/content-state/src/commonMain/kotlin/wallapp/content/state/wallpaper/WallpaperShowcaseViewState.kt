@@ -10,6 +10,7 @@ import wallapp.pixel.menu.MenuItem.MenuItemButton
 import wallapp.pixel.screen.ScreenViewState
 import wallapp.pixel.swipetodismiss.OnSwipeToDismiss
 import wallapp.pixel.theme.ThemeColors
+import wallapp.pixel.view.ViewEventHandler
 
 @Immutable
 @SealedInterop.Enabled
@@ -44,6 +45,11 @@ sealed class WallpaperShowcaseViewState : ScreenViewState {
         val offsetForStatusBar: Boolean,
         val previousClickContentDescription: String,
         val nextClickContentDescription: String,
+        /**
+         * FreeLaunch: one-tap Save of the wallpaper being viewed (no action sheet). Null when the
+         * primary action opens the action sheet instead. [actionButton] does the same on tap.
+         */
+        val onSaveTap: ViewEventHandler? = null,
     ): WallpaperShowcaseViewState() {
 
         companion object {

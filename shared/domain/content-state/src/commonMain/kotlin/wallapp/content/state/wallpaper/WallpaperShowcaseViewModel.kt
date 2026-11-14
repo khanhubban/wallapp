@@ -64,6 +64,7 @@ import wallapp.util.combine
 import wallapp.view.ViewSpecArbitrator
 import wallapp.view.ViewStateRefresher
 import wallapp.viewmodel.ViewModel
+import wallapp.wallpaper.actionbutton.WallpaperActionButtonManager
 import wallapp.wallpaper.actionbutton.WallpaperShowcaseActionButtonManager
 import wallapp.wallpaper.actionbutton.WallpaperShowcaseActionButtonState
 import wallapp.wallpaper.download.ActiveWallpaperDownloadManager
@@ -95,6 +96,7 @@ class WallpaperShowcaseViewModel(
     private val searchContentRepository: SearchContentRepository,
     private val bottomSheetViewStateProviderManager: BottomSheetViewStateProviderManager,
     private val appViewModelFactory: AppViewModelFactory,
+    wallpaperActionButtonManager: WallpaperActionButtonManager,
 ) : ViewModel(),
     ScreenSystemBarControllerHolder,
     ScreenViewStateProvider,
@@ -240,7 +242,13 @@ class WallpaperShowcaseViewModel(
             followAnimStartedEventHandler = followAnimStartedEventHandler,
             controlButtonBackgroundColor,
             controlButtonOnBackgroundColor,
-        )
+        ).let { viewState ->
+            if (viewState is WallpaperShowcaseViewState.Success) {
+                viewState.copy(onSaveTap = saveTapEventHandler)
+            } else {
+                viewState
+            }
+        }
     }
 
     private val onPageChangedWallpaperPreview: (Int) -> Unit = { index ->
@@ -322,6 +330,28 @@ class WallpaperShowcaseViewModel(
         }
     }
 
+    private val primaryAction = WallpaperShowcasePrimaryAction(
+        wallpaperActionButtonManager = wallpaperActionButtonManager,
+        openActionSheet = { navigateToBottomSheet(it) },
+    )
+
+    private val onPrimaryTap: (WallpaperId) -> Unit = { wallpaperId ->
+        primaryAction.onPrimaryTap(wallpaperId, selectedWallpaper.value)
+    }
+
+    /**
+     * The viewer's primary "Save". FreeLaunch: saves the wallpaper being viewed to Photos in one tap
+     * (results arrive on ActiveWallpaperDownloadManager.saveResults). Otherwise opens the action sheet.
+     */
+    fun onSaveTap() {
+        val wallpaper = selectedWallpaper.value ?: return
+        primaryAction.onPrimaryTap(wallpaper.id, wallpaper)
+    }
+
+    // FreeLaunch: exposed on the view state so the iOS viewer can call it.
+    private val saveTapEventHandler: ViewEventHandler? =
+        if (primaryAction.isDirectSave) ViewEventHandler.createOnClick { onSaveTap() } else null
+
     private val selectedWallpaperShowcaseActionButtonStateUnlocked: Flow<WallpaperShowcaseActionButtonState> =
         selectedWallpaper
             .filterNotNull()
@@ -331,7 +361,7 @@ class WallpaperShowcaseViewModel(
                         wallpaperId = it.id,
                         staticWallpaperSizeStandardResolution = StaticWallpaperSize.StandardResolution,
                         staticWallpaperSizeFullResolution = StaticWallpaperSize.FullResolution,
-                        navigateToBottomSheet = navigateToBottomSheet,
+                        navigateToBottomSheet = onPrimaryTap,
                     )
             }
             .stateIn(

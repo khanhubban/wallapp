@@ -2,25 +2,21 @@
 //  LoadingView.swift
 //  WallApp
 //
+//  Loading state: the StillScenes mark fading in on the page background (replaces the
+//  placeholder diamond Lottie). No added delay; it disappears as soon as content is ready.
+//
 
 import WallApp
-import Lottie
 import SwiftUI
 
 struct LoadingView: View {
     let theme: Theme
     let render: RenderIos
-    let imageSize: CGFloat = 120
-    
+    let imageSize: CGFloat = 72
+
     var body: some View {
-        ZStack {
-            SwiftUIImage(
-                theme: theme,
-                image: render.defaultResources.loading,
-                width: imageSize,
-                height: imageSize
-            )
-        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+        LaunchMarkView(size: imageSize)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .transition(.fade)
     }
 }

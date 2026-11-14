@@ -38,7 +38,8 @@ class UIProfileCuratorView: UIView {
     
     private func setupViews() {
         
-        self.backgroundColor = viewState.backgroundColor.toColor(themeColors: theme.themeColors)?.uiColor()
+        // StillScenes look: sits on the page background, so no tile colour of its own.
+        self.backgroundColor = .clear
         
         let verticalStackView = UIStackView()
         verticalStackView.axis = .vertical
@@ -79,7 +80,7 @@ class UIProfileCuratorView: UIView {
         profileImageView = CustomImageView(theme: theme, imageViewState: viewState.profileImage.imageViewState)
         profileImageView?.layer.cornerRadius = profileImageSize / 2
         profileImageView?.clipsToBounds = true
-        profileImageView?.layer.borderColor = UIColor.white.cgColor
+        profileImageView?.layer.borderColor = UIColor.ss.hairline.cgColor
         profileImageView?.layer.borderWidth = viewState.profileImage.borderSize.toCGFloat()
         profileImageView?.translatesAutoresizingMaskIntoConstraints = false
         
@@ -92,6 +93,7 @@ class UIProfileCuratorView: UIView {
         nameLabel = StyledLabel(text: viewState.name, theme: theme)
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         verticalStackView.addArrangedSubview(nameLabel)
+        styleNameLabel()
         
         let paddingDefault = render.defaultViewSpec.paddingDefault.toCGFloat()
         // Setup container constraints
@@ -112,8 +114,15 @@ class UIProfileCuratorView: UIView {
         profileImageView?.imageViewState = viewState.profileImage.imageViewState
         shadowImageView?.imageUI = viewState.profileShadowImage
         nameLabel.updateWith(text: viewState.name, theme: theme)
+        styleNameLabel()
         
         profileImageView?.setup()
         shadowImageView?.setup()
+    }
+
+    /// Serif name in the primary ink colour (re-applied after every `updateWith`, which resets the style).
+    private func styleNameLabel() {
+        nameLabel.font = SS.Typo.uiDisplay(16)
+        nameLabel.textColor = UIColor.ss.ink
     }
 }

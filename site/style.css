@@ -126,14 +126,44 @@ button { font: inherit; color: inherit; }
 .lede { color: var(--fg-2); max-width: 34em; margin: 0; font-size: 18px; text-wrap: pretty; }
 .center { text-align: center; } .center .lede { margin: 0 auto; }
 
-/* ---------- Phone shell ---------- */
+/* ---------- Phone shell ----------
+   A modern flagship-style phone, drawn in CSS: brushed dark-titanium band,
+   thin black bezel, camera island with lens, side buttons, glass glare and
+   home indicator. Everything scales with the phone's width (cqw). */
 .phone {
-  position: relative; aspect-ratio: 9 / 19.5; border-radius: 13% / 6%; padding: 2.6%;
-  background: linear-gradient(145deg, #3a3d44, #15171b 40%, #2a2d33);
-  box-shadow: 0 60px 100px -40px rgba(0,0,0,.95), 0 0 80px -30px rgba(120,170,255,.25), inset 0 0 0 1px rgba(255,255,255,.12);
+  position: relative; aspect-ratio: 9 / 19.5; border-radius: 14.5% / 6.7%; padding: 3.4%;
+  container-type: inline-size;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.22), transparent 3%, transparent 97%, rgba(255,255,255,.22)),
+    linear-gradient(160deg, #9ea2a8 0%, #3b3e44 9%, #1c1d21 32%, #121316 55%, #2a2c31 82%, #8d9096 100%);
+  box-shadow:
+    inset 0 0 0 .35cqw rgba(255,255,255,.28),
+    inset 0 0 0 .9cqw rgba(0,0,0,.55),
+    inset 0 1.2cqw 1.6cqw -1cqw rgba(255,255,255,.35),
+    0 70px 110px -45px rgba(0,0,0,.95),
+    0 30px 60px -30px rgba(0,0,0,.8),
+    0 0 90px -30px rgba(120,170,255,.28);
 }
-.phone__screen { position: relative; width: 100%; height: 100%; border-radius: 11% / 5.2%; overflow: hidden; background: #000; container-type: inline-size; isolation: isolate; }
-.phone__island { position: absolute; top: 2.6%; left: 50%; translate: -50% 0; width: 30%; height: 3.2%; border-radius: 999px; background: #000; z-index: 9; }
+/* black glass bezel between the metal band and the display */
+.phone::before { content: ""; position: absolute; inset: 1.15cqw; border-radius: 13.4cqw; background: #050506; box-shadow: inset 0 0 0 .25cqw rgba(255,255,255,.06); }
+.phone__screen { position: relative; width: 100%; height: 100%; border-radius: 11.2cqw; overflow: hidden; background: #000; container-type: inline-size; isolation: isolate; }
+/* glass glare + home indicator sit above every screen state */
+.phone__screen::after { content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.04) 26%, transparent 42%, transparent 78%, rgba(255,255,255,.04) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+.phone__screen::before { content: ""; position: absolute; z-index: 19; left: 50%; bottom: 1.1%; translate: -50% 0; width: 35%; height: .55%; min-height: 3px; border-radius: 999px; background: rgba(255,255,255,.82); pointer-events: none; }
+.phone__island { position: absolute; top: 1.9%; left: 50%; translate: -50% 0; width: 32%; height: 3.4%; border-radius: 999px; z-index: 21;
+  background: radial-gradient(circle at 78% 50%, #1d2940 0 3.5%, #0b111c 7%, #05070b 10.5%, transparent 12%), #000;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04); }
+/* side buttons: action + volume on the left, power on the right */
+.phone__btns { position: absolute; inset: 0; pointer-events: none; }
+.phone__btns::before, .phone__btns::after { content: ""; position: absolute; width: 1.1cqw; border-radius: .6cqw; background: linear-gradient(90deg, #6d7076, #2a2c30 55%, #4a4d52); }
+.phone__btns::before { left: -.85cqw; top: 17%; height: 25%;
+  background:
+    linear-gradient(90deg, #6d7076, #2a2c30 55%, #4a4d52) top / 100% 18% no-repeat,
+    linear-gradient(90deg, #6d7076, #2a2c30 55%, #4a4d52) 0 42% / 100% 26% no-repeat,
+    linear-gradient(90deg, #6d7076, #2a2c30 55%, #4a4d52) bottom / 100% 26% no-repeat; }
+.phone__btns::after { right: -.85cqw; top: 26%; height: 13%; background: linear-gradient(270deg, #6d7076, #2a2c30 55%, #4a4d52); }
 .phone__date { position: absolute; z-index: 5; left: 0; right: 0; top: 9%; text-align: center; font-size: 5.2cqw; font-weight: 600; color: rgba(255,255,255,.88); white-space: nowrap; transition: opacity .45s var(--ease), translate .6s var(--ease-out); }
 .phone__time { position: absolute; z-index: 5; left: 0; right: 0; top: 12.5%; text-align: center; font: 600 23cqw/1 var(--sans); letter-spacing: -.02em; color: rgba(255,255,255,.94); text-shadow: 0 2px 20px rgba(0,0,0,.35); transition: opacity .45s var(--ease), translate .6s var(--ease-out); }
 

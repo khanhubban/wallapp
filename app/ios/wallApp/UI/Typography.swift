@@ -351,3 +351,36 @@ extension TextField {
         }
     }
 }
+
+//MARK: StillScenes redesign (Stage 0) — serif display helpers, see UI/Design/SSTheme.swift
+extension Text {
+    /// Serif (New York) display heading, e.g. page titles. Size in points.
+    func ssDisplay(_ size: CGFloat) -> Text {
+        self.font(SS.Typo.display(size))
+    }
+
+    /// Italic serif, for the emphasised half of a title.
+    func ssDisplayItalic(_ size: CGFloat) -> Text {
+        self.font(SS.Typo.displayItalic(size))
+    }
+}
+
+extension UILabel {
+    /// Serif (New York) display style for UIKit headings.
+    func applySSDisplay(size: CGFloat, color: UIColor = UIColor.ss.ink, italic: Bool = false) {
+        self.font = SS.Typo.uiDisplay(size, italic: italic)
+        self.textColor = color
+    }
+
+    /// Kicker style for UIKit: 11 pt semibold, uppercase, 0.14 em tracking, accent colour.
+    func applySSKicker(_ text: String, color: UIColor = UIColor.ss.sky) {
+        self.attributedText = NSAttributedString(
+            string: text.uppercased(),
+            attributes: [
+                .font: SS.Typo.uiKicker,
+                .kern: SS.Typo.kickerTracking,
+                .foregroundColor: color,
+            ]
+        )
+    }
+}

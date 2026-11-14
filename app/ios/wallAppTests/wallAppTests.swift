@@ -5,7 +5,8 @@
 //
 
 import XCTest
-@testable import wallApp
+// `@testable import wallApp` removed: the app module name clashes with the Kotlin
+// `WallApp` framework on a case-insensitive disk. See scripts/add_design_files.rb.
 
 final class wallAppTests: XCTestCase {
 

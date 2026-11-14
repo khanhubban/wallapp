@@ -32,6 +32,7 @@ import wallapp.wallpaper.current.CurrentWallpaperManager
 import wallapp.wallpaper.download.WallpaperDownloadManager
 import wallapp.wallpaper.download.WallpaperDownloadState
 import wallapp.wallpaper.model.RemixIdSizeKey
+import wallapp.wallpaper.saver.WallpaperSaveOutcome
 import wallapp.wallpaper.static.StaticWallpaperManager
 import wallapp.wallpaper.static.staticWallpaperSize
 import wallapp.wallpaper.systemphotostatus.WallpaperSystemPhotoStatusManager
@@ -443,6 +444,7 @@ class WallpaperActionButtonManagerDefault(
                 }
             },
             actionOnDenied = {
+                wallpaperDownloadManager.reportSaveOutcome(WallpaperSaveOutcome.PermissionDenied(wallpaper.id))
                 appStateManager.navigateToError(permissionSystemMediaDenied())
             }
         )

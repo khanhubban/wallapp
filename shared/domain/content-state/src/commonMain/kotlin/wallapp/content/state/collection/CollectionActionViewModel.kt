@@ -35,7 +35,7 @@ import wallapp.worker.BackgroundWorkScheduler
 
 class CollectionActionViewModel(
     private val argument: CollectionActionScreenArgument,
-    activeWallpaperDownloadManager: ActiveWallpaperDownloadManager,
+    private val activeWallpaperDownloadManager: ActiveWallpaperDownloadManager,
     private val backgroundWorkScheduler: BackgroundWorkScheduler,
     contentRepository: ContentRepository,
     private val menuItemFactory: MenuItemFactory,
@@ -96,6 +96,7 @@ class CollectionActionViewModel(
                 )
             },
             actionOnDenied = {
+                activeWallpaperDownloadManager.reportSavePermissionDenied(collectionId)
                 viewEventFactory.createNavigateToError(permissionSystemMediaDenied()).invoke()
             }
         )

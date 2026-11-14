@@ -117,7 +117,7 @@ val ContentModule: Module = module {
     single<AccountDataRepositoryController> { get<AccountDataRepositoryCombined>() }
     single<AccountDataRepositoryPreferences> { AccountDataRepositoryPreferences(get(), get(), get(NamedScope.CoroutineScopeIo)) }
 //    single<ActiveWallpaperDownloadManager> { ActiveWallpaperDownloadManagerPreset(get(), get(NamedScope.CoroutineScopeMain)) }
-    single<ActiveWallpaperDownloadManager> { ActiveWallpaperDownloadManagerDefault(get(), get()) }
+    single<ActiveWallpaperDownloadManager> { ActiveWallpaperDownloadManagerDefault(get(), get(), get(NamedScope.CoroutineScopeMain)) }
     single<ArtistRepository> { ArtistRepositoryNetwork(get(), get(), get(NamedScope.CoroutineScopeMain)) }
     single<ArtistStateRepository> { ArtistStateRepositoryDefault(get(), get(), get(), get()) }
     single<BillingSubscriptionExpiredHandler> { BillingSubscriptionExpiredHandlerDefault(get(), get(), get(), get(NamedScope.CoroutineScopeIo)) }

@@ -2,14 +2,18 @@
 //  LoadingViewController.swift
 //  WallApp
 //
+//  UIKit host for the loading state: the StillScenes mark (LaunchMarkView) fading in on the
+//  page background, instead of the placeholder diamond Lottie.
+//
 
 import WallApp
+import SwiftUI
 import UIKit
 
 class LoadingViewController: UIViewController {
     let theme: Theme
     let render: RenderIos
-    let imageSize: CGFloat = 120
+    let imageSize: CGFloat = 72
 
     init(theme: Theme, render: RenderIos) {
         self.theme = theme
@@ -28,26 +32,19 @@ class LoadingViewController: UIViewController {
     }
 
     private func setupViews() {
-        view.backgroundColor = theme.themeColors.background.uiColor
-        if let image = render.defaultResources.loading as? ImageUIImageResource, let loadingAnimatedSpec = image.resource as? ResourceAnimatedImage {
-            Log.d("[LoadingInvestigate] LoadingViewController: setupViews: loadingAnimatedSpec: \(loadingAnimatedSpec.animatedImageSpec)")
-            let imageView = UILottieAnimationView(
-                animatedImageSpec: loadingAnimatedSpec.animatedImageSpec,
-                width: imageSize,
-                height: imageSize
-            )
-            
-            imageView.translatesAutoresizingMaskIntoConstraints = false
-            view.addSubview(imageView)
-            
-            // Center imageView in the middle of the view
-            NSLayoutConstraint.activate([
-                imageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                imageView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-                imageView.widthAnchor.constraint(equalToConstant: imageSize),
-                imageView.heightAnchor.constraint(equalToConstant: imageSize)
-            ])
-        }
+        view.backgroundColor = UIColor.ss.bg
+
+        let host = UIHostingController(rootView: LaunchMarkView(size: imageSize))
+        host.view.backgroundColor = .clear
+        host.view.translatesAutoresizingMaskIntoConstraints = false
+        addChild(host)
+        view.addSubview(host.view)
+        NSLayoutConstraint.activate([
+            host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            host.view.topAnchor.constraint(equalTo: view.topAnchor),
+            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
+        host.didMove(toParent: self)
     }
 }
-

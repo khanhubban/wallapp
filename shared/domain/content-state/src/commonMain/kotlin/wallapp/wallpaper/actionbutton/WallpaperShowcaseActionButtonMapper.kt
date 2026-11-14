@@ -4,6 +4,7 @@ import wallapp.content.model.Id.RemixId
 import wallapp.content.model.WallpaperId
 import wallapp.content.model.WallpaperRemix
 import wallapp.content.state.error.permissionSystemMediaDenied
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.wallpaper.StaticWallpaperSize
 import wallapp.pixel.text.Text
 import wallapp.pixel.view.ViewEventHandler
@@ -13,15 +14,28 @@ import wallapp.text.TextButtonLabel
 import wallapp.theme.ColorToken
 import wallapp.view.ViewEventFactory
 import wallapp.view.menu.MenuItemFactory
+import wallapp.wallpaper.download.WallpaperDownloadManager
 import wallapp.wallpaper.download.WallpaperDownloadState
 import wallapp.wallpaper.download.normalizedProgress
+import wallapp.wallpaper.saver.WallpaperSaveOutcome
 
 class WallpaperShowcaseActionButtonMapper(
     private val viewEventFactory: ViewEventFactory,
     private val menuItemFactory: MenuItemFactory,
     private val imageRepository: ImageRepository,
     private val strings: StringRepository,
+    private val wallpaperDownloadManager: WallpaperDownloadManager,
 ) {
+
+    /**
+     * Tapping a download/save button while Photos access is denied: report it (drives the
+     * "Allow Photos access to save" message) and show the permission error as before.
+     */
+    private fun createPermissionDeniedEventHandler(wallpaperId: RemixId): ViewEventHandler =
+        ViewEventHandler.createOnClick {
+            wallpaperDownloadManager.reportSaveOutcome(WallpaperSaveOutcome.PermissionDenied(wallpaperId))
+            viewEventFactory.createNavigateToError(permissionSystemMediaDenied()).invoke()
+        }
 
     fun mapGetButtonState(
         wallpaperId: RemixId,
@@ -42,7 +56,8 @@ class WallpaperShowcaseActionButtonMapper(
             } else {
                 menuItemFactory.createActionButton(
                     image = imageRepository.wallpaperGet,
-                    text = TextButtonLabel(strings.getWallpaper),
+                    // FreeLaunch: the primary action reads "Save" (nothing to "get" - it is free).
+                    text = TextButtonLabel(if (FreeLaunch.ENABLED) strings.save else strings.getWallpaper),
                     eventHandler = eventHandler,
                 )
             }
@@ -119,7 +134,7 @@ class WallpaperShowcaseActionButtonMapper(
             menuItemFactory.createActionButton(
                 image = imageRepository.download,
                 text = TextButtonLabel(strings.download(staticWallpaperSize)),
-                eventHandler = viewEventFactory.createNavigateToError(permissionSystemMediaDenied()),
+                eventHandler = createPermissionDeniedEventHandler(wallpaperId),
             ),
         )
     }

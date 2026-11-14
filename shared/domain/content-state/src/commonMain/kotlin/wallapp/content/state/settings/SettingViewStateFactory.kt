@@ -584,13 +584,18 @@ class SettingViewStateFactory(
     private val currentTheme: ThemeType
         get() = themeManager.themeType.value
 
-    val themeSettingSelector: SettingViewState
-        get() = createThemeSetting(
-            allThemeTypes,
-            currentTheme,
-            displayTitle = true,
-            onSelectedTheme,
-        )
+    /** Null when the app is dark-only: there is no theme to choose. */
+    val themeSettingSelector: SettingViewState?
+        get() = if (themeManager.isDarkOnly) {
+            null
+        } else {
+            createThemeSetting(
+                allThemeTypes,
+                currentTheme,
+                displayTitle = true,
+                onSelectedTheme,
+            )
+        }
 
     private val allThemeTypes = themeManager.allThemeTypes
     private val onSelectedTheme: (Int) -> Unit = { index ->

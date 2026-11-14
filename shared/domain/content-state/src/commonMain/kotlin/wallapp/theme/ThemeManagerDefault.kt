@@ -12,6 +12,7 @@ import wallapp.appconfig.AppConfig
 import wallapp.log.Log
 import wallapp.preferences.UserPreferences
 import wallapp.resources.string.StringRepository
+import wallapp.system.platform.PlatformFeature
 
 
 class ThemeManagerDefault(
@@ -20,11 +21,17 @@ class ThemeManagerDefault(
     strings: StringRepository,
     private val appConfig: AppConfig,
     scopeMain: CoroutineScope,
+    private val darkOnly: Boolean = PlatformFeature.DarkOnly,
 ) : ThemeManager {
+
+    override val isDarkOnly: Boolean
+        get() = darkOnly
 
     private val isCurrentThemeDark: Boolean
         get() {
-            return if (themeType.value == ThemeType.System) {
+            return if (darkOnly) {
+                true
+            } else if (themeType.value == ThemeType.System) {
                 systemTheme.isDarkTheme
             } else {
                 theme.value.isDark
@@ -63,11 +70,13 @@ class ThemeManagerDefault(
     override val blackTheme: Theme
         get() = Themes.DarkAlt
 
-    private fun arbitrateTheme(
+    internal fun arbitrateTheme(
         userThemeType: ThemeType = themeType.value,
         isSystemThemeDark: Boolean = systemTheme.darkTheme.value,
     ): Theme =
-        when (userThemeType) {
+        if (darkOnly) {
+            darkTheme
+        } else when (userThemeType) {
             ThemeType.System -> {
                 if (isSystemThemeDark) {
                     darkTheme

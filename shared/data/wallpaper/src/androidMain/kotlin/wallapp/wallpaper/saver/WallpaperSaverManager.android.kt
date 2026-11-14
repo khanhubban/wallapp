@@ -55,18 +55,28 @@ class WallpaperSaverManagerAndroid(
         wallpaperDownloadState: WallpaperDownloadState.Success,
         wallpaperRemix: WallpaperRemix,
         photoAlbumName: String
-    ) {
-        if (readWriteGalleryPermissionGranted) {
+    ): WallpaperSaveOutcome {
+        if (!readWriteGalleryPermissionGranted) {
+            return WallpaperSaveOutcome.PermissionDenied(wallpaperRemix.id)
+        }
+        val systemPhotoId = try {
             saveDataToGallery(
                 wallpaperDownloadState.dataHandle,
                 photoAlbumName,
                 wallpaperRemix.label,
-            )?.also { systemPhotoId ->
-                wallpaperSystemPhotoStatusManager.setSystemPhotoStatus(
-                    wallpaperRemix.id,
-                    SystemPhotoStatus.ExistsInPhotoLibrary(systemPhotoId)
-                )
-            }
+            )
+        } catch (e: Exception) {
+            Log.e("saveWallpaper(${wallpaperRemix.id}) failed: $e")
+            return WallpaperSaveOutcome.Failed(wallpaperRemix.id, e.message)
+        }
+        return if (systemPhotoId != null) {
+            wallpaperSystemPhotoStatusManager.setSystemPhotoStatus(
+                wallpaperRemix.id,
+                SystemPhotoStatus.ExistsInPhotoLibrary(systemPhotoId)
+            )
+            WallpaperSaveOutcome.Saved(wallpaperRemix.id)
+        } else {
+            WallpaperSaveOutcome.Failed(wallpaperRemix.id)
         }
     }
 

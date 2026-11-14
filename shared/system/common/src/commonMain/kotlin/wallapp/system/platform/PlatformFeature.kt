@@ -14,6 +14,9 @@ expect object PlatformFeature {
 
     val SystemDarkTheme: Boolean
 
+    // The app is always dark (stillscenes.app look); light/system theme choices are ignored.
+    val DarkOnly: Boolean
+
     val SystemBottomSheetsSupported: Boolean
 
     val CanSetStaticWallpaper: Boolean

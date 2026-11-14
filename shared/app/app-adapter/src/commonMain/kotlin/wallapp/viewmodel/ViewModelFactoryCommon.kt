@@ -260,6 +260,7 @@ class ViewModelFactoryCommon(
                     searchContentRepository,
                     bottomSheetViewStateProviderManager,
                     appViewModelFactory,
+                    wallpaperActionButtonManager,
                 ) as T
             }
 

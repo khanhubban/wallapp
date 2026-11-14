@@ -5,6 +5,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -29,6 +30,7 @@ import wallapp.log.Logger
 import wallapp.system.photo.status.SystemPhotoStatus
 import wallapp.wallpaper.cache.WallpaperImageCache
 import wallapp.wallpaper.model.RemixIdSizeKey
+import wallapp.wallpaper.saver.WallpaperSaveOutcome
 import wallapp.wallpaper.saver.WallpaperSaverManager
 import wallapp.wallpaper.systemphotostatus.WallpaperSystemPhotoStatusManager
 
@@ -79,6 +81,16 @@ class WallpaperDownloadManagerDefault(
     override val activeDownloadsStatus: Flow<ActiveDownloadStatus>
         get() = downloadManager.activeDownloadsStatus
 
+    private val saveOutcomeFlow = MutableSharedFlow<WallpaperSaveOutcome>(extraBufferCapacity = 16)
+    override val saveOutcomes: Flow<WallpaperSaveOutcome> = saveOutcomeFlow.asSharedFlow()
+
+    override fun reportSaveOutcome(outcome: WallpaperSaveOutcome) {
+        Log.d("reportSaveOutcome: $outcome")
+        if (!saveOutcomeFlow.tryEmit(outcome)) {
+            Log.w("reportSaveOutcome: dropped $outcome (buffer full)")
+        }
+    }
+
     private fun getWallpaperDownloadGetResult(
         wallpaper: WallpaperRemix,
         staticWallpaperSize: StaticWallpaperSize
@@ -114,11 +126,18 @@ class WallpaperDownloadManagerDefault(
                                 if (saveToSystemGallery) {
                                     trySaveWallpaperToGallery(wallpaper, wallpaperDownloadState)
                                 }
+                            } else if (wallpaperDownloadState is WallpaperDownloadState.Error && saveToSystemGallery) {
+                                reportSaveOutcome(
+                                    WallpaperSaveOutcome.Failed(wallpaper.id, wallpaperDownloadState.message)
+                                )
                             }
                             wallpaperDownloadState
                         }
                 }
                 is ContentMediaGetResult.Error -> flow {
+                    if (saveToSystemGallery) {
+                        reportSaveOutcome(WallpaperSaveOutcome.Failed(wallpaper.id, getResult.errorMessage))
+                    }
                     emit(
                         WallpaperDownloadState.Error(
                             wallpaper.id,
@@ -186,6 +205,8 @@ class WallpaperDownloadManagerDefault(
         val photoStatus = wallpaperSystemPhotoStatusManager.getSystemPhotoStatus(wallpaper.id)
         if (photoStatus is SystemPhotoStatus.ExistsInPhotoLibrary) {
             Log.i("Wallpaper already saved to gallery ${wallpaper.id}")
+            // Still a successful save from the user's point of view: it is in Photos.
+            reportSaveOutcome(WallpaperSaveOutcome.Saved(wallpaper.id))
             return
         }
         wallpaperDownloadEventManager.registerWallpaperDownloadEvent(wallpaper.id)
@@ -197,13 +218,13 @@ class WallpaperDownloadManagerDefault(
         wallpaperDownloadState: WallpaperDownloadState.Success
     ) {
         coroutineScopeIo.launch {
-            wallpaperSaverManager.saveWallpaper(
+            val outcome = wallpaperSaverManager.saveWallpaper(
                 wallpaperDownloadState,
                 wallpaper,
-                "WallApp",
-            ).also {
-                Log.d("saveWallpaperToGallery :- ${wallpaper.id} $it")
-            }
+                "StillScenes",
+            )
+            Log.d("saveWallpaperToGallery :- ${wallpaper.id} $outcome")
+            reportSaveOutcome(outcome)
         }
     }
 

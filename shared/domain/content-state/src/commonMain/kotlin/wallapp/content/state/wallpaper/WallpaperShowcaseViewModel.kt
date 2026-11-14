@@ -38,6 +38,7 @@ import wallapp.data.artist.Artist
 import wallapp.data.content.ContentRepository
 import wallapp.data.content.ContentResult.WallpaperContentResult
 import wallapp.data.entitlement.EntitlementState
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.entitlement.isSubscriberAny
 import wallapp.data.entitlement.isUnlockedHd
 import wallapp.data.following.FollowingRepository
@@ -51,6 +52,7 @@ import wallapp.pixel.screen.ScreenViewStateProvider
 import wallapp.pixel.view.ViewEvent
 import wallapp.pixel.view.ViewEventHandler
 import wallapp.resources.string.StringRepository
+import wallapp.resources.string.Strings
 import wallapp.screen.ScreenArgument
 import wallapp.screen.ScreenArgument.WallpaperShowcaseScreenArgument
 import wallapp.screen.ScreenSystemBarController
@@ -62,6 +64,7 @@ import wallapp.util.combine
 import wallapp.view.ViewSpecArbitrator
 import wallapp.view.ViewStateRefresher
 import wallapp.viewmodel.ViewModel
+import wallapp.wallpaper.actionbutton.WallpaperActionButtonManager
 import wallapp.wallpaper.actionbutton.WallpaperShowcaseActionButtonManager
 import wallapp.wallpaper.actionbutton.WallpaperShowcaseActionButtonState
 import wallapp.wallpaper.download.ActiveWallpaperDownloadManager
@@ -93,6 +96,7 @@ class WallpaperShowcaseViewModel(
     private val searchContentRepository: SearchContentRepository,
     private val bottomSheetViewStateProviderManager: BottomSheetViewStateProviderManager,
     private val appViewModelFactory: AppViewModelFactory,
+    wallpaperActionButtonManager: WallpaperActionButtonManager,
 ) : ViewModel(),
     ScreenSystemBarControllerHolder,
     ScreenViewStateProvider,
@@ -238,7 +242,13 @@ class WallpaperShowcaseViewModel(
             followAnimStartedEventHandler = followAnimStartedEventHandler,
             controlButtonBackgroundColor,
             controlButtonOnBackgroundColor,
-        )
+        ).let { viewState ->
+            if (viewState is WallpaperShowcaseViewState.Success) {
+                viewState.copy(onSaveTap = saveTapEventHandler)
+            } else {
+                viewState
+            }
+        }
     }
 
     private val onPageChangedWallpaperPreview: (Int) -> Unit = { index ->
@@ -320,6 +330,28 @@ class WallpaperShowcaseViewModel(
         }
     }
 
+    private val primaryAction = WallpaperShowcasePrimaryAction(
+        wallpaperActionButtonManager = wallpaperActionButtonManager,
+        openActionSheet = { navigateToBottomSheet(it) },
+    )
+
+    private val onPrimaryTap: (WallpaperId) -> Unit = { wallpaperId ->
+        primaryAction.onPrimaryTap(wallpaperId, selectedWallpaper.value)
+    }
+
+    /**
+     * The viewer's primary "Save". FreeLaunch: saves the wallpaper being viewed to Photos in one tap
+     * (results arrive on ActiveWallpaperDownloadManager.saveResults). Otherwise opens the action sheet.
+     */
+    fun onSaveTap() {
+        val wallpaper = selectedWallpaper.value ?: return
+        primaryAction.onPrimaryTap(wallpaper.id, wallpaper)
+    }
+
+    // FreeLaunch: exposed on the view state so the iOS viewer can call it.
+    private val saveTapEventHandler: ViewEventHandler? =
+        if (primaryAction.isDirectSave) ViewEventHandler.createOnClick { onSaveTap() } else null
+
     private val selectedWallpaperShowcaseActionButtonStateUnlocked: Flow<WallpaperShowcaseActionButtonState> =
         selectedWallpaper
             .filterNotNull()
@@ -329,7 +361,7 @@ class WallpaperShowcaseViewModel(
                         wallpaperId = it.id,
                         staticWallpaperSizeStandardResolution = StaticWallpaperSize.StandardResolution,
                         staticWallpaperSizeFullResolution = StaticWallpaperSize.FullResolution,
-                        navigateToBottomSheet = navigateToBottomSheet,
+                        navigateToBottomSheet = onPrimaryTap,
                     )
             }
             .stateIn(
@@ -377,15 +409,7 @@ class WallpaperShowcaseViewModel(
     ) { _, data, _, _, _ ->
         val collection = data.values.firstOrNull { it.collectionState != null }?.collectionState
 
-        if (collection != null) {
-            WallpaperHeroButtonMode.GetCollection(
-                label = strings.getCollection,
-            )
-        } else {
-            WallpaperHeroButtonMode.GetWallpaper(
-                label = strings.getWallpaper,
-            )
-        }
+        wallpaperHeroButtonMode(hasCollection = collection != null, strings = strings)
     }
 
     // The height is determined by the number of buttons on the sheet. This is a bit messy, but
@@ -530,3 +554,18 @@ class WallpaperShowcaseViewModel(
         }
     }
 }
+
+/** The primary (hero) action of the wallpaper viewer. */
+internal fun wallpaperHeroButtonMode(
+    hasCollection: Boolean,
+    strings: Strings,
+    freeLaunch: Boolean = FreeLaunch.ENABLED,
+): WallpaperHeroButtonMode =
+    if (freeLaunch) {
+        // FreeLaunch: no "Get Collection" - the primary action saves the wallpaper being viewed.
+        WallpaperHeroButtonMode.GetWallpaper(label = strings.save)
+    } else if (hasCollection) {
+        WallpaperHeroButtonMode.GetCollection(label = strings.getCollection)
+    } else {
+        WallpaperHeroButtonMode.GetWallpaper(label = strings.getWallpaper)
+    }

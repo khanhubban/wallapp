@@ -9,5 +9,5 @@ object WallpaperSaverManagerNoOp : WallpaperSaverManager {
         wallpaperDownloadState: WallpaperDownloadState.Success,
         wallpaperRemix: WallpaperRemix,
         photoAlbumName: String
-    ) = Unit
+    ): WallpaperSaveOutcome = WallpaperSaveOutcome.Failed(wallpaperRemix.id, "Saving is not supported")
 }

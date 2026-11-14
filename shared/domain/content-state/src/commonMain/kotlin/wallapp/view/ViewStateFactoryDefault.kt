@@ -1266,13 +1266,17 @@ class ViewStateFactoryDefault(
             settingViewStateFactory.spacerNormal,
         )
     private val profileSettingsViewStates: List<SettingViewState>
-        get() = listOf(
-            settingViewStateFactory.spacerSmall,
-            settingViewStateFactory.settingsHeading,
-            settingViewStateFactory.themeSettingSelector,
-            settingViewStateFactory.spacerNormal,
-            settingViewStateFactory.appIconSettingSelector,
-        )
+        get() {
+            // Dark-only: no theme picker (and no spacer after it).
+            val themeSettingSelector = settingViewStateFactory.themeSettingSelector
+            return listOfNotNull(
+                settingViewStateFactory.spacerSmall,
+                settingViewStateFactory.settingsHeading,
+                themeSettingSelector,
+                themeSettingSelector?.let { settingViewStateFactory.spacerNormal },
+                settingViewStateFactory.appIconSettingSelector,
+            )
+        }
     private val profileAboutViewStates: List<SettingViewState>
         get() = listOf(
             settingViewStateFactory.spacerSmall,
@@ -1654,6 +1658,29 @@ class ViewStateFactoryDefault(
         )
     }
 
+    /**
+     * Same 3-part shape as [createGetCollectionButton] (icon, label, expanded-only label) so the
+     * existing toolbar button view can render it.
+     */
+    private fun createDownloadAllCollectionButton(
+        downloadCollectionViewEventHandler: ViewEventHandler,
+    ): ButtonViewState {
+        val items: MenuItem = menuItemFactory.createHorizontalGroup(
+            items = listOf(
+                menuItemFactory.createButtonIcon(imageRepository.download),
+                menuItemFactory.createLabel(TextButtonLabel(strings.downloadAll)),
+                menuItemFactory.createLabel(TextButtonLabel("")),
+            ),
+        )
+
+        return ButtonViewState(
+            menuItem = items,
+            animatedViewSpec = viewSpecFactory.animatedToolbarHeroButtonViewSpec,
+            shapeSpec = shapeSpecFactory.buttonShapeSpecDefault,
+            eventHandler = downloadCollectionViewEventHandler,
+        )
+    }
+
     fun createGetCollectionButton(
         collectionState: CollectionState,
     ): ButtonViewState {
@@ -1802,7 +1829,12 @@ class ViewStateFactoryDefault(
         } else {
             CollectionActionButtonViewState.GetCollectionViewState(
                 viewSpec = viewSpecFactory.collectionActionButtonViewSpecGetCollection,
-                buttonViewState = createGetCollectionButton(collectionState),
+                buttonViewState = if (FreeLaunch.ENABLED) {
+                    // FreeLaunch: no "Get Collection" - the toolbar button downloads the whole collection.
+                    createDownloadAllCollectionButton(downloadCollectionViewEventHandler)
+                } else {
+                    createGetCollectionButton(collectionState)
+                },
             )
         }
 

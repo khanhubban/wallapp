@@ -55,14 +55,15 @@ abstract class PreferenceDefaultsProvider(
     open val acceptedTerms: Boolean
         get() = false
 
+    // Consent toggles default OFF: the user opts in, never out.
     open val joinNewsletter: Boolean
-        get() = true
+        get() = false
 
     open val reportUsageStats: Boolean
-        get() = true
+        get() = false
 
     open val receiveNotifications: Boolean
-        get() = true
+        get() = false
 
     open val isOverviewInfoClosed: Boolean
         get() = true

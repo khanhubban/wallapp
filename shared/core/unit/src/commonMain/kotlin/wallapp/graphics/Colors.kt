@@ -23,4 +23,13 @@ object Colors {
 
     val OutlineLightTheme = Color(0xffaaaaaa)
     val OutlineDarkTheme = Color(0xff333333)
+
+    // stillscenes.app "night sky" palette (dark-only iPhone theme).
+    val NightBg = Color(0xff0a0b0d)
+    val NightRaised = Color(0xff121418)
+    val NightSheet = Color(0xff15171b)
+    val Ink = Color(0xffeeece7)
+    val Ink2 = Color(0xffb5b3ad)
+    val Ink3 = Color(0xff7d7c78)
+    val Sky = Color(0xff9cc0ff)
 }

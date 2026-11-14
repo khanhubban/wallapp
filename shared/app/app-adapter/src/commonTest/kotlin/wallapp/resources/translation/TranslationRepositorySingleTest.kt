@@ -29,7 +29,7 @@ class TranslationRepositorySingleTest {
 
     @Test fun `create and load`() = runTest {
         val repository = createRepository(this)
-        assertEquals("WallApp", repository.getString("appName"))
+        assertEquals("StillScenes", repository.getString("appName"))
     }
 
     @Test fun `formatted strings`() = runTest {

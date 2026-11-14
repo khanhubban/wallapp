@@ -165,6 +165,8 @@
 	</array>
 	<key>UIStatusBarTintParameters</key>
 	<dict/>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
 </dict>

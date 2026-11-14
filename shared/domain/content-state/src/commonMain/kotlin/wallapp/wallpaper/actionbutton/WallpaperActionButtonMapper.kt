@@ -14,8 +14,10 @@ import wallapp.text.TextButtonLabel
 import wallapp.theme.ColorToken
 import wallapp.view.ViewEventFactory
 import wallapp.view.menu.MenuItemFactory
+import wallapp.wallpaper.download.WallpaperDownloadManager
 import wallapp.wallpaper.download.WallpaperDownloadState
 import wallapp.wallpaper.download.normalizedProgress
+import wallapp.wallpaper.saver.WallpaperSaveOutcome
 
 
 class WallpaperActionButtonMapper(
@@ -23,7 +25,18 @@ class WallpaperActionButtonMapper(
     private val menuItemFactory: MenuItemFactory,
     private val imageRepository: ImageRepository,
     private val strings: StringRepository,
+    private val wallpaperDownloadManager: WallpaperDownloadManager,
 ) {
+
+    /**
+     * Tapping a download/save button while Photos access is denied: report it (drives the
+     * "Allow Photos access to save" message) and show the permission error as before.
+     */
+    private fun createPermissionDeniedEventHandler(wallpaperId: RemixId): ViewEventHandler =
+        ViewEventHandler.createOnClick {
+            wallpaperDownloadManager.reportSaveOutcome(WallpaperSaveOutcome.PermissionDenied(wallpaperId))
+            viewEventFactory.createNavigateToError(permissionSystemMediaDenied()).invoke()
+        }
     fun mapSetWallpaperButtonState(
         wallpaperId: RemixId,
         wallpaperItem: WallpaperRemix?,
@@ -227,7 +240,7 @@ class WallpaperActionButtonMapper(
             menuItemFactory.createActionButton(
                 image = imageRepository.download,
                 text = TextButtonLabel(strings.download(staticWallpaperSize)),
-                eventHandler = viewEventFactory.createNavigateToError(permissionSystemMediaDenied()),
+                eventHandler = createPermissionDeniedEventHandler(wallpaperId),
             ),
         )
     }

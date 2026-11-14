@@ -146,7 +146,7 @@ val WallAppModule: Module = module {
     single<ArtistViewStateFactory> { ArtistViewStateFactory(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single<BlurHashDecoder> { BlurHashDecoderDefault }
     single<CollectionActionButtonManager> { CollectionActionButtonManagerDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    single<CollectionActionButtonMapper> { CollectionActionButtonMapper(get(), get(), get(), get()) }
+    single<CollectionActionButtonMapper> { CollectionActionButtonMapper(get(), get(), get(), get(), get()) }
     single<ContentCacheConfig> { Factory.contentCacheConfig(this) }
     single<ContentCacheConfigDefault> { ContentCacheConfigDefault(get(), get()) }
     single<ContentCacheManager> { ContentCacheManagerDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(NamedScope.CoroutineScopeIo)) }
@@ -213,9 +213,9 @@ val WallAppModule: Module = module {
     single<ViewStateMapper> { ViewStateMapperDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     single<ViewStateRefresher> { ViewStateRefresherDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(NamedScope.CoroutineScopeIo)) }
     single<WallpaperActionButtonManager> { WallpaperActionButtonManagerDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    single<WallpaperActionButtonMapper> { WallpaperActionButtonMapper(get(), get(), get(), get()) }
+    single<WallpaperActionButtonMapper> { WallpaperActionButtonMapper(get(), get(), get(), get(), get()) }
     single<WallpaperDefaults> { Factory.wallpaperDefaults(this) }
     single<WallpaperShowcaseActionButtonManager> { WallpaperShowcaseActionButtonManagerDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    single<WallpaperShowcaseActionButtonMapper> { WallpaperShowcaseActionButtonMapper(get(), get(), get(), get()) }
+    single<WallpaperShowcaseActionButtonMapper> { WallpaperShowcaseActionButtonMapper(get(), get(), get(), get(), get()) }
     single<WallpaperShowcaseViewStateFactory> { WallpaperShowcaseViewStateFactory(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(NamedScope.CoroutineScopeMain)) }
 }

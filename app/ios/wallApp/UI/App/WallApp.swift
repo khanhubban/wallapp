@@ -54,7 +54,7 @@ struct WallApp: App {
                     .transition(.fade)
                 }
             }
-            .animation(.easeInOut, value: router.firstScreen)
+            .animation(SS.Motion.fade, value: router.firstScreen)
             .onOpenURL{ url in
                 let path = url.absoluteString
                 Log.i("[AppDelegate] [UniversalLink] path = \(path)")
@@ -139,34 +139,60 @@ struct WallApp: App {
                 }
             }
             .onChange(of: router.sheetArgument) { screenArgument in
-                let isFullSheet = screenArgument is ScreenArgument.WallpaperShowcaseScreenArgument
-                if screenArgument is ScreenArgument.CollectionActionScreenArgument || screenArgument is ScreenArgument.WallpaperSingleActionScreenArgument || isFullSheet {
+                if let argument = screenArgument as? ScreenArgument.WallpaperShowcaseScreenArgument {
+                    // The viewer is full screen and appears WITHOUT a UIKit animation:
+                    // Router wraps this in HeroTransition, which grows the photo from the tile.
+                    // `.overFullScreen` keeps the grid in the window, so the photo can shrink
+                    // back into its tile on close.
+                    let viewModel = interopModules.appViewModelFactory.createViewModelFor(argument: argument) as! ViewModel
+                    let viewModelStoreOwner = SharedViewModelStoreOwner<ViewModel>(viewModel)
+                    let viewerVC = FullScreenViewerHostingController(
+                        viewModelStoreOwner: viewModelStoreOwner,
+                        rootView: AnyView(
+                            AppRootView(screenArgument: argument, viewModelStoreOwner: viewModelStoreOwner)
+                                .environmentObject(router)
+                        )
+                    )
+                    UIApplication.shared.topViewController()?.present(viewerVC, animated: false, completion: nil)
+                    sheetManager.primarySheetViewController = viewerVC
+                    sheetManager.primaryIsFullScreenViewer = true
+                } else if screenArgument is ScreenArgument.CollectionActionScreenArgument || screenArgument is ScreenArgument.WallpaperSingleActionScreenArgument {
                     let argument = screenArgument!
                     let viewModel = interopModules.appViewModelFactory.createViewModelFor(argument: argument) as! ViewModel
                     let viewModelStoreOwner = SharedViewModelStoreOwner<ViewModel>(viewModel)
 
-                    let bottomSheetVC = BottomSheetHostingController(isFullSheet: isFullSheet, isSecondarySheet: false, viewModelStoreOwner: viewModelStoreOwner) {
+                    let bottomSheetVC = BottomSheetHostingController(isFullSheet: false, isSecondarySheet: false, viewModelStoreOwner: viewModelStoreOwner) {
                         AppRootView(screenArgument: argument, viewModelStoreOwner: viewModelStoreOwner)
                             .environmentObject(router)
                     }
 
                     bottomSheetVC.modalPresentationStyle = .pageSheet
+                    // Sheets keep the system slide-up (spec: "sheet uses spring slide");
+                    // with Reduce Motion they fade in instead.
+                    if SS.Motion.reduceMotion {
+                        bottomSheetVC.modalTransitionStyle = .crossDissolve
+                    }
                     UIApplication.shared.topViewController()?.present(bottomSheetVC, animated: true, completion: nil)
 
                     sheetManager.primarySheetViewController = bottomSheetVC
+                    sheetManager.primaryIsFullScreenViewer = false
                 } else if screenArgument == nil {
+                    // The viewer leaves without a UIKit animation (HeroTransition shrinks or
+                    // fades it); ordinary sheets slide down as usual.
+                    let animatePrimary = !sheetManager.primaryIsFullScreenViewer
+                    sheetManager.primaryIsFullScreenViewer = false
                     if sheetManager.secondarySheetViewController != nil {
                         // Dismiss the secondary sheet first
                         sheetManager.secondarySheetViewController?.dismiss(animated: true) {
                             Router.shared.secondarySheetDismissed()
-                            sheetManager.primarySheetViewController?.dismiss(animated: true) {
+                            sheetManager.primarySheetViewController?.dismiss(animated: animatePrimary) {
                                 Router.shared.sheetDismissed()
                             }
                             sheetManager.primarySheetViewController = nil
                         }
                         sheetManager.secondarySheetViewController = nil
                     } else {
-                        sheetManager.primarySheetViewController?.dismiss(animated: true) {
+                        sheetManager.primarySheetViewController?.dismiss(animated: animatePrimary) {
                             Router.shared.sheetDismissed()
                         }
                         sheetManager.primarySheetViewController = nil
@@ -184,6 +210,9 @@ struct WallApp: App {
                     }
 
                     bottomSheetVC.modalPresentationStyle = .pageSheet
+                    if SS.Motion.reduceMotion {
+                        bottomSheetVC.modalTransitionStyle = .crossDissolve
+                    }
                     
                     // Present the secondary sheet from the primary sheet
                     sheetManager.primarySheetViewController?.present(bottomSheetVC, animated: true, completion: nil)
@@ -312,4 +341,36 @@ struct WallApp: App {
 class SheetManager: ObservableObject {
     var primarySheetViewController: UIViewController?
     var secondarySheetViewController: UIViewController?
+    /// True while the primary "sheet" is the full-screen viewer (HeroTransition animates it).
+    var primaryIsFullScreenViewer = false
+}
+
+/// Hosts the wallpaper viewer full screen (`.overFullScreen`, so the grid stays in the
+/// window for the shrink-back). Keeps the viewer's view model alive while shown, and adds
+/// swipe-down-to-close, which goes through Router so the photo shrinks back into its tile.
+final class FullScreenViewerHostingController: UIHostingController<AnyView> {
+
+    private let viewModelStoreOwner: SharedViewModelStoreOwner<ViewModel>
+    private var swipeDownToClose: SwipeDownToCloseGesture?
+
+    init(viewModelStoreOwner: SharedViewModelStoreOwner<ViewModel>, rootView: AnyView) {
+        self.viewModelStoreOwner = viewModelStoreOwner
+        super.init(rootView: rootView)
+        modalPresentationStyle = .overFullScreen
+        modalPresentationCapturesStatusBarAppearance = true
+    }
+
+    @MainActor required dynamic init?(coder aDecoder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = UIColor.ss.bg
+        swipeDownToClose = SwipeDownToCloseGesture(view: view) {
+            Router.shared.closeShowcase()
+        }
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 }

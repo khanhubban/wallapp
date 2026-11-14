@@ -89,6 +89,8 @@ final class Router: ObservableObject {
                 checkFirstRunAndNavigateToIndex()
             } else if let screenArgument = screenArgument as? ScreenArgument.PaywallScreenArgument {
                 navigateToPaywall(screenArgument: screenArgument)
+            } else if let screenArgument = screenArgument as? ScreenArgument.WallpaperShowcaseScreenArgument {
+                openShowcase(screenArgument)
             } else if let screenArgument = screenArgument as? ScreenArgument.WallpaperSingleActionScreenArgument {
                 showSecondarySheet(for: screenArgument)
             } else if let screenArgument = screenArgument as? ScreenArgument.CollectionActionScreenArgument, isShowingSheet() { //only show secondary sheet if primary one is on screen
@@ -113,6 +115,17 @@ final class Router: ObservableObject {
     }
     
     private func checkSheetAndNavigate(to screenArgument: ScreenArgument) {
+        if isShowingShowcase {
+            // The viewer is full screen and dismisses without animation: fade it away.
+            HeroTransition.shared.crossFade {
+                self.dismissSheetsAndNavigate(to: screenArgument)
+            }
+        } else {
+            dismissSheetsAndNavigate(to: screenArgument)
+        }
+    }
+
+    private func dismissSheetsAndNavigate(to screenArgument: ScreenArgument) {
         // if we are currently showing a sheet, wait for it to be dismissed before navigating
         if isShowingSheet() && isShowingSecondarySheet() {
             Log.d("[NativeNavigation] dismissing both sheet and secondary sheet")
@@ -132,6 +145,48 @@ final class Router: ObservableObject {
         }
     }
     
+    // MARK: Viewer (photo grows from the tile / shrinks back, see HeroTransition)
+
+    /// Hero id of a viewer: the wallpaper (remix) id string, same as the grid tiles register.
+    static func heroId(for argument: ScreenArgument.WallpaperShowcaseScreenArgument) -> String {
+        return argument.remixId.name
+    }
+
+    var isShowingShowcase: Bool {
+        return sheetArgument is ScreenArgument.WallpaperShowcaseScreenArgument
+    }
+
+    /// Opens the full-screen viewer, growing the photo out of the tapped tile.
+    /// WallApp presents the viewer without its own animation (HeroTransition draws it).
+    private func openShowcase(_ screenArgument: ScreenArgument.WallpaperShowcaseScreenArgument) {
+        if isShowingSheet() {
+            // Same queueing as any other sheet; it opens (without the grow) once this one closes.
+            showModalSheet(for: screenArgument)
+            return
+        }
+        Log.d("[NativeNavigation] opening viewer - \(screenArgument)")
+        HeroTransition.shared.open(id: Self.heroId(for: screenArgument)) {
+            self.sheetArgument = screenArgument
+        }
+    }
+
+    /// Closes the full-screen viewer, shrinking the photo back into its tile (or fading
+    /// out if the tile is no longer on screen). Used by the ✕ (Kotlin pop event) and the
+    /// viewer's swipe-down. No-op if the viewer is not showing.
+    func closeShowcase() {
+        guard let showcase = sheetArgument as? ScreenArgument.WallpaperShowcaseScreenArgument else {
+            return
+        }
+        if isShowingSecondarySheet() {
+            dismissSecondarySheet()
+            return
+        }
+        Log.d("[NativeNavigation] closing viewer - \(showcase)")
+        HeroTransition.shared.close(id: Self.heroId(for: showcase)) {
+            self.dismissSheet()
+        }
+    }
+
     private func showModalSheet(for screenArgument: ScreenArgument) {
         Log.d("[NativeNavigation] presenting sheet - \(screenArgument)")
         if isShowingSheet() {
@@ -161,6 +216,8 @@ final class Router: ObservableObject {
             dismissFullscreenCover()
         } else if isShowingSecondarySheet() {
             dismissSecondarySheet()
+        } else if isShowingShowcase {
+            closeShowcase()
         } else if isShowingSheet() {
             dismissSheet()
         } else {
@@ -173,21 +230,40 @@ final class Router: ObservableObject {
             Log.d("[NativeNavigation] not navigating to same screen - \(screenArgument.id)")
             return
         }
-        self.navPath.append(screenArgument)
+        changeNavPathWithFade {
+            self.navPath.append(screenArgument)
+        }
         Log.d("[NativeNavigation] new path: \(self.navPath.count)")
+    }
+
+    /// Pushes / pops on the NavigationStack cross-fade (0.35 s) instead of sliding: the
+    /// change itself runs with animations disabled, under HeroTransition's fade overlay.
+    /// The interactive edge-swipe back is user-driven and keeps the system slide.
+    private func changeNavPathWithFade(_ change: () -> Void) {
+        HeroTransition.shared.crossFade {
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) {
+                change()
+            }
+        }
     }
     
     private func navigateBackViaNavPath() {
         Log.d("[NativeNavigation] navigating back, navPathCount: \(self.navPath.count)")
         if navPath.count > 0 {
-            self.navPath.removeLast()
+            changeNavPathWithFade {
+                self.navPath.removeLast()
+            }
             Log.d("[NativeNavigation] new path: \(self.navPath.count)")
         }
     }
     
     private func navigateToRootViaNavPath() {
         Log.d("[NativeNavigation] navigating to root, navPathCount: \(self.navPath.count)")
-        navPath.removeLast(navPath.count)
+        changeNavPathWithFade {
+            navPath.removeLast(navPath.count)
+        }
     }
     
     func sheetDismissed() {
@@ -198,7 +274,11 @@ final class Router: ObservableObject {
             self.navigateViaNavPath(to: pendingArgument)
         } else if let pendingArgument = pendingScreenArgumentForSheet {
             pendingScreenArgumentForSheet = nil
-            showModalSheet(for: pendingArgument)
+            if let showcase = pendingArgument as? ScreenArgument.WallpaperShowcaseScreenArgument {
+                openShowcase(showcase)
+            } else {
+                showModalSheet(for: pendingArgument)
+            }
         }
     }
     

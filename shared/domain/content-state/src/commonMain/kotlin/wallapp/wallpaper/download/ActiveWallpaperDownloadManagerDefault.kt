@@ -30,7 +30,7 @@ class ActiveWallpaperDownloadManagerDefault(
     init {
         coroutineScope.launch {
             wallpaperDownloadManager.saveOutcomes.collect { outcome ->
-                saveResultFlow.emit(outcome.toSaveResult())
+                outcome.toSaveResult()?.let { saveResultFlow.emit(it) }
             }
         }
     }
@@ -61,8 +61,10 @@ class ActiveWallpaperDownloadManagerDefault(
         }
 }
 
-private fun WallpaperSaveOutcome.toSaveResult(): SaveResult = when (this) {
+private fun WallpaperSaveOutcome.toSaveResult(): SaveResult? = when (this) {
     is WallpaperSaveOutcome.Saved -> SaveResult.Saved(id.name)
     is WallpaperSaveOutcome.Failed -> SaveResult.Failed(id.name)
     is WallpaperSaveOutcome.PermissionDenied -> SaveResult.PermissionDenied(id.name)
+    // The user cancelled the download: nothing to tell them.
+    is WallpaperSaveOutcome.Cancelled -> null
 }

@@ -130,6 +130,8 @@ class WallpaperDownloadManagerDefault(
                                 reportSaveOutcome(
                                     WallpaperSaveOutcome.Failed(wallpaper.id, wallpaperDownloadState.message)
                                 )
+                            } else if (wallpaperDownloadState is WallpaperDownloadState.Cancelled && saveToSystemGallery) {
+                                reportSaveOutcome(WallpaperSaveOutcome.Cancelled(wallpaper.id))
                             }
                             wallpaperDownloadState
                         }

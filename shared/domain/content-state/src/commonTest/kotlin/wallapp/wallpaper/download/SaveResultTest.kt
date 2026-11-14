@@ -30,10 +30,12 @@ import wallapp.system.photo.status.SystemPhotoStatus
 import wallapp.wallpaper.cache.WallpaperCacheStatus
 import wallapp.wallpaper.cache.WallpaperImageCache
 import wallapp.wallpaper.saver.WallpaperSaveOutcome
+import wallapp.wallpaper.actionbutton.WallpaperSaveRunner
 import wallapp.wallpaper.saver.WallpaperSaverManager
 import wallapp.wallpaper.systemphotostatus.WallpaperSystemPhotoStatusManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 /**
  * Drives the real [WallpaperDownloadManagerDefault] + [ActiveWallpaperDownloadManagerDefault] with
@@ -132,12 +134,92 @@ class SaveResultTest {
         assertEquals(listOf<SaveResult>(SaveResult.PermissionDenied("w1")), results)
     }
 
+    // --- One-tap Save (WallpaperSaveRunner): each tap ends with exactly one outcome ---
+
+    private class RunnerHarness(scope: CoroutineScope, downloadResult: DownloadState, var offline: Boolean = false) {
+        val downloadManagerMock = DownloadManagerMock(downloadResult)
+        val saver = FakeSaver { WallpaperSaveOutcome.Saved(it.id) }
+        val wallpaperDownloadManager = WallpaperDownloadManagerDefault(
+            downloadManager = downloadManagerMock,
+            contentMediaRepository = FakeContentMediaRepository,
+            wallpaperDownloadEventManager = WallpaperDownloadEventManagerNoOp,
+            wallpaperImageCache = DisabledImageCache,
+            wallpaperSystemPhotoStatusManager = NotInLibraryPhotoStatusManager,
+            wallpaperSaverManagerLazy = { saver },
+            coroutineScopeMain = scope,
+            coroutineScopeIo = scope,
+        )
+        val activeManager = ActiveWallpaperDownloadManagerDefault(
+            strings = StringRepositoryPreset(),
+            wallpaperDownloadManager = wallpaperDownloadManager,
+            coroutineScope = scope,
+        )
+        val offlineScreens = mutableListOf<Unit>()
+        val failedScreens = mutableListOf<String?>()
+        val runner = WallpaperSaveRunner(
+            wallpaperDownloadManager = wallpaperDownloadManager,
+            isOffline = { offline },
+            onOffline = { offlineScreens += Unit },
+            onFailed = { failedScreens += it },
+        )
+    }
+
+    private fun TestScope.collectResults(harness: RunnerHarness): List<SaveResult> {
+        val results = mutableListOf<SaveResult>()
+        backgroundScope.launch { harness.activeManager.saveResults.collect { results += it } }
+        return results
+    }
+
+    @Test
+    fun twoConsecutiveSavesEachCompleteWithOneOutcome() = runTest(UnconfinedTestDispatcher()) {
+        val harness = RunnerHarness(backgroundScope, downloadSuccess)
+        val results = collectResults(harness)
+
+        // run() returning at all proves the collector ended (the old code collected forever).
+        val first = harness.runner.run(wallpaper, StaticWallpaperSize.FullResolution)
+        val second = harness.runner.run(wallpaper, StaticWallpaperSize.FullResolution)
+
+        assertIs<WallpaperSaveOutcome.Saved>(first)
+        assertIs<WallpaperSaveOutcome.Saved>(second)
+        assertEquals(2, harness.saver.calls)
+        assertEquals(listOf<SaveResult>(SaveResult.Saved("w1"), SaveResult.Saved("w1")), results)
+        assertEquals(emptyList(), harness.failedScreens)
+    }
+
+    @Test
+    fun earlierFailureIsNotReplayedOnTheNextSave() = runTest(UnconfinedTestDispatcher()) {
+        val harness = RunnerHarness(backgroundScope, downloadError)
+        val results = collectResults(harness)
+
+        val first = harness.runner.run(wallpaper, StaticWallpaperSize.FullResolution)
+        harness.downloadManagerMock.updateFinalResult(downloadSuccess)
+        val second = harness.runner.run(wallpaper, StaticWallpaperSize.FullResolution)
+
+        assertIs<WallpaperSaveOutcome.Failed>(first)
+        assertIs<WallpaperSaveOutcome.Saved>(second)
+        assertEquals(listOf<String?>("offline"), harness.failedScreens, "Error screen shown once, for the failed tap only")
+        assertEquals(listOf<SaveResult>(SaveResult.Failed("w1"), SaveResult.Saved("w1")), results)
+    }
+
+    @Test
+    fun offlineSaveEmitsFailed() = runTest(UnconfinedTestDispatcher()) {
+        val harness = RunnerHarness(backgroundScope, downloadSuccess, offline = true)
+        val results = collectResults(harness)
+
+        val outcome = harness.runner.run(wallpaper, StaticWallpaperSize.FullResolution)
+
+        assertIs<WallpaperSaveOutcome.Failed>(outcome)
+        assertEquals(listOf<SaveResult>(SaveResult.Failed("w1")), results)
+        assertEquals(1, harness.offlineScreens.size, "Network error screen still shown")
+        assertEquals(0, harness.saver.calls)
+    }
+
     private companion object {
-        val downloadSuccess = DownloadState.Success(
+        val downloadSuccess: DownloadState = DownloadState.Success(
             url = "https://example.com/w1.jpg",
             dataHandle = DataHandle.fromBytesCompat(ByteArray(1)),
         )
-        val downloadError = DownloadState.Error(url = "https://example.com/w1.jpg", message = "offline")
+        val downloadError: DownloadState = DownloadState.Error(url = "https://example.com/w1.jpg", message = "offline")
     }
 }
 

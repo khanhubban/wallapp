@@ -188,6 +188,20 @@ struct AccountTabContent: View {
             }
             .scrollIndicators(.hidden)
             .coordinateSpace(name: "scroll")
+            // Status-bar scrim: content fades out under the clock instead of colliding with it.
+            .overlay(alignment: .top) {
+                LinearGradient(
+                    stops: [
+                        .init(color: SS.Palette.bg, location: 0),
+                        .init(color: SS.Palette.bg, location: 0.6),
+                        .init(color: SS.Palette.bg.opacity(0), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: statusBarHeight + 20)
+                .allowsHitTesting(false)
+            }
             .onChange(of: offset) { offset in
                 navBarOffsetController.onScroll(offset: -offset, upperBound: maxY - proxy.size.height, autoScrollEnd: true)
             }

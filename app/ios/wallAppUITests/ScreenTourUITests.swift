@@ -95,11 +95,46 @@ final class ScreenTourUITests: XCTestCase {
         shot("13-account-about", wait: 3)
     }
 
-    // TEMP (S3, not committed): viewer / save / toast / sheets tour.
+    /// Scripted tour driven by env TOUR_STEPS (pass as TEST_RUNNER_TOUR_STEPS), so the steps can change
+    /// without rebuilding (`test-without-building`). Steps are separated by `;`:
+    ///   t:x,y  tap at normalized point     s:name  screenshot      w:sec  sleep
+    ///   b:Label  tap button by label        tree:name  dump a11y tree
+    ///   d:x1,y1,x2,y2  drag                 notif / photos  accept system alerts
+    func testSteps() throws {
+        guard let script = ProcessInfo.processInfo.environment["TOUR_STEPS"], !script.isEmpty else {
+            throw XCTSkip("no TOUR_STEPS")
+        }
+        app.launchArguments += ["resetData"]
+        app.launch()
+        for raw in script.split(separator: ";") {
+            let step = raw.trimmingCharacters(in: .whitespaces)
+            let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
+            let arg = parts.count > 1 ? parts[1] : ""
+            let nums = arg.split(separator: ",").compactMap { Double($0) }
+            switch parts[0] {
+            case "t" where nums.count == 2: tap(nums[0], nums[1])
+            case "s": shot(arg, wait: 1.5)
+            case "w": Thread.sleep(forTimeInterval: nums.first ?? 1)
+            case "b":
+                let b = app.buttons[arg]
+                if b.waitForExistence(timeout: 8) { b.tap() } else { XCTFail("no button \(arg)") }
+            case "tree": dumpTree(arg)
+            case "d" where nums.count == 4:
+                app.coordinate(withNormalizedOffset: CGVector(dx: nums[0], dy: nums[1]))
+                    .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: nums[2], dy: nums[3])))
+            case "notif": allowNotificationsIfShown()
+            case "photos": allowPhotosIfShown()
+            default: XCTFail("bad step \(step)")
+            }
+        }
+    }
+
+    // Viewer / save / toast / sheets tour (S3).
     func allowPhotosIfShown() {
         let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         for label in ["Allow Full Access", "Allow Access to All Photos", "Allow"] {
-            let b = sb.alerts.buttons[label]
+            // iOS 26 shows the Photos prompt as a sheet, not an alert, so search all springboard buttons.
+            let b = sb.buttons[label]
             if b.waitForExistence(timeout: 4) { b.tap(); return }
         }
     }

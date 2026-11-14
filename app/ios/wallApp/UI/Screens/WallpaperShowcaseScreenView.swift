@@ -119,6 +119,15 @@ struct WallpaperShowcaseSuccessView: View {
         return favoriteOverrides[WallpaperShowcaseViewController.wallpaperId(of: preview)] ?? preview.favorite.isFavorite
     }
     
+    /// The viewer is presented full screen and ignores the safe area, so the GeometryReader can report
+    /// zero insets; the window's insets keep ✕ / ♡ clear of the status bar and Save clear of the home bar.
+    @Environment(\.safeAreaInsets) private var windowSafeArea
+
+    private static func merged(_ a: EdgeInsets, _ b: EdgeInsets) -> EdgeInsets {
+        EdgeInsets(top: max(a.top, b.top), leading: max(a.leading, b.leading),
+                   bottom: max(a.bottom, b.bottom), trailing: max(a.trailing, b.trailing))
+    }
+
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -134,7 +143,7 @@ struct WallpaperShowcaseSuccessView: View {
                 .ignoresSafeArea()
                 
                 if chromeVisible && !previewing {
-                    chrome(safeArea: geometry.safeAreaInsets, width: geometry.size.width)
+                    chrome(safeArea: Self.merged(geometry.safeAreaInsets, windowSafeArea), width: geometry.size.width)
                         .transition(.opacity)
                 }
                 

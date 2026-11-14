@@ -103,9 +103,10 @@ extension Text {
                 .kerning(-0.1)
             
         case .headline:
+            // StillScenes redesign: section headings use the serif display face.
             return self
-                .font(.custom("Montserrat-Bold", size: 24))
-                .fontWeight(.bold)
+                .font(SS.Typo.display(26))
+                .fontWeight(.regular)
                 .kerning(0)
             
         case .display:
@@ -207,7 +208,8 @@ extension UILabel {
             break
             
         case .headline:
-            let nwFont = UIFont(name: "Montserrat-Bold", size: 24)?.withWeight(.bold)
+            // StillScenes redesign: section headings use the serif display face.
+            let nwFont: UIFont? = SS.Typo.uiDisplay(26)
             self.font = nwFont
             self.attributedText = NSAttributedString(string: self.text ?? "", attributes: [NSAttributedString.Key.font: nwFont as Any])
             break
@@ -338,9 +340,10 @@ extension TextField {
                 .kerning(-0.1)
             
         case .headline:
+            // StillScenes redesign: section headings use the serif display face.
             return self
-                .font(.custom("Montserrat-Bold", size: 24))
-                .fontWeight(.bold)
+                .font(SS.Typo.display(26))
+                .fontWeight(.regular)
                 .kerning(0)
             
         case .display:

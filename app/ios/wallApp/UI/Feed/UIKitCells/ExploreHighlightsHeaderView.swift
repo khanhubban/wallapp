@@ -42,6 +42,7 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
     private let pageKickerLabel = UILabel()
     private let pageTitleLabel = UILabel()
     private var pageTitleStack: UIStackView?
+    private var pageTitleTopConstraint: NSLayoutConstraint?
     private var pageKicker: String?
 
     private var currentPageManuallyUpdated = false
@@ -177,9 +178,32 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SSBrowse.sideMargin),
             stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -SSBrowse.sideMargin),
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: render.windowFrame.statusBarHeight.toCGFloat() + 12)
         ])
+        let top = stack.topAnchor.constraint(equalTo: topAnchor, constant: pageTitleTopInset)
+        top.isActive = true
+        pageTitleTopConstraint = top
         pageTitleStack = stack
+    }
+
+    /// Clears the status bar / Dynamic Island. The header frame starts `excessHeight` ABOVE the screen
+    /// (StaggeredGridLayout parallax), so that has to be added back. `statusBarHeight` can be 0 on the
+    /// first layout pass, so prefer the window's real safe-area inset once attached.
+    private var pageTitleTopInset: CGFloat {
+        let windowTop = window?.safeAreaInsets.top ?? 0
+        return HighlightCarouselConstants.excessHeight
+            + max(windowTop, render.windowFrame.statusBarHeight.toCGFloat()) + 12
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if let top = pageTitleTopConstraint, top.constant != pageTitleTopInset {
+            top.constant = pageTitleTopInset
+        }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()
     }
 
     /// "FROM ORBIT · N PHOTOS" for the Explore page title.

@@ -66,6 +66,10 @@ expect object PlatformFeature {
 
     val ShowFirstRunLogoSplash: Boolean
 
+    // Compose-drawn display/headline text uses the bundled serif (Source Serif 4) to match the
+    // iPhone redesign's system serif headings.
+    val SerifHeadings: Boolean
+
     val CanShowPerformanceStats: Boolean
 
     val CheckForRootScreenOnPop: Boolean

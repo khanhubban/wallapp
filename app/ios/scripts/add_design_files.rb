@@ -46,6 +46,24 @@ TEST_SOURCES = %w[
   HeroTransitionTests.swift
 ].freeze
 
+# Task 6: bundle files copied into both app bundles (Resources phase).
+# Fonts: Compose reads `<id>.ttf` from the main bundle (Font.ios.kt); UIAppFonts lists them too.
+FONT_FILES = %w[
+  source_serif_regular.ttf
+  source_serif_italic.ttf
+].freeze
+FONT_DIR = File.join(REPO_DIR, 'shared/data/resources/src/commonMain/resources/font')
+
+# Welcome photos: Compose loads them via Res.drawable (compose-resources, synced by Gradle);
+# they are also copied to the bundle root, like the other drawables, so Swift can use
+# UIImage(named: "welcome_1.jpg").
+PHOTO_FILES = %w[
+  welcome_1.jpg
+  welcome_2.jpg
+  welcome_3.jpg
+].freeze
+PHOTO_DIR = File.join(REPO_DIR, 'shared/data/resources/src/commonMain/composeResources/drawable')
+
 project_path = File.join(IOS_DIR, 'wallApp.xcodeproj')
 project = Xcodeproj::Project.open(project_path)
 
@@ -101,6 +119,19 @@ tests_group = require_group(project, 'wallAppTests')
 TEST_SOURCES.each do |name|
   ref = ensure_file(tests_group, File.join(IOS_DIR, 'wallAppTests', name))
   ensure_in_phase(targets[TEST_TARGET].source_build_phase, ref)
+end
+
+# --- Task 6: serif font + welcome photos -------------------------------------------
+fonts_group = require_group(project, 'wallApp/fonts')
+FONT_FILES.each do |name|
+  ref = ensure_file(fonts_group, File.join(FONT_DIR, name))
+  APP_TARGETS.each { |t| ensure_in_phase(targets[t].resources_build_phase, ref) }
+end
+
+resource_group = require_group(project, 'wallApp/Resource')
+PHOTO_FILES.each do |name|
+  ref = ensure_file(resource_group, File.join(PHOTO_DIR, name))
+  APP_TARGETS.each { |t| ensure_in_phase(targets[t].resources_build_phase, ref) }
 end
 
 if $changes.zero?

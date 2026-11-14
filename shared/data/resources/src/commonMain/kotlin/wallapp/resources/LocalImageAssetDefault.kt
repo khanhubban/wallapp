@@ -80,6 +80,11 @@ sealed class LocalImageAssetDefault(val fileName: String) : LocalImageAsset {
     data object WaterfallGradientWhite: LocalImageAssetDefault("waterfall_gradient_white")
     data object WaterfallGradientWhiteVertical: LocalImageAssetDefault("waterfall_gradient_white_vertical")
     data object WifiOff: LocalImageAssetDefault("ic_wifi_off")
+
+    // Bundled welcome photos (ISS, NASA), shown offline on first run. See [WelcomePhotos].
+    data object Welcome1: LocalImageAssetDefault("welcome_1.jpg")
+    data object Welcome2: LocalImageAssetDefault("welcome_2.jpg")
+    data object Welcome3: LocalImageAssetDefault("welcome_3.jpg")
 }
 
 fun LocalImageAssetDefault.toDrawableResource(): DrawableResource {
@@ -155,6 +160,9 @@ fun LocalImageAssetDefault.toDrawableResource(): DrawableResource {
         LocalImageAssetDefault.WaterfallGradientWhite -> Res.drawable.waterfall_gradient_white
         LocalImageAssetDefault.WaterfallGradientWhiteVertical -> Res.drawable.waterfall_gradient_white_vertical
         LocalImageAssetDefault.WifiOff -> Res.drawable.ic_wifi_off
+        LocalImageAssetDefault.Welcome1 -> Res.drawable.welcome_1
+        LocalImageAssetDefault.Welcome2 -> Res.drawable.welcome_2
+        LocalImageAssetDefault.Welcome3 -> Res.drawable.welcome_3
     }
 }
 

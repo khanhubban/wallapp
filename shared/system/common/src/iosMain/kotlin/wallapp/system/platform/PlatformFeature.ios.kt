@@ -68,6 +68,9 @@ actual object PlatformFeature {
 
     actual val ShowFirstRunLogoSplash: Boolean
         get() = false
+
+    actual val SerifHeadings: Boolean
+        get() = true
     actual val CanShowPerformanceStats: Boolean
         get() = true
 

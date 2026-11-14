@@ -38,6 +38,12 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
     private var pageControlBottomPadding: CGFloat {
         HighlightCarouselConstants.excessHeight + render.defaultViewSpec.paddingDefault.toCGFloat()
     }
+    /// StillScenes page title over the hero: kicker + serif "Explore".
+    private let pageKickerLabel = UILabel()
+    private let pageTitleLabel = UILabel()
+    private var pageTitleStack: UIStackView?
+    private var pageKicker: String?
+
     private var currentPageManuallyUpdated = false
     
     private var autoScrollTimer: Timer?
@@ -94,6 +100,7 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
         
         pageControlBottomConstraint?.constant = -pageControlBottomPadding - offsetYScaled
         pageControl.alpha = alpha
+        pageTitleStack?.alpha = alpha
         
         lastContentOffsetY = offsetYScaled
         lastContentAlpha = alpha
@@ -132,6 +139,8 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
             pageControlBottomConstraint?.isActive = true
         }
         
+        setupPageTitleIfNeeded()
+
         pageControl.numberOfPages = pages.count
         if !currentPageManuallyUpdated {
             pageControl.currentPage = initialPreviewIndex
@@ -146,6 +155,39 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
         startAutoScrollTimer()
     }
     
+    private func setupPageTitleIfNeeded() {
+        guard pageTitleStack == nil else { return }
+        pageTitleLabel.text = SSBrowse.exploreTitle
+        pageTitleLabel.font = SS.Typo.uiDisplay(34)
+        pageTitleLabel.textColor = UIColor.ss.white
+        pageTitleLabel.accessibilityTraits = .header
+        pageKickerLabel.ssSetKicker(pageKicker)
+
+        let stack = UIStackView(arrangedSubviews: [pageKickerLabel, pageTitleLabel])
+        stack.axis = .vertical
+        stack.alignment = .leading
+        stack.spacing = 6
+        stack.isUserInteractionEnabled = false
+        stack.layer.shadowColor = UIColor.black.cgColor
+        stack.layer.shadowOpacity = 0.45
+        stack.layer.shadowRadius = 12
+        stack.layer.shadowOffset = .zero
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SSBrowse.sideMargin),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -SSBrowse.sideMargin),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: render.windowFrame.statusBarHeight.toCGFloat() + 12)
+        ])
+        pageTitleStack = stack
+    }
+
+    /// "FROM ORBIT · N PHOTOS" for the Explore page title.
+    func setPageKicker(_ kicker: String?) {
+        pageKicker = kicker
+        pageKickerLabel.ssSetKicker(kicker)
+    }
+
     private func startAutoScrollTimer() {
         autoScrollTimer?.invalidate()
 

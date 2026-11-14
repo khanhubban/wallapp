@@ -181,7 +181,8 @@ struct GetCollectionButtonView: View {
         let widthMin = viewSpec.animatedViewSpec.widthMin?.toCGFloat() ?? 0
         let widthMax = viewSpec.animatedViewSpec.widthMax?.toCGFloat() ?? 0
         let width = lerp(widthMin, widthMax, progress)
-        let backgroundColor = theme.themeColors.primary.toColor()
+        // StillScenes: primary pill (light fill, dark text).
+        let backgroundColor = SS.Palette.pill
         let height = viewSpec.animatedViewSpec.heightMax?.toCGFloat()
         
         HStack(spacing: 0) {
@@ -196,9 +197,9 @@ struct GetCollectionButtonView: View {
                 HStack(spacing: 0) {
                     Spacer()
                         .frame(width: labelPaddingStart)
-                    StyledTextView(text: label, theme: theme)
+                    StyledTextView(text: label, theme: theme, colorOverride: SS.Palette.pillInk)
                     if alpha > 0 {
-                        StyledTextView(text: label2, theme: theme)
+                        StyledTextView(text: label2, theme: theme, colorOverride: SS.Palette.pillInk)
                             .opacity(alpha)
                     }
                     Spacer()
@@ -237,8 +238,8 @@ struct CollectionDownloadProgressButtonView: View {
         let minIcon = progressButton.minIcon
         let maxLabel = progressButton.maxLabel
         let countLabel = progressButton.countLabel
-        let backgroundColor = theme.themeColors.tertiary?.toColor() ?? .gray
-        let progressColor = theme.themeColors.secondary.toColor()
+        let backgroundColor = SS.Palette.raised
+        let progressColor = SS.Palette.sky.opacity(0.35)
         
         let widthMin = viewSpec.animatedViewSpec.widthMin?.toCGFloat() ?? 0
         let widthMax = viewSpec.animatedViewSpec.widthMax?.toCGFloat() ?? 0

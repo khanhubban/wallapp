@@ -10,6 +10,7 @@ struct CollectionToolbarLockedView: View {
     let viewState: CollectionToolbarViewState.Locked
     let render: RenderIos
     let theme: Theme
+    var photoCount: Int = 0
     @Binding var expandedProgress: CGFloat
     
     @State var headerHeight: CGFloat = 0
@@ -43,6 +44,7 @@ struct CollectionToolbarLockedView: View {
             maxToolbarHeight: viewSpec.maxToolbarHeight.toCGFloat(),
             isExpanded: viewState.isExpanded,
             expandedProgress: $expandedProgress,
+            photoCount: photoCount,
             messageBarViewState: viewState.messageBarViewState,
             adFreeCollectionLockedInfo: adFreeCollectionLockedInfo,
             adFreeCollectionLockedInfoOffsetTop: viewSpec.adFreeCollectionLockedInfoTop.toCGFloat()
@@ -54,6 +56,7 @@ struct CollectionToolbarUnlockedView: View {
     let viewState: CollectionToolbarViewState.Unlocked
     let render: RenderIos
     let theme: Theme
+    var photoCount: Int = 0
     
     @Binding var expandedProgress: CGFloat
     
@@ -80,7 +83,8 @@ struct CollectionToolbarUnlockedView: View {
             minToolbarHeight: viewSpec.minToolbarHeight.toCGFloat(),
             maxToolbarHeight: viewSpec.maxToolbarHeight.toCGFloat(),
             isExpanded: viewState.isExpanded,
-            expandedProgress: $expandedProgress
+            expandedProgress: $expandedProgress,
+            photoCount: photoCount
         )
     }
 }
@@ -100,6 +104,7 @@ struct CollectionToolbarContentView: View {
     let maxToolbarHeight: CGFloat
     let isExpanded: Bool
     @Binding var expandedProgress: CGFloat
+    var photoCount: Int = 0
     var messageBarViewState: MessageBarViewState? = nil
     var adFreeCollectionLockedInfo: MenuItem? = nil
     var adFreeCollectionLockedInfoOffsetTop: CGFloat = 0
@@ -126,7 +131,7 @@ struct CollectionToolbarContentView: View {
         
         ZStack(alignment: .top) {
             Rectangle()
-                .fill(containerColor ?? .black)
+                .fill(SS.Palette.bg)
                 .frame(height: headerHeight)
 
             if let navigationIcon {
@@ -162,11 +167,24 @@ struct CollectionToolbarContentView: View {
                 Spacer()
             }
             .padding(.top, profileImagePaddingTop)
-            ZStack {
-                StyledTextView(text: collectionTitle, theme: theme)
+            // Kicker sits just above the serif title (title keeps its original top position).
+            VStack(spacing: 6) {
+                if let kicker = SSBrowse.kicker(collectionName: nil, photoCount: photoCount) {
+                    KickerText(kicker)
+                        .lineLimit(1)
+                } else {
+                    Color.clear.frame(height: SSCollectionHeader.kickerHeight)
+                }
+                Text(collectionTitle.string)
+                    .font(SS.Typo.display(30))
+                    .foregroundStyle(SS.Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, SSBrowse.sideMargin)
+                    .accessibilityAddTraits(.isHeader)
             }
             .opacity(alpha)
-            .padding(.top, collectionNamePaddingTop)
+            .padding(.top, max(0, collectionNamePaddingTop - SSCollectionHeader.kickerHeight - 6))
             
             // Entitlement buttons
             if !(collectionActionButtonViewState.buttonViewState.menuItem is MenuItem.MenuItemProgressButton) {
@@ -213,4 +231,10 @@ struct CollectionToolbarContentView: View {
         let height = lerp(minToolbarHeight, maxToolbarHeight, progress)
         return height + render.windowFrame.statusBarHeight.toCGFloat() + messageBarHeight
     }
+}
+
+
+enum SSCollectionHeader {
+    /// Line height of the 11 pt kicker above the collection title.
+    static let kickerHeight: CGFloat = 13
 }

@@ -76,7 +76,7 @@ class FeedGridViewController: UIViewController {
     
     private func setupToolbar() {
         if let toolbarState = feedViewState.toolbar as? HomeOnboardingHeaderViewState {
-            let toolbarView = UIHomeOnboardingHeaderView(render: render, theme: theme, viewState: toolbarState)
+            let toolbarView = SSOnboardingHeaderView(render: render, viewState: toolbarState)
             view.addSubview(toolbarView)
             self.toolbarView = toolbarView
             
@@ -145,8 +145,8 @@ class FeedGridViewController: UIViewController {
     
     func update(theme: Theme) {
         self.theme = theme
-        if let toolbarView = toolbarView as? UIHomeOnboardingHeaderView {
-            toolbarView.updateWith(theme: theme)
+        if toolbarView is SSOnboardingHeaderView {
+            // Dark-only header; nothing theme-dependent to refresh.
         } else if let toolbarView = toolbarView as? UIExploreHeaderView {
             toolbarView.updateWith(theme: theme)
             exploreStickyStatusBar?.updateWith(theme: theme)
@@ -188,7 +188,7 @@ class FeedGridViewController: UIViewController {
     
     private func updateToolbarState(_ toolbarState: ViewState) {
         if let toolbarState = toolbarState as? HomeOnboardingHeaderViewState {
-            (toolbarView as! UIHomeOnboardingHeaderView).updateWith(viewState: toolbarState)
+            (toolbarView as? SSOnboardingHeaderView)?.updateWith(viewState: toolbarState)
         } else if let toolbarState = toolbarState as? ExploreHeaderViewState {
             (toolbarView as! UIExploreHeaderView).updateWith(viewState: toolbarState)
             exploreStickyStatusBar?.updateWith(viewState: toolbarState)
@@ -237,5 +237,81 @@ class FeedGridViewController: UIViewController {
     
     deinit {
         scrollToTopTask?.cancel()
+    }
+}
+
+
+/// Artist picker header ("Let's get started" / "Select 1 artist…"): dark, serif title,
+/// secondary-ink summary, left aligned. Same height as the old header so the feed spacer lines up.
+final class SSOnboardingHeaderView: UIView {
+    private let render: RenderIos
+    private var viewState: HomeOnboardingHeaderViewState
+    private let titleLabel = UILabel()
+    private let summaryLabel = UILabel()
+
+    init(render: RenderIos, viewState: HomeOnboardingHeaderViewState) {
+        self.render = render
+        self.viewState = viewState
+        super.init(frame: .zero)
+        backgroundColor = UIColor.ss.bg
+
+        titleLabel.font = SS.Typo.uiDisplay(32)
+        titleLabel.textColor = UIColor.ss.ink
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.accessibilityTraits = .header
+
+        summaryLabel.font = .systemFont(ofSize: 15)
+        summaryLabel.textColor = UIColor.ss.ink2
+        summaryLabel.numberOfLines = 2
+
+        let stack = UIStackView(arrangedSubviews: [titleLabel, summaryLabel])
+        stack.axis = .vertical
+        stack.alignment = .leading
+        stack.spacing = 6
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SSBrowse.sideMargin),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -SSBrowse.sideMargin),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -viewState.viewSpec.verticalPadding.toCGFloat()),
+            stack.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: render.windowFrame.statusBarHeight.toCGFloat())
+        ])
+        apply(viewState)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func updateWith(viewState: HomeOnboardingHeaderViewState) {
+        self.viewState = viewState
+        apply(viewState)
+    }
+
+    private func apply(_ viewState: HomeOnboardingHeaderViewState) {
+        titleLabel.text = viewState.title.string
+        summaryLabel.text = viewState.summary.string
+    }
+}
+
+
+extension UILabel {
+    /// Styles the label as a StillScenes kicker (11 pt semibold, uppercase, 0.14 em tracking, accent).
+    func ssSetKicker(_ text: String?) {
+        guard let text, !text.isEmpty else {
+            attributedText = nil
+            isHidden = true
+            return
+        }
+        isHidden = false
+        attributedText = NSAttributedString(
+            string: text.uppercased(),
+            attributes: [
+                .font: SS.Typo.uiKicker,
+                .kern: SS.Typo.kickerTracking,
+                .foregroundColor: UIColor.ss.sky
+            ]
+        )
     }
 }

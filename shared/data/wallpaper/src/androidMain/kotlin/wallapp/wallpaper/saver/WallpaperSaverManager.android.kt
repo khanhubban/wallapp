@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import wallapp.bitmap.BitmapMapper.toBitmap
@@ -65,6 +66,8 @@ class WallpaperSaverManagerAndroid(
                 photoAlbumName,
                 wallpaperRemix.label,
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e("saveWallpaper(${wallpaperRemix.id}) failed: $e")
             return WallpaperSaveOutcome.Failed(wallpaperRemix.id, e.message)

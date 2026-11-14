@@ -51,6 +51,16 @@ class CollectionActionButtonManagerDefault(
     private val appConfig: AppConfig,
 ) : CollectionActionButtonManager {
 
+    private val saveRunner = WallpaperSaveRunner(
+        wallpaperDownloadManager = wallpaperDownloadManager,
+        isOffline = {
+            val state = networkState.networkConnectionState.value
+            state == NetworkConnectionState.Disconnected || state == NetworkConnectionState.ConnectionNoInternet
+        },
+        onOffline = { appStateManager.navigateToError(ErrorScreen.Network()) },
+        onFailed = { message -> appStateManager.navigateToError(ErrorScreen.DownloadFailed(message.orEmpty())) },
+    )
+
     private val canOpenToSystemPhotosApp: Boolean
         get() = PlatformFeature.CanOpenToSystemPhotosApp
 
@@ -235,19 +245,8 @@ class CollectionActionButtonManagerDefault(
         systemPermissionManager.permissionGuardedAction(
             SystemPermissionType.SystemMedia,
             actionOnSuccess = {
-                if (networkState.networkConnectionState.value == NetworkConnectionState.Disconnected || networkState.networkConnectionState.value == NetworkConnectionState.ConnectionNoInternet) {
-                    appStateManager.navigateToError(ErrorScreen.Network())
-                    return@permissionGuardedAction
-                }
-
-                wallpaperDownloadManager.downloadStaticWallpaper(
-                    wallpaper = wallpaper,
-                    staticWallpaperSize = staticWallpaperSize,
-                ).collect {
-                    if (it is WallpaperDownloadState.Error) {
-                        appStateManager.navigateToError(ErrorScreen.DownloadFailed(it.message))
-                    }
-                }
+                // Ends once this save's outcome is known (no collector left running per tap).
+                saveRunner.run(wallpaper, staticWallpaperSize)
             },
             actionOnDenied = {
                 wallpaperDownloadManager.reportSaveOutcome(WallpaperSaveOutcome.PermissionDenied(wallpaper.id))

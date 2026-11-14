@@ -47,12 +47,17 @@ final class HeroRegistry {
     }
 
     /// Frame of the source tile in window coordinates, or nil if it is not registered,
-    /// deallocated, detached from a window, hidden, or less than 50 % on screen.
+    /// deallocated, detached from a window, hidden (itself or any ancestor), or less
+    /// than 50 % on screen.
     func sourceFrame(id: String) -> CGRect? {
-        guard let view = sources[id]?.view,
-              let window = view.window,
-              !view.isHidden, view.alpha > 0.01 else {
+        guard let view = sources[id]?.view, let window = view.window else {
             return nil
+        }
+        // The tile and every ancestor must be visible (a hidden parent hides the tile too).
+        var node: UIView? = view
+        while let current = node {
+            if current.isHidden || current.alpha < 0.01 { return nil }
+            node = current.superview
         }
         let frame = view.convert(view.bounds, to: nil)
         let area = frame.width * frame.height

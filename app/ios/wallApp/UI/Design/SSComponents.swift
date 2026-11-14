@@ -19,7 +19,7 @@ struct PillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(kind == .primary ? SS.Palette.pillInk : Color.white)
+            .foregroundStyle(kind == .primary ? SS.Palette.pillInk : SS.Palette.white)
             .padding(.vertical, 14)
             .padding(.horizontal, 22)
             .frame(maxWidth: fullWidth ? .infinity : nil)
@@ -52,11 +52,12 @@ extension ButtonStyle where Self == PillButtonStyle {
 
 // MARK: - Glass background
 
-/// Blurred glass panel: `.ultraThinMaterial` (dark) + white 8 % hairline.
+/// Blurred glass panel: `.ultraThinMaterial` (dark) + white 12 % fill + white 8 % hairline.
 struct GlassBackground: ViewModifier {
     var cornerRadius: CGFloat
-    /// Optional extra fill over the blur, e.g. `SS.Palette.glass` or `SS.Palette.toast`.
-    var tint: Color = .clear
+    /// Fill over the blur. Defaults to the spec's glass (white 12 %); pass e.g.
+    /// `SS.Palette.toast` or `.clear` to override.
+    var tint: Color = SS.Palette.glass
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -72,7 +73,7 @@ struct GlassBackground: ViewModifier {
 }
 
 extension View {
-    func glassBackground(cornerRadius: CGFloat, tint: Color = .clear) -> some View {
+    func glassBackground(cornerRadius: CGFloat, tint: Color = SS.Palette.glass) -> some View {
         modifier(GlassBackground(cornerRadius: cornerRadius, tint: tint))
     }
 }

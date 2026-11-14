@@ -39,6 +39,8 @@ enum SS {
         static let glass = Color(uiColor: UIColor.ss.glass)
         /// Hairline border: white 8 %.
         static let hairline = Color(uiColor: UIColor.ss.hairline)
+        /// Pure white, for text and icons on glass / photos.
+        static let white = Color(uiColor: UIColor.ss.white)
         /// Text over photos (credits, captions): white 75 %.
         static let onPhoto = Color(uiColor: UIColor.ss.onPhoto)
         /// Toast fill `rgba(28,30,34,.92)` (paired with a blur).
@@ -61,9 +63,13 @@ enum SS {
         /// UIKit twin of `display(_:)`.
         static func uiDisplay(_ size: CGFloat, italic: Bool = false) -> UIFont {
             let base = UIFont.systemFont(ofSize: size, weight: .regular)
-            var descriptor = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
+            var descriptor = base.fontDescriptor
+            // Italic trait first, serif design last: the other order can drop the serif design.
             if italic, let slanted = descriptor.withSymbolicTraits(.traitItalic) {
                 descriptor = slanted
+            }
+            if let serif = descriptor.withDesign(.serif) {
+                descriptor = serif
             }
             return UIFont(descriptor: descriptor, size: size)
         }
@@ -126,6 +132,7 @@ extension UIColor {
         static let pillInk = UIColor(ssHex: 0x0A0B0D)
         static let glass = UIColor(white: 1, alpha: 0.12)
         static let hairline = UIColor(white: 1, alpha: 0.08)
+        static let white = UIColor.white
         static let onPhoto = UIColor(white: 1, alpha: 0.75)
         static let toast = UIColor(red: 28 / 255, green: 30 / 255, blue: 34 / 255, alpha: 0.92)
     }

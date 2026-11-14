@@ -60,6 +60,17 @@ final class HeroRegistryTests: XCTestCase {
         XCTAssertNil(registry.sourceFrame(id: "a"))
     }
 
+    func testTileInsideHiddenParentHasNoFrame() {
+        let parent = UIView(frame: window.bounds)
+        let tile = UIView(frame: CGRect(x: 20, y: 40, width: 100, height: 150))
+        parent.addSubview(tile)
+        window.addSubview(parent)
+        registry.registerSource(id: "a", view: tile)
+        parent.isHidden = true
+
+        XCTAssertNil(registry.sourceFrame(id: "a"))
+    }
+
     func testReusedCellDropsOldId() {
         let cell = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
         window.addSubview(cell)

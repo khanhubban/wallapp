@@ -1,5 +1,6 @@
 package wallapp.wallpaper.download
 
+import co.touchlab.skie.configuration.annotations.FlowInterop
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import wallapp.content.model.Id
@@ -13,6 +14,7 @@ interface ActiveWallpaperDownloadManager {
      * One [SaveResult] per attempt to save a wallpaper to Photos (drives the "Saved to Photos"
      * message). replay = 0, extraBufferCapacity = 4: collect it before saving.
      */
+    @FlowInterop.Enabled
     val saveResults: SharedFlow<SaveResult>
 
     /**

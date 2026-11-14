@@ -383,16 +383,12 @@ class WallpaperShowcaseViewStateFactory(
             )
         }
 
-        val detailCategories = if (isAiEnhanced) {
-            null
-        } else {
-            data.searchCategories
-                ?.takeIf { it.isNotEmpty() }
+        val detailCategories = wallpaperDetailCategoriesLabel(
+            isAiEnhanced = isAiEnhanced,
+            categoryLabels = data.searchCategories
                 ?.mapNotNull { searchCategorySpecFactory.find(it) }
-                ?.map { it.label }
-                ?.sorted()
-                ?.joinToString(", ") ?: "(to be classified)"
-        }
+                ?.map { it.label },
+        )
 
         val hdImageSize = wallpaperState.wallpaper.downloadMedia.hdImageSize
         val hdResolution = strings.resolutionFullRes(hdImageSize.width, hdImageSize.height)
@@ -561,4 +557,19 @@ class WallpaperShowcaseViewStateFactory(
             )
         }
     }
+}
+
+/**
+ * Text for the categories row of the wallpaper detail, or null when the row should be omitted
+ * (AI-enhanced, or not classified yet - no placeholder row is shown).
+ */
+fun wallpaperDetailCategoriesLabel(
+    isAiEnhanced: Boolean,
+    categoryLabels: List<String>?,
+): String? {
+    if (isAiEnhanced) return null
+    return categoryLabels
+        ?.takeIf { it.isNotEmpty() }
+        ?.sorted()
+        ?.joinToString(", ")
 }

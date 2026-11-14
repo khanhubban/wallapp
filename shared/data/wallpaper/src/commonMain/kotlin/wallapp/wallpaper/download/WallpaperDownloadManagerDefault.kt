@@ -200,7 +200,7 @@ class WallpaperDownloadManagerDefault(
             wallpaperSaverManager.saveWallpaper(
                 wallpaperDownloadState,
                 wallpaper,
-                "WallApp",
+                "StillScenes",
             ).also {
                 Log.d("saveWallpaperToGallery :- ${wallpaper.id} $it")
             }

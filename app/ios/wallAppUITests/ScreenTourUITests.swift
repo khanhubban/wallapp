@@ -94,4 +94,67 @@ final class ScreenTourUITests: XCTestCase {
             .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)))
         shot("13-account-about", wait: 3)
     }
+
+    // TEMP (S3, not committed): viewer / save / toast / sheets tour.
+    func allowPhotosIfShown() {
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for label in ["Allow Full Access", "Allow Access to All Photos", "Allow"] {
+            let b = sb.alerts.buttons[label]
+            if b.waitForExistence(timeout: 4) { b.tap(); return }
+        }
+    }
+
+    func openViewer() {
+        app.launchArguments += ["resetData"]
+        app.launch()
+        Thread.sleep(forTimeInterval: 12)
+        tap(0.5, 0.923)
+        Thread.sleep(forTimeInterval: 4)
+        tap(0.87, 0.77)
+        tap(0.5, 0.87)
+        allowNotificationsIfShown()
+        Thread.sleep(forTimeInterval: 3)
+        tap(0.26, 0.32)
+        Thread.sleep(forTimeInterval: 6)
+        tabExplore()
+        Thread.sleep(forTimeInterval: 6)
+        tap(0.5, 0.40)
+        Thread.sleep(forTimeInterval: 6)
+        tap(0.26, 0.45)
+    }
+
+    func testS3ViewerAllowed() throws {
+        openViewer()
+        shot("s3-viewer", wait: 6)
+        dumpTree("s3-viewer")
+        app.buttons["Preview"].tap()
+        shot("s3-lock-preview", wait: 2)
+        tap(0.5, 0.5)
+        Thread.sleep(forTimeInterval: 1)
+        app.buttons["Photo info"].tap()
+        shot("s3-info-sheet", wait: 2)
+        app.buttons["Done"].tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        app.buttons["Save"].tap()
+        allowPhotosIfShown()
+        let toastLink = app.buttons["How to set it"]
+        _ = toastLink.waitForExistence(timeout: 20)
+        shot("s3-toast-saved", wait: 0.6)
+        dumpTree("s3-toast")
+        if toastLink.exists { toastLink.tap() }
+        shot("s3-howto-sheet", wait: 2)
+        app.buttons["Got it"].tap()
+        shot("s3-after-sheet", wait: 2)
+        // swipe to the next photo and favourite it
+        app.swipeLeft()
+        shot("s3-viewer-page2", wait: 3)
+    }
+
+    func testS3ViewerDenied() throws {
+        openViewer()
+        shot("s3d-viewer", wait: 6)
+        app.buttons["Save"].tap()
+        shot("s3d-after-save", wait: 5)
+        dumpTree("s3d-after-save")
+    }
 }

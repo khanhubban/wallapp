@@ -62,12 +62,6 @@ class CollectionWallpaperFeedPreviewCell: UICollectionViewCell {
         self.setup()
     }
     
-    override func draw(_ rect: CGRect) {
-        if let shapeSpec = wallpaperPreview.viewSpec.shapeSpec {
-            self.applyShape(shapeSpec: shapeSpec)
-        }
-    }
-  
     func setup() {
         let onClick = wallpaperPreview.onClick
         

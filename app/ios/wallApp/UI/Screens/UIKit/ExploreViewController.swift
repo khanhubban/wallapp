@@ -49,7 +49,7 @@ class ExploreViewController: UIViewController {
     }
     
     private func updateBackground() {
-        view.backgroundColor = theme.themeColors.background.uiColor
+        view.backgroundColor = UIColor.ss.bg
     }
     
     private func observeStates() {

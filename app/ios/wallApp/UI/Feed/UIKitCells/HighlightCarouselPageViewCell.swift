@@ -77,6 +77,7 @@ class HighlightCarouselPageViewCell : UICollectionViewCell {
             // title and additionalLabel
             title = StyledLabel(text: exhibitViewState.label, theme: theme, colorOverride: .white)
             title.translatesAutoresizingMaskIntoConstraints = false
+            styleTitle()
             
             if let additionalLabelText = exhibitViewState.additionalLabel {
                 additionalLabel = StyledLabel(text: additionalLabelText, theme: theme, colorOverride: .white)
@@ -108,6 +109,7 @@ class HighlightCarouselPageViewCell : UICollectionViewCell {
             imageView.height = frameHeight
             imageView.contentScale = exhibitViewState.imageViewState.viewSpec.contentScale
             title.updateWith(text: exhibitViewState.label, theme: theme, colorOverride: .white)
+            styleTitle()
 
             if let additionalLabelText = exhibitViewState.additionalLabel {
                 if additionalLabel == nil {
@@ -135,6 +137,20 @@ class HighlightCarouselPageViewCell : UICollectionViewCell {
         isInitialized = true
     }
     
+    /// StillScenes: serif hero title, left aligned, soft shadow for legibility over photos.
+    private func styleTitle() {
+        title.font = SS.Typo.uiDisplay(30)
+        title.textColor = UIColor.ss.white
+        title.textAlignment = .left
+        title.layer.shadowColor = UIColor.black.cgColor
+        title.layer.shadowOpacity = 0.5
+        title.layer.shadowRadius = 10
+        title.layer.shadowOffset = .zero
+        additionalLabel?.font = .systemFont(ofSize: 14)
+        additionalLabel?.textColor = UIColor.ss.onPhoto
+        additionalLabel?.textAlignment = .left
+    }
+
     func updateContentOffsetY(_ offsetY: CGFloat) {
         titleBottomConstraint?.constant = -bottomPaddingTitle - offsetY
         shadowBottomConstraint?.constant = -bottomPaddingShadow - offsetY

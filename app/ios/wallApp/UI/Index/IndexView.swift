@@ -35,11 +35,12 @@ struct IndexView: View {
     }
     
     var body: some View {
-        let systemNavBarHeight = render.windowFrame.navigationBarHeight.toCGFloat() / 2
+        let tabBarBottomMargin = IndexNavigationTabBarView.bottomMargin(render: render)
         let overlayViewStateData = overlayViewState as? SearchInputViewState.Data
         ZStack {
             if let viewState = viewState as? IndexViewState.Success {
-                let navTabContainerHeight = viewState.navigationBar.viewSpec.navBarItemsHeight.toCGFloat() + systemNavBarHeight
+                // Distance the floating bar slides down to hide (capsule + gap + shadow).
+                let navTabContainerHeight = NavigationTabBarView.barHeight + tabBarBottomMargin + 24
                 let _ = navBarScrollOffsetController.update(maxOffset: navTabContainerHeight)
                 UIKitTabView(
                     currentTab: $currentTab,
@@ -48,11 +49,11 @@ struct IndexView: View {
                             return HomeOnboardingViewController(theme: theme, render: render, navBarOffsetController: navBarScrollOffsetController)
                         } else if viewState.currentScreenViewState is HomeViewState {
                             let vc = UIHostingController(rootView: AppRootView(screenArgument: ScreenArgument.HomeScreenArgument()))
-                            vc.view.backgroundColor = theme.themeColors.background.uiColor
+                            vc.view.backgroundColor = UIColor.ss.bg
                             return vc
                         } else {
                             let vc = UIHostingController(rootView: LoadingView(theme: theme, render: render))
-                            vc.view.backgroundColor = theme.themeColors.background.uiColor
+                            vc.view.backgroundColor = UIColor.ss.bg
                             return vc
                         }
                     },
@@ -65,7 +66,7 @@ struct IndexView: View {
                                     viewModel: indexViewModel.searchResultsViewModel
                                 )
                             )
-                            vc.view.backgroundColor = theme.themeColors.background.uiColor
+                            vc.view.backgroundColor = UIColor.ss.bg
                             return vc
                         } else {
                             return ExploreViewController(theme: theme, render: render, navBarOffsetController: navBarScrollOffsetController)
@@ -79,7 +80,7 @@ struct IndexView: View {
                                 navBarOffsetController: navBarScrollOffsetController
                             )
                         )
-                        vc.view.backgroundColor = theme.themeColors.background.uiColor
+                        vc.view.backgroundColor = UIColor.ss.bg
                         return vc
                     },
                     viewState: viewState,
@@ -108,7 +109,7 @@ struct IndexView: View {
                 }
                 IndexNavigationTabBarView(
                     viewState: viewState.navigationBar,
-                    systemNavigationBarHeight: systemNavBarHeight,
+                    bottomMargin: tabBarBottomMargin,
                     theme: theme
                 )
                 .offset(y: -navBarScrollOffsetController.offset)
@@ -155,27 +156,31 @@ struct IndexView: View {
     }
 }
 
+/// Floating glass capsule, inset 6 % from each side, sitting just above the home indicator.
+/// Content scrolls underneath it (the feeds end with a bottom spacer sized for the bar).
 struct IndexNavigationTabBarView: View {
-    
+
     let viewState: NavigationBarViewState
-    let systemNavigationBarHeight: CGFloat
+    let bottomMargin: CGFloat
     let theme: Theme
-    
+
+    /// Gap between the capsule and the bottom edge of the screen.
+    static func bottomMargin(render: RenderIos) -> CGFloat {
+        max(render.windowFrame.navigationBarHeight.toCGFloat(), 16)
+    }
+
     var body: some View {
-        let edgePadding = viewState.viewSpec.edgePadding.toCGFloat() * 2
-        VStack(spacing: 0) {
-            Spacer()
-            
-            HStack(spacing: 0) {
-                Spacer().frame(width: edgePadding)
-                NavigationTabBarView(navigationBarItems: viewState.items,
-                                     navigationBarItemHeight: viewState.viewSpec.navBarItemsHeight.toCGFloat(),
-                                     theme: theme)
-                Spacer().frame(width: edgePadding)
-            }.background(viewState.containerColor?.color.toColor())
-            
-            viewState.containerColor?.color.toColor()
-                .frame(height: systemNavigationBarHeight)
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                Spacer()
+                NavigationTabBarView(
+                    navigationBarItems: viewState.items,
+                    navigationBarItemHeight: NavigationTabBarView.barHeight,
+                    theme: theme
+                )
+                .padding(.horizontal, geometry.size.width * 0.06)
+                .padding(.bottom, bottomMargin)
+            }
         }
     }
 }
@@ -211,7 +216,7 @@ struct UIKitTabView: UIViewControllerRepresentable {
         coordinator.lastKnownHomeSubScreen = getSubScreen(for: viewState)
         let homeNavVC = UINavigationController(rootViewController: homeVC)
         homeNavVC.isNavigationBarHidden = true
-        homeVC.tabBarItem = UITabBarItem(title: "Home", image: UIImage(systemName: "house"), tag: 0)
+        homeVC.tabBarItem = UITabBarItem(title: "For You", image: UIImage(systemName: "house"), tag: 0)
 
         let exploreVC = exploreViewController()
         let exploreNavVC = UINavigationController(rootViewController: exploreVC)
@@ -221,7 +226,7 @@ struct UIKitTabView: UIViewControllerRepresentable {
         let profileVC = profileView()
         let profileNavVC = UINavigationController(rootViewController: profileVC)
         profileNavVC.isNavigationBarHidden = true
-        profileVC.tabBarItem = UITabBarItem(title: "Profile", image: UIImage(systemName: "person"), tag: 2)
+        profileVC.tabBarItem = UITabBarItem(title: "Account", image: UIImage(systemName: "person"), tag: 2)
         
         tabBarController.viewControllers = [homeNavVC, exploreNavVC, profileNavVC]
         tabBarController.selectedIndex = currentTab.rawValue

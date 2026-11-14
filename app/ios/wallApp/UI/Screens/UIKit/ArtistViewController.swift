@@ -78,7 +78,7 @@ class ArtistViewController : UIViewController {
     }
     
     private func updateBackground() {
-        view.backgroundColor = theme.themeColors.background.uiColor
+        view.backgroundColor = UIColor.ss.bg
         if stickyStatusBarView != nil {
             stickyStatusBarView.updateWith(theme: self.theme)
         }
@@ -136,7 +136,7 @@ class ArtistViewController : UIViewController {
         }
         
         if stickyStatusBarView == nil {
-            stickyStatusBarView = UIStatusBarView(render: render, theme: theme, color: data.artistToolbar.containerColorOverride.toColor(themeColors: self.theme.themeColors)?.uiColor())
+            stickyStatusBarView = UIStatusBarView(render: render, theme: theme, color: UIColor.ss.bg)
             self.view.addSubview(stickyStatusBarView)
             
             stickyStatusBarView.translatesAutoresizingMaskIntoConstraints = false
@@ -163,8 +163,7 @@ class ArtistViewController : UIViewController {
                 messageBarVerticalStackView.heightAnchor.constraint(equalToConstant: data.artistToolbar.messageBar == nil ? 0.0 : (CGFloat(data.artistToolbar.messageBar?.viewSpec.maxHeight ?? 30) + 10.0))
             ])
             
-            let color = data.artistToolbar.containerColorOverride.toColor(themeColors: self.theme.themeColors)?.uiColor()
-            messageBarVerticalStackView.backgroundColor = color
+            messageBarVerticalStackView.backgroundColor = UIColor.ss.bg
         } else {
             messageBar.updateWith(viewState: data.artistToolbar.messageBar)
             if let heightConstant = messageBarVerticalStackView.constraints.first(where: { $0.firstAttribute == .height }) {

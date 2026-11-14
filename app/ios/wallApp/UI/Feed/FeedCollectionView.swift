@@ -89,6 +89,7 @@ class FeedCollectionView: UICollectionViewController {
         collectionView?.register(PresetAdViewCell.self, forCellWithReuseIdentifier: "PresetAdViewCell")
         collectionView?.register(ArtistPreviewCell.self, forCellWithReuseIdentifier: "ArtistPreviewCell")
         collectionView?.register(ProfileCuratorCell.self, forCellWithReuseIdentifier: "ProfileCuratorCell")
+        collectionView?.register(EmptyFavoritesCell.self, forCellWithReuseIdentifier: EmptyFavoritesCell.identifier)
         
         if let paddingHeaderViewState {
             collectionView?.register(PaddingHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: PaddingHeaderView.identifier)
@@ -193,6 +194,12 @@ class FeedCollectionView: UICollectionViewController {
                 return cell
             }
             
+            if let state = viewState as? NoDataViewState, EmptyFavoritesCell.isFavoritesEmptyState(state) {
+                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: EmptyFavoritesCell.identifier, for: indexPath) as? EmptyFavoritesCell
+                cell?.configure()
+                return cell
+            }
+
             if let viewState = viewState as? ProfileCuratorViewState {
                 let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "ProfileCuratorCell", for: indexPath) as? ProfileCuratorCell
                 cell?.configureCell(render: self.render, theme: self.theme, viewState: viewState)
@@ -216,6 +223,7 @@ class FeedCollectionView: UICollectionViewController {
             dataSource.supplementaryViewProvider = { collectionView, kind, indexPath in
                 let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: ExploreHighlightsHeaderView.identifier, for: indexPath) as? ExploreHighlightsHeaderView
                 header?.configureCell(render: self.render, theme: self.theme, highlightCarouselViewState: self.highlightCarouselViewState)
+                header?.setPageKicker(self.exploreKicker())
                 return header
             }
         }
@@ -235,6 +243,7 @@ class FeedCollectionView: UICollectionViewController {
         
         if let highlightCarouselViewState, let layout = collectionViewLayout as? StaggeredGridLayout {
             getHeaderView()?.configureCell(render: render, theme: theme, highlightCarouselViewState: highlightCarouselViewState)
+            getHeaderView()?.setPageKicker(exploreKicker())
             layout.headerHeight = highlightCarouselViewState.carouselViewSpec.height.toCGFloat()
         }
         
@@ -350,6 +359,13 @@ class FeedCollectionView: UICollectionViewController {
         }
     }
     
+    /// Kicker for the Explore page title: catalog name + photos loaded in this feed.
+    private func exploreKicker() -> String? {
+        let firstCollection = feedViews.lazy.compactMap { $0.viewState as? CollectionPreviewViewState }.first?.title
+        let name = CatalogKicker.shared.collectionName ?? firstCollection
+        return SSBrowse.kicker(collectionName: name, photoCount: SSBrowse.photoCount(in: feedViews))
+    }
+
     private func getHeaderView() -> ExploreHighlightsHeaderView? {
         return collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: 0)) as? ExploreHighlightsHeaderView
     }
@@ -383,6 +399,8 @@ extension FeedCollectionView : StaggerGridLayoutDelegate {
         } else if let viewSpec = view.viewSpec as? ArtistPreviewViewSpecOnboarding {
             height = viewSpec.height.toCGFloat()
             width = viewSpec.width.toCGFloat()
+        } else if let state = view.viewState as? NoDataViewState, EmptyFavoritesCell.isFavoritesEmptyState(state) {
+            height = EmptyFavoritesCell.height
         } else if view.viewState is NoDataViewState {
             height = 240
         }
@@ -420,4 +438,31 @@ extension FeedCollectionView : StaggerGridLayoutDelegate {
         return .init(width: view.frame.width, height: 340)
     }
     
+}
+
+
+// MARK: - Empty Favourites
+
+/// Hosts `EmptyFavoritesView` wherever a feed shows the "no favourites" state
+/// (For You › Liked, profile favourites). Replaces the old big heart + "No favorites found".
+class EmptyFavoritesCell: UICollectionViewCell {
+    static let identifier = "EmptyFavoritesCell"
+    static let height: CGFloat = 260
+
+    static func isFavoritesEmptyState(_ state: NoDataViewState) -> Bool {
+        state.title.string == InteropModulesIos.shared.stringRepository.noFavoritesFoundTitle
+    }
+
+    func configure() {
+        let isSignedIn = InteropModulesIos.shared.accountManager.signedInUserId.value != nil
+        contentConfiguration = UIHostingConfiguration {
+            EmptyFavoritesView(showsSyncHint: !isSignedIn) {
+                // Sign-in choices (Apple / Google) live on the Account tab.
+                InteropModulesIos.shared.appViewModelFactory.createAppViewModel()
+                    .indexViewModel.setCurrentTab(indexTab: IndexTab.account)
+            }
+        }
+        .margins(.all, 0)
+        backgroundColor = .clear
+    }
 }

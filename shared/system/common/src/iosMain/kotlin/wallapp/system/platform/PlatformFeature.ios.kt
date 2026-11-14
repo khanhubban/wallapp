@@ -66,6 +66,9 @@ actual object PlatformFeature {
     actual val SupportModalSheetBehaviour: Boolean
         get() = true
 
+    actual val DarkOnly: Boolean
+        get() = true
+
     actual val ShowFirstRunLogoSplash: Boolean
         get() = false
     actual val CanShowPerformanceStats: Boolean

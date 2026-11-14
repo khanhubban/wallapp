@@ -34,6 +34,9 @@ actual object PlatformFeature {
     actual val SystemDarkTheme: Boolean
         get() = Build.VERSION.SDK_INT >= 29
 
+    actual val DarkOnly: Boolean
+        get() = false
+
     actual val SystemBottomSheetsSupported: Boolean
         get() = false
 

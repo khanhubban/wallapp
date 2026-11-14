@@ -1266,13 +1266,17 @@ class ViewStateFactoryDefault(
             settingViewStateFactory.spacerNormal,
         )
     private val profileSettingsViewStates: List<SettingViewState>
-        get() = listOf(
-            settingViewStateFactory.spacerSmall,
-            settingViewStateFactory.settingsHeading,
-            settingViewStateFactory.themeSettingSelector,
-            settingViewStateFactory.spacerNormal,
-            settingViewStateFactory.appIconSettingSelector,
-        )
+        get() {
+            // Dark-only: no theme picker (and no spacer after it).
+            val themeSettingSelector = settingViewStateFactory.themeSettingSelector
+            return listOfNotNull(
+                settingViewStateFactory.spacerSmall,
+                settingViewStateFactory.settingsHeading,
+                themeSettingSelector,
+                themeSettingSelector?.let { settingViewStateFactory.spacerNormal },
+                settingViewStateFactory.appIconSettingSelector,
+            )
+        }
     private val profileAboutViewStates: List<SettingViewState>
         get() = listOf(
             settingViewStateFactory.spacerSmall,

@@ -33,6 +33,7 @@ final class HeroTransitionTests: XCTestCase {
         fadeDuration: 0.05,
         destinationTimeout: 0.2,
         fadeDestinationWait: 0.05,
+        chromeFadeDuration: 0.03,
         watchdog: 2
     )
 

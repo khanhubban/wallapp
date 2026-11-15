@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import wallapp.content.model.Id
 import wallapp.content.model.Id.ArtistId
 import wallapp.content.model.Id.CollectionId
+import wallapp.content.model.Id.FolderId
 import wallapp.content.model.Id.RemixId
 import wallapp.content.model.WallpaperId
 import wallapp.content.model.WallpaperItem
@@ -16,6 +17,7 @@ import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.ArtistConnectionContentResult
 import wallapp.data.content.ContentResult.ArtistScreenContentResult
 import wallapp.data.content.ContentResult.ArtistsContentResult
+import wallapp.data.content.ContentResult.CategoriesContentResult
 import wallapp.data.content.ContentResult.CollectionScreenContentResult
 import wallapp.data.content.ContentResult.ConnectionsContentResult
 import wallapp.data.content.ContentResult.ConnectionsSummaryContentResult
@@ -74,6 +76,12 @@ interface ContentRepository {
     fun getArtistScreenContent(id: ArtistId): Flow<ArtistScreenContentResult>
 
     val artistsContent: Flow<ArtistsContentResult>
+
+    /** Catalog v2 categories offered by onboarding, plus the user's picks. */
+    val categoriesContent: Flow<CategoriesContentResult>
+
+    /** Replaces the user's picked categories (For You is built from them). */
+    suspend fun setPickedCategories(ids: Collection<FolderId>)
 
     fun getWallpaperConnections(wallpaperId: Id): Flow<WallpaperConnectionContentResult?>
 

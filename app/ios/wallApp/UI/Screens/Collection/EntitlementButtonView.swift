@@ -278,7 +278,7 @@ struct CollectionDownloadProgressButtonView: View {
                     HStack(spacing: 0) {
                         Spacer()
                             .frame(width: maxLabelPaddingStart)
-                        StyledTextView(text: maxLabel, theme: theme)
+                        StyledTextView(text: maxLabel, theme: theme, colorOverride: SS.Palette.ink)
                         Spacer()
                     }
                     .opacity(alpha)
@@ -286,7 +286,7 @@ struct CollectionDownloadProgressButtonView: View {
                 
                 HStack(spacing: 0) {
                     Spacer()
-                    StyledTextView(text: countLabel, theme: theme)
+                    StyledTextView(text: countLabel, theme: theme, colorOverride: SS.Palette.ink)
                     Spacer()
                         .frame(width: countLabelPaddingEnd)
                 }

@@ -167,14 +167,9 @@ struct CollectionToolbarContentView: View {
                 Spacer()
             }
             .padding(.top, profileImagePaddingTop)
-            // Kicker sits just above the serif title (title keeps its original top position).
+            // Serif title keeps its original top position; the "N PHOTOS" kicker sits just under it
+            // (above the title it collided with the collection avatar).
             VStack(spacing: 6) {
-                if let kicker = SSBrowse.kicker(collectionName: nil, photoCount: photoCount) {
-                    KickerText(kicker)
-                        .lineLimit(1)
-                } else {
-                    Color.clear.frame(height: SSCollectionHeader.kickerHeight)
-                }
                 Text(collectionTitle.string)
                     .font(SS.Typo.display(30))
                     .foregroundStyle(SS.Palette.ink)
@@ -182,9 +177,13 @@ struct CollectionToolbarContentView: View {
                     .minimumScaleFactor(0.7)
                     .padding(.horizontal, SSBrowse.sideMargin)
                     .accessibilityAddTraits(.isHeader)
+                if let kicker = SSBrowse.kicker(collectionName: nil, photoCount: photoCount) {
+                    KickerText(kicker)
+                        .lineLimit(1)
+                }
             }
             .opacity(alpha)
-            .padding(.top, max(0, collectionNamePaddingTop - SSCollectionHeader.kickerHeight - 6))
+            .padding(.top, collectionNamePaddingTop)
             
             // Entitlement buttons
             if !(collectionActionButtonViewState.buttonViewState.menuItem is MenuItem.MenuItemProgressButton) {
@@ -233,8 +232,3 @@ struct CollectionToolbarContentView: View {
     }
 }
 
-
-enum SSCollectionHeader {
-    /// Line height of the 11 pt kicker above the collection title.
-    static let kickerHeight: CGFloat = 13
-}

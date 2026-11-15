@@ -167,10 +167,13 @@ private fun DataConsentBackdrop(render: Render) {
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.00f to FirstRunTokens.bg.copy(alpha = 0.35f),
-                        0.22f to Color.Transparent,
-                        0.55f to Color.Transparent,
-                        0.82f to FirstRunTokens.bg.copy(alpha = 0.85f),
+                        // The photo's black sky is blotchy when stretched: keep it page black
+                        // behind the title, let the sunlit horizon show, fade out above the card.
+                        0.00f to FirstRunTokens.bg,
+                        0.30f to FirstRunTokens.bg.copy(alpha = 0.6f),
+                        0.45f to Color.Transparent,
+                        0.72f to Color.Transparent,
+                        0.88f to FirstRunTokens.bg.copy(alpha = 0.85f),
                         1.00f to FirstRunTokens.bg,
                     )
                 ),

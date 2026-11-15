@@ -637,7 +637,13 @@ class ContentRepositoryDefault(
             val collection = collections.find { collection ->
                 collection.wallpapers.any { it.id == remixId }
             }
-            collection?.wallpapers?.asFlow()?.flatMapMerge { wallpaper ->
+            // Each inner flow never completes and flatMapMerge only runs `concurrency` of them, so
+            // with the default (16) a photo further down a big collection never loaded and the
+            // viewer stayed on its loading screen. Start with the tapped photo and its neighbours.
+            collection?.wallpapers
+                ?.nearestFirst { it.id == remixId }
+                ?.asFlow()
+                ?.flatMapMerge(concurrency = ViewerWallpaperConcurrency) { wallpaper ->
                 getWallpaperContent(wallpaper.id).map { wallpaperContentResult ->
                     wallpaperContentResult.copy(
                         collectionState = mapCollectionState(
@@ -1140,4 +1146,14 @@ class ContentRepositoryDefault(
 suspend fun ContentRepositoryDefault.suspendUntilNonEmpty() {
     artistStates.first { it?.isNotEmpty() == true }
     collectionStates.first { it.isNotEmpty() }
+}
+
+/** How many photos of a collection the viewer keeps loaded at once (nearest to the tapped one). */
+internal const val ViewerWallpaperConcurrency = 64
+
+/** This list ordered by distance from the first item matching [isAnchor] (anchor first). */
+internal fun <T> List<T>.nearestFirst(isAnchor: (T) -> Boolean): List<T> {
+    val anchor = indexOfFirst(isAnchor)
+    if (anchor <= 0) return this
+    return indices.sortedWith(compareBy({ kotlin.math.abs(it - anchor) }, { it })).map { this[it] }
 }

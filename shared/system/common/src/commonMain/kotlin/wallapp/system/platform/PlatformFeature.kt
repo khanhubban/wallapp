@@ -78,4 +78,9 @@ expect object PlatformFeature {
     val CheckForRootScreenOnPop: Boolean
 
     val NativeManageSubscriptionSupported: Boolean
+
+    // The app shows a "Saved to Photos" / "Couldn't save" toast for save results (iOS
+    // SavedToast). When true, a failed save shows only that toast, not the full-screen
+    // "Error downloading wallpaper" page.
+    val SaveResultToast: Boolean
 }

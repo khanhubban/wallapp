@@ -81,4 +81,7 @@ actual object PlatformFeature {
 
     actual val NativeManageSubscriptionSupported: Boolean
         get() = false
+
+    actual val SaveResultToast: Boolean
+        get() = false
 }

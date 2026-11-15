@@ -63,7 +63,13 @@ class WallpaperActionButtonManagerDefault(
             state == NetworkConnectionState.Disconnected || state == NetworkConnectionState.ConnectionNoInternet
         },
         onOffline = { appStateManager.navigateToError(ErrorScreen.Network()) },
-        onFailed = { message -> appStateManager.navigateToError(ErrorScreen.DownloadFailed(message.orEmpty())) },
+        onFailed = { message ->
+            // With the save toast (iOS) the toast is the whole failure UI (ruling R9: only
+            // PermissionDenied keeps a full screen); elsewhere keep the error page.
+            if (!PlatformFeature.SaveResultToast) {
+                appStateManager.navigateToError(ErrorScreen.DownloadFailed(message.orEmpty()))
+            }
+        },
     )
 
     private val canOpenToSystemPhotosApp: Boolean

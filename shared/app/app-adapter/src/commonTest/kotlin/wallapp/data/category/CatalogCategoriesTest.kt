@@ -170,4 +170,30 @@ class CatalogCategoriesTest {
         assertFalse(CatalogCategories.isCategoryId(FolderId("f~fresh-walls")))
         assertFalse(CatalogCategories.isCategoryId(ArtistId("cat~nature")))
     }
+
+    // --- For You kicker (picked categories) ---
+
+    @Test
+    fun forYouKicker_noPicks_isNull_soForYouKeepsItsOldKicker() {
+        assertEquals(null, CatalogCategories.forYouKicker(emptyList()))
+        assertEquals(null, CatalogCategories.forYouKicker(listOf(" ", "")))
+    }
+
+    @Test
+    fun forYouKicker_namesUpToTwoPicks_thenCountsTheRest() {
+        assertEquals("Your picks · Nature", CatalogCategories.forYouKicker(listOf("Nature")))
+        assertEquals("Your picks · Nature, Water", CatalogCategories.forYouKicker(listOf("Nature", "Water")))
+        assertEquals("Your picks · Nature, Water +1", CatalogCategories.forYouKicker(listOf("Nature", "Water", "Space")))
+        assertEquals("Your picks · Nature, Water +3", CatalogCategories.forYouKicker(listOf("Nature", "Water", "Space", "City", "Neon")))
+    }
+
+    @Test
+    fun picked_keepsPickOrder_skipsPicksMissingFromTheCatalog() {
+        val picked = CatalogCategories.picked(
+            categories = listOf(nature, space, city),
+            pickedIds = listOf(FolderId("cat~city"), FolderId("cat~gone"), FolderId("cat~nature"), FolderId("cat~city")),
+        )
+        assertEquals(listOf(city, nature), picked)
+        assertEquals("Your picks · city, nature", CatalogCategories.forYouKicker(picked.map { it.title }))
+    }
 }

@@ -45,8 +45,7 @@ struct HomeTabPagedView: View {
                 selectedTab: $selectedTab,
                 render: render,
                 theme: theme,
-                scrollOffsetController: toolbarOffsetController,
-                photoCount: SSBrowse.photoCount(in: (tabs.first?.view?.viewState as? FeedViewState)?.views ?? [])
+                scrollOffsetController: toolbarOffsetController
             )
             .zIndex(1)
             
@@ -83,8 +82,6 @@ struct HomeToolbarView: View {
     let render: RenderIos
     let theme: Theme
     let scrollOffsetController: ScrollOffsetController
-    /// Photos in the Suggested list (drives the kicker count).
-    var photoCount: Int = 0
 
     @ObservedObject private var catalog = CatalogKicker.shared
 
@@ -111,7 +108,7 @@ struct HomeToolbarView: View {
                 }
 
                 SSPageTitle(
-                    kicker: catalog.kicker(photoCount: photoCount),
+                    kicker: forYouKicker,
                     title: SSBrowse.forYouTitle
                 )
                 .frame(maxWidth: .infinity, alignment: .bottomLeading)
@@ -141,6 +138,15 @@ struct HomeToolbarView: View {
             .offset(y: scrollOffsetController.offset)
             .animation(.spring(duration: 0.2), value: scrollOffsetController.offset)
         }
+    }
+
+    /// "YOUR PICKS · NATURE, WATER" when For You is built from the onboarding picks; otherwise the
+    /// catalog name. No photo count (owner: no counts anywhere).
+    private var forYouKicker: String? {
+        if let picks = homeTopBarState.picksKicker, !picks.isEmpty {
+            return picks.uppercased()
+        }
+        return SSBrowse.kicker(collectionName: catalog.collectionName, photoCount: 0)
     }
 
     private func calculateHeaderHeight(viewState: HomeTopBarViewState) -> CGFloat {

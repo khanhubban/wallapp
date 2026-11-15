@@ -8,6 +8,7 @@ import wallapp.content.prefetch.ContentPrefetcher
 import wallapp.content.state.collection.CollectionPreviewViewSpec
 import wallapp.content.state.wallpaper.arbitrateWallpaperPreviewShowPlusButton
 import wallapp.data.artist.ArtistState
+import wallapp.data.category.CatalogCategories
 import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.HomeContentResult
 import wallapp.data.content.ContentResult.HomePagedContentResult
@@ -165,6 +166,7 @@ class HomeViewStateFactory(
             eventHandler = viewEventFactory.createProfileImage(hasAccount),
             tabs = tabs,
             containerColor = topBarContainerColor,
+            picksKicker = CatalogCategories.forYouKicker(homePagedContentResult.pickedCategoryTitles),
         )
 
         return HomeViewState.Data(
@@ -221,6 +223,7 @@ class HomeViewStateFactory(
         eventHandler: ViewEventHandler?,
         tabs: TabsViewState,
         containerColor: Color,
+        picksKicker: String?,
     ): HomeTopBarViewState {
         val profileImageViewState = viewStateFactory.createAccountProfileImageViewState(
             profileImage = profileImage,
@@ -233,6 +236,7 @@ class HomeViewStateFactory(
             containerColor = containerColor,
             profileImage = profileImageViewState,
             tabs = tabs,
+            picksKicker = picksKicker,
         )
     }
 

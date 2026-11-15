@@ -23,6 +23,15 @@ struct IndexView: View {
     
     @StateObject var navBarScrollOffsetController = ScrollOffsetController(scrollScaler: 1.5)
     
+    /// The For You view model is IndexViewModel's (it lives as long as the app; IndexViewModel reads
+    /// its view state too). The Home tab's controller is rebuilt whenever the tab switches between
+    /// onboarding and the feed, so it must not own the view model: a per-controller store owner
+    /// clears it when the old controller goes away, which cancels its scope for good. That left
+    /// For You on the loading mark for the rest of the first session after "Pick what you love".
+    private static let homeViewModelOwner = SharedViewModelStoreOwner<ViewModel>(
+        InteropModulesIos.shared.appViewModelFactory.createHomeViewModel()
+    )
+
     private var interopModules = InteropModulesIos.shared
     private var systemTheme: SystemThemeIos { return interopModules.systemTheme }
     private var indexViewModel: IndexViewModel {
@@ -48,7 +57,10 @@ struct IndexView: View {
                         if viewState.currentScreenViewState is HomeOnboardingViewState {
                             return HomeOnboardingViewController(theme: theme, render: render, navBarOffsetController: navBarScrollOffsetController)
                         } else if viewState.currentScreenViewState is HomeViewState {
-                            let vc = UIHostingController(rootView: AppRootView(screenArgument: ScreenArgument.HomeScreenArgument()))
+                            let vc = UIHostingController(rootView: AppRootView(
+                                screenArgument: ScreenArgument.HomeScreenArgument(),
+                                viewModelStoreOwner: IndexView.homeViewModelOwner
+                            ))
                             vc.view.backgroundColor = UIColor.ss.bg
                             return vc
                         } else {

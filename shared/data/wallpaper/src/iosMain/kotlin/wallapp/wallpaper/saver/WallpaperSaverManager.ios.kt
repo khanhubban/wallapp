@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import platform.Foundation.NSData
 import platform.Foundation.dataWithBytes
 import platform.UIKit.UIImage
+import platform.UIKit.UIImageJPEGRepresentation
 import wallapp.content.model.Id
 import wallapp.content.model.WallpaperRemix
 import wallapp.data.DataRepository
@@ -35,6 +36,8 @@ class WallpaperSaverManagerIos(
 
     companion object {
         val Log = Logger("WallpaperSaverManagerIos")
+        private const val UtiJpeg = "public.jpeg"
+        private const val JpegQuality = 0.95
     }
 
     private val systemMediaPermissionIsAuthorizedOrLimited: Boolean
@@ -78,7 +81,7 @@ class WallpaperSaverManagerIos(
             return WallpaperSaveOutcome.PermissionDenied(id)
         }
         val data = dataRepository.getDataBlob(dataHandle)?.byteArray
-        val image = data?.let { mapToImage(data) }
+        val photo = data?.let { mapToPhotoData(data) }
             ?: return WallpaperSaveOutcome.Failed(id, "Could not decode the downloaded image")
 
         val saveImageResult = CompletableDeferred<SaveImageResult>()
@@ -89,10 +92,10 @@ class WallpaperSaverManagerIos(
         }
         when (photoPermissionType) {
             PhotoPermissionTypeIos.AddToPhotos -> {
-                addImageToLibrary(image, completingCallback)
+                addImageToLibrary(photo, completingCallback)
             }
             PhotoPermissionTypeIos.FullPhotosLibrary -> {
-                saveImageToAlbum(image, albumName, completingCallback)
+                saveImageToAlbum(photo, albumName, completingCallback)
             }
         }
 
@@ -140,11 +143,22 @@ class WallpaperSaverManagerIos(
         }
     }
 
+    /**
+     * Bytes Photos can store. JPEG downloads go in untouched; anything else (our CDN serves WebP,
+     * which Photos can't write) is decoded and re-encoded as JPEG. Null if the bytes don't decode.
+     */
     @OptIn(ExperimentalForeignApi::class)
-    private suspend fun mapToImage(data: ByteArray): UIImage? {
+    private fun mapToPhotoData(data: ByteArray): PhotoData? {
+        if (data.isEmpty()) return null
         val nsData = data.usePinned { pinned ->
             NSData.dataWithBytes(pinned.addressOf(0), data.size.toULong())
         }
-        return UIImage.imageWithData(nsData)
+        if (data.isJpeg()) return PhotoData(nsData, UtiJpeg)
+        val image = UIImage.imageWithData(nsData) ?: return null
+        val jpeg = UIImageJPEGRepresentation(image, JpegQuality) ?: return null
+        return PhotoData(jpeg, UtiJpeg)
     }
+
+    private fun ByteArray.isJpeg(): Boolean =
+        size > 3 && this[0] == 0xFF.toByte() && this[1] == 0xD8.toByte() && this[2] == 0xFF.toByte()
 }

@@ -6,6 +6,11 @@ enum class PhotoPermissionTypeIos {
     ;
 
     companion object {
-        val Default = FullPhotosLibrary
+        /**
+         * Add-only: saving wallpapers is all the app does with Photos. Full library access
+         * showed iOS's "full access" sheet only to file saves in a "StillScenes" album, which
+         * isn't worth that prompt (or the App Review question).
+         */
+        val Default = AddToPhotos
     }
 }

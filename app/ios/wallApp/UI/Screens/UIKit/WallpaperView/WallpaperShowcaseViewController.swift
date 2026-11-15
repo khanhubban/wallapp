@@ -90,9 +90,26 @@ class WallpaperShowcaseViewController: UIViewController {
     private func updateViewState() {
         guard isViewLoaded else { return }
         let data = viewState
-        let initialPreviewIndex = (data.currentPreviewIndex as? Int) ?? 0
-        applySnapShot(images: data.wallpaperPreviews, initialPreviewIndex: initialPreviewIndex)
+        let kotlinIndex = (data.currentPreviewIndex as? Int) ?? 0
+        applySnapShot(images: data.wallpaperPreviews, initialPreviewIndex: kotlinIndex)
+        followKotlinIndex(kotlinIndex)
         registerHeroDestination()
+    }
+
+    /// The page Kotlin last asked for; nil until the first view state.
+    private var lastKotlinIndex: Int?
+
+    /// Scrolls to Kotlin's page when it moves on its own (not because the user swiped), e.g. when the
+    /// first view state named another page than the opened photo. Without this the pager stayed on
+    /// that first page while the counter and title showed the tapped photo.
+    private func followKotlinIndex(_ index: Int) {
+        defer { lastKotlinIndex = index }
+        guard let last = lastKotlinIndex, index != last, index != currentIndex,
+              index >= 0, index < viewState.wallpaperPreviews.count,
+              !photoCollectionView.isTracking, !photoCollectionView.isDecelerating else { return }
+        currentIndex = index
+        pendingScrollToIndex = index
+        view.setNeedsLayout()
     }
 
     func configureDataSource() {
@@ -186,6 +203,8 @@ extension WallpaperShowcaseViewController: UICollectionViewDelegateFlowLayout, U
         }
     }
 
+    /// Reports the page once a swipe has settled. (Reporting it mid-drag from scrollViewDidScroll made
+    /// Kotlin rebuild the whole viewer while the finger was still moving.)
     func scrollViewDidEndScrolling(_ scrollView: UIScrollView) {
         let width = photoCollectionView.bounds.width
         // Ignore offsets until the initial page has been scrolled to.
@@ -205,9 +224,5 @@ extension WallpaperShowcaseViewController: UICollectionViewDelegateFlowLayout, U
         if !decelerate {
             self.scrollViewDidEndScrolling(scrollView)
         }
-    }
-
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        self.scrollViewDidEndScrolling(scrollView)
     }
 }

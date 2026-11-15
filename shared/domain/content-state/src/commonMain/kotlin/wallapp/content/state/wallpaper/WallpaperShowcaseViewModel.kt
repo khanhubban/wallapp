@@ -245,6 +245,7 @@ class WallpaperShowcaseViewModel(
             followAnimStartedEventHandler = followAnimStartedEventHandler,
             controlButtonBackgroundColor,
             controlButtonOnBackgroundColor,
+            pageCache = pageCache,
         ).let { viewState ->
             if (viewState is WallpaperShowcaseViewState.Success) {
                 viewState.copy(onSaveTap = saveTapEventHandler)
@@ -253,6 +254,8 @@ class WallpaperShowcaseViewModel(
             }
         }
     }
+
+    private val pageCache = ViewerPageCache()
 
     private val onPageChangedWallpaperPreview: (Int) -> Unit = { index ->
 //        Log.d("onPageChangedWallpaperPreview: $index")

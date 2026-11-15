@@ -580,8 +580,9 @@ internal fun viewerPageData(
     val page = loaded?.copy(collectionState = pagerCollection)
         ?: initial.copy(
             wallpaperState = WallpaperState(wallpaper = pageWallpaper, entitlementState = null),
-            artist = null,
-            artistFollowState = null,
+            // Same artist as the opened photo: keep the credit; otherwise none until it loads.
+            artist = initial.artist?.takeIf { it.id == pageWallpaper.artistId },
+            artistFollowState = initial.artistFollowState?.takeIf { initial.artist?.id == pageWallpaper.artistId },
             searchRemixMetadata = null,
             searchCategories = null,
             folderLinks = null,

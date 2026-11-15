@@ -257,6 +257,7 @@ struct SSCategoryPickerView: View {
                             }
                         }
                         .padding(.horizontal, 16)
+                        .onAppear { SSCoverTiming.pickerShown(tileCount: state.tiles.count) }
                     }
                     // Room for the Continue button and the tab bar under the last row.
                     .padding(.bottom, bottomInset + 110)
@@ -367,6 +368,7 @@ private struct SSCategoryTile: View {
         if let url = coverURL {
             KFImage(url)
                 .placeholder { SS.Palette.sheet }
+                .onSuccess { result in SSCoverTiming.coverShown(id: tile.id, cacheType: result.cacheType) }
                 .resizable()
                 .scaledToFill()
         } else {
@@ -401,5 +403,34 @@ private struct SSCategoryTile: View {
         }
         .frame(width: 26, height: 26)
         .accessibilityHidden(true)
+    }
+}
+
+/// Measures how long "Pick what you love" takes to show its cover photos: logs (NSLog, tag
+/// `[CoverTiming]`) each cover's time since the grid appeared and whether it came from the
+/// network, memory or disk. Read with `log show --predicate 'eventMessage CONTAINS "CoverTiming"'`.
+enum SSCoverTiming {
+    private static var start: Date?
+    private static var expected = 0
+    private static var shown = Set<String>()
+
+    static func pickerShown(tileCount: Int) {
+        guard start == nil else { return }
+        start = Date()
+        expected = tileCount
+        NSLog("[CoverTiming] picker shown, %d tiles", tileCount)
+    }
+
+    static func coverShown(id: String, cacheType: CacheType) {
+        guard let start, !shown.contains(id) else { return }
+        shown.insert(id)
+        let ms = Int(Date().timeIntervalSince(start) * 1000)
+        let source: String
+        switch cacheType {
+        case .none: source = "network"
+        case .memory: source = "memory"
+        case .disk: source = "disk"
+        }
+        NSLog("[CoverTiming] cover %d/%d %@ after %d ms (%@)", shown.count, expected, id, ms, source)
     }
 }

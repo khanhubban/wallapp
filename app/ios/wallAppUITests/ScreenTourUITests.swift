@@ -100,6 +100,7 @@ final class ScreenTourUITests: XCTestCase {
     ///   t:x,y  tap at normalized point     s:name  screenshot      w:sec  sleep
     ///   b:Label  tap button by label        tree:name  dump a11y tree
     ///   d:x1,y1,x2,y2  drag                 notif / photos  accept system alerts
+    ///   nophotos  tap "Don't Allow" on the Photos prompt
     func testSteps() throws {
         guard let script = ProcessInfo.processInfo.environment["TOUR_STEPS"], !script.isEmpty else {
             throw XCTSkip("no TOUR_STEPS")
@@ -124,6 +125,7 @@ final class ScreenTourUITests: XCTestCase {
                     .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: nums[2], dy: nums[3])))
             case "notif": allowNotificationsIfShown()
             case "photos": allowPhotosIfShown()
+            case "nophotos": denyPhotosIfShown()
             default: XCTFail("bad step \(step)")
             }
         }
@@ -137,6 +139,13 @@ final class ScreenTourUITests: XCTestCase {
             let b = sb.buttons[label]
             if b.waitForExistence(timeout: 4) { b.tap(); return }
         }
+    }
+
+    func denyPhotosIfShown() {
+        let sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        // Label uses a curly or straight apostrophe depending on the OS build.
+        let b = sb.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don' AND label ENDSWITH 'Allow'")).firstMatch
+        if b.waitForExistence(timeout: 6) { b.tap() }
     }
 
     func openViewer() {

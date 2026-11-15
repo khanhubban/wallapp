@@ -363,27 +363,24 @@ private struct SSCategoryTile: View {
         .accessibilityAddTraits(tile.isPicked ? [.isSelected] : [])
     }
 
+    /// Same URL, size and cache key as the early prefetch ([SSCategoryCovers]), so a prefetched
+    /// cover comes straight from memory; one that is still downloading fades in over a soft pulse.
     @ViewBuilder
     private var cover: some View {
-        if let url = coverURL {
+        if let url = SSCategoryCovers.url(for: tile) {
             KFImage(url)
-                .placeholder { SS.Palette.sheet }
+                .setProcessor(SSCategoryCovers.processor)
+                .scaleFactor(UIScreen.main.scale)
+                .cacheOriginalImage()
+                .backgroundDecode()
+                .placeholder { SSCoverPlaceholder() }
+                .fade(duration: SS.Motion.reduceMotion ? 0 : 0.35)
                 .onSuccess { result in SSCoverTiming.coverShown(id: tile.id, cacheType: result.cacheType) }
                 .resizable()
                 .scaledToFill()
         } else {
-            SS.Palette.sheet
+            SSCoverPlaceholder()
         }
-    }
-
-    /// Cover URL whether or not the image carries a blur-hash placeholder (`toUrl()` only reads
-    /// the placeholder form; category covers usually have none).
-    private var coverURL: URL? {
-        guard let state = tile.coverImage else { return nil }
-        if let url = state.toUrl() { return url }
-        guard let resource = state.image as? ImageUIImageResource,
-              let raw = (resource.resource as? ResourceUrlImage)?.url else { return nil }
-        return URL(string: CustomImageView.process(imageUrl: raw, width: state.viewSpec.width, height: state.viewSpec.height))
     }
 
     private var checkmark: some View {
@@ -403,6 +400,83 @@ private struct SSCategoryTile: View {
         }
         .frame(width: 26, height: 26)
         .accessibilityHidden(true)
+    }
+}
+
+/// Empty-tile look while a cover downloads: the card colour with a slow, soft pulse
+/// (still under Reduce Motion).
+private struct SSCoverPlaceholder: View {
+    @State private var lit = false
+
+    var body: some View {
+        SS.Palette.sheet
+            .overlay(SS.Palette.raised.opacity(lit ? 0.9 : 0))
+            .onAppear {
+                guard !SS.Motion.reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { lit = true }
+            }
+    }
+}
+
+/// Cover photos for "Pick what you love". The grid and the early prefetch share one URL, one
+/// downsampled size and so one cache key: covers prefetched while the user is on the welcome and
+/// consent screens are memory-cache hits when the grid opens.
+enum SSCategoryCovers {
+    /// Tile size in points on the largest iPhone (2 columns, 3:4); smaller phones scale down.
+    /// Covers are 1440 x 1920, so decoding at tile size saves memory and decode time.
+    private static let tilePointSize = CGSize(width: 210, height: 280)
+
+    static let processor: ImageProcessor = DownsamplingImageProcessor(size: tilePointSize)
+
+    private static var options: KingfisherOptionsInfo {
+        [.processor(processor), .scaleFactor(UIScreen.main.scale), .cacheOriginalImage, .backgroundDecode]
+    }
+
+    /// Cover URL whether or not the image carries a blur-hash placeholder (`toUrl()` only reads
+    /// the placeholder form; category covers usually have none). The catalog has one rendition
+    /// per cover (preview.webp); there is no smaller one to ask for.
+    static func url(for tile: CategoryTileViewState) -> URL? {
+        guard let state = tile.coverImage else { return nil }
+        if let url = state.toUrl() { return url }
+        guard let resource = state.image as? ImageUIImageResource,
+              let raw = (resource.resource as? ResourceUrlImage)?.url else { return nil }
+        return URL(string: CustomImageView.process(imageUrl: raw, width: state.viewSpec.width, height: state.viewSpec.height))
+    }
+
+    private static var started = false
+    private static var prefetcher: ImagePrefetcher?
+
+    /// Call on the first-run welcome screen. Waits for the catalog's categories (the onboarding
+    /// view model publishes them as soon as the catalog has loaded), then downloads every cover in
+    /// the background. Runs once per launch; does nothing for catalogs without categories.
+    static func prefetchEarly() {
+        guard !started else { return }
+        started = true
+        Task { @MainActor in
+            guard let vm = InteropModulesIos.shared.appViewModelFactory.createViewModelFor(
+                argument: ScreenArgument.HomeOnboardingScreenArgument()
+            ) as? HomeOnboardingViewModel else { return }
+            for await state in vm.viewState {
+                guard let categories = state as? HomeOnboardingViewState.Categories else { continue }
+                prefetch(tiles: categories.tiles)
+                break
+            }
+        }
+    }
+
+    private static func prefetch(tiles: [CategoryTileViewState]) {
+        let urls = tiles.compactMap { url(for: $0) }
+        guard !urls.isEmpty else { return }
+        NSLog("[CoverTiming] prefetch started, %d covers", urls.count)
+        let started = Date()
+        let prefetcher = ImagePrefetcher(urls: urls, options: options) { skipped, failed, completed in
+            let ms = Int(Date().timeIntervalSince(started) * 1000)
+            NSLog("[CoverTiming] prefetch done after %d ms: %d downloaded, %d cached, %d failed",
+                  ms, completed.count, skipped.count, failed.count)
+        }
+        prefetcher.maxConcurrentDownloads = urls.count
+        self.prefetcher = prefetcher
+        prefetcher.start()
     }
 }
 

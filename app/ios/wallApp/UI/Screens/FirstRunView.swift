@@ -26,6 +26,9 @@ struct FirstRunView: View {
                 LoadingView(theme: theme, render: render)
             }
         }
+        // Start downloading the "Pick what you love" covers now, so they are ready when the
+        // grid opens after consent.
+        .onAppear { SSCategoryCovers.prefetchEarly() }
         .onReceive(
             NotificationCenter.default.publisher(for: UIAccessibility.reduceMotionStatusDidChangeNotification)
         ) { _ in

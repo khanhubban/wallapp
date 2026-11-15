@@ -35,7 +35,11 @@ class WallpaperShowcaseViewController: UIViewController {
         return collectionView
     }()
 
-    var dataSource: UICollectionViewDiffableDataSource<Int, WallpaperPreviewViewState>!
+    /// Pages are identified by id strings: hashing the Kotlin page objects themselves walked each
+    /// page's whole object graph, ~45 ms per update for a 3,004-photo collection, several updates
+    /// per swipe.
+    var dataSource: UICollectionViewDiffableDataSource<Int, String>!
+    private var pageIds: [String] = []
 
     private var currentIndex: Int = 0
     private var registeredHeroId: String?
@@ -113,10 +117,33 @@ class WallpaperShowcaseViewController: UIViewController {
     }
 
     func configureDataSource() {
-        dataSource = UICollectionViewDiffableDataSource<Int, WallpaperPreviewViewState>(collectionView: photoCollectionView) { [unowned self] (collectionView, indexPath, item) -> UICollectionViewCell? in
+        dataSource = UICollectionViewDiffableDataSource<Int, String>(collectionView: photoCollectionView) { [unowned self] (collectionView, indexPath, _) -> UICollectionViewCell? in
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "WallpaperPhotoViewCell", for: indexPath) as? WallpaperPhotoViewCell
-            cell?.configureCell(render: self.render, theme: self.theme, imageViewState: item.imageViewState, size: self.pageSize)
+            let previews = self.viewState.wallpaperPreviews
+            if indexPath.item < previews.count {
+                cell?.configureCell(render: self.render, theme: self.theme, imageViewState: previews[indexPath.item].imageViewState, size: self.pageSize)
+            }
             return cell
+        }
+    }
+
+    /// One id per page (the photo's view id; made unique if a photo appears twice).
+    static func pageIds(of previews: [WallpaperPreviewViewState]) -> [String] {
+        var seen = Set<String>()
+        return previews.enumerated().map { index, preview in
+            let id = preview.viewId.id
+            return seen.insert(id).inserted ? id : "\(id)#\(index)"
+        }
+    }
+
+    /// Redraws the pages on screen whose photo changed; off-screen pages pick up the latest state
+    /// when they are dequeued.
+    private func refreshVisiblePages(_ previews: [WallpaperPreviewViewState]) {
+        for indexPath in photoCollectionView.indexPathsForVisibleItems where indexPath.item < previews.count {
+            guard let cell = photoCollectionView.cellForItem(at: indexPath) as? WallpaperPhotoViewCell else { continue }
+            let imageViewState = previews[indexPath.item].imageViewState
+            if let current = cell.imageViewState, current === imageViewState || current == imageViewState { continue }
+            cell.configureCell(render: render, theme: theme, imageViewState: imageViewState, size: pageSize)
         }
     }
 
@@ -129,10 +156,15 @@ class WallpaperShowcaseViewController: UIViewController {
     private var isFirstApplySnapShot = true
     private var pendingScrollToIndex: Int? = nil
     func applySnapShot(images: [WallpaperPreviewViewState], initialPreviewIndex: Int = 0) {
-        var snapshot = NSDiffableDataSourceSnapshot<Int, WallpaperPreviewViewState>()
-        snapshot.appendSections([0])
-        snapshot.appendItems(images, toSection: 0)
-        dataSource.apply(snapshot, animatingDifferences: false)
+        let ids = Self.pageIds(of: images)
+        if ids != pageIds {
+            pageIds = ids
+            var snapshot = NSDiffableDataSourceSnapshot<Int, String>()
+            snapshot.appendSections([0])
+            snapshot.appendItems(ids, toSection: 0)
+            dataSource.apply(snapshot, animatingDifferences: false)
+        }
+        refreshVisiblePages(images)
         if isFirstApplySnapShot {
             isFirstApplySnapShot = false
             currentIndex = initialPreviewIndex

@@ -20,6 +20,27 @@ object CatalogCategories {
     /** Onboarding asks for at least this many categories (or all of them, if the catalog has fewer). */
     const val MinPicks = 2
 
+    /** For You's kicker names at most this many picked categories, then "+N". */
+    const val KickerMaxTitles = 2
+
+    /**
+     * For You's kicker when it is built from picked categories: "Your picks · Nature, Water",
+     * "Your picks · Nature, Water +1". Null when nothing is picked (For You keeps its old kicker).
+     */
+    fun forYouKicker(pickedTitles: List<String>): String? {
+        val titles = pickedTitles.map { it.trim() }.filter { it.isNotEmpty() }
+        if (titles.isEmpty()) return null
+        val shown = titles.take(KickerMaxTitles).joinToString(", ")
+        val more = titles.size - KickerMaxTitles
+        return "Your picks · " + if (more > 0) "$shown +$more" else shown
+    }
+
+    /** Picked categories that are in the catalog, in pick order. */
+    fun picked(categories: List<Folder>, pickedIds: List<FolderId>): List<Folder> {
+        val byId = categories.associateBy { it.id }
+        return pickedIds.distinct().mapNotNull { byId[it] }
+    }
+
     /** Upper bound on photos For You takes from the picked categories. */
     const val FeedLimit = 400
 

@@ -928,7 +928,8 @@ class ContentRepositoryDefault(
             homeContentFeedDefault,
             homeContentFeedLiked,
             homeContentPurchasedFeed,
-        ) { default, liked, purchased ->
+            catalogCategoryRepository.pickedCategories,
+        ) { default, liked, purchased, pickedCategories ->
             if (default.isEmpty && liked.isEmpty && purchased.isEmpty) {
                 null
             } else {
@@ -936,6 +937,7 @@ class ContentRepositoryDefault(
                     suggestedHomeContent = default,
                     likedHomeContent = liked,
                     purchasedHomeContent = purchased,
+                    pickedCategoryTitles = pickedCategories.map { it.title },
                 )
             }
         }

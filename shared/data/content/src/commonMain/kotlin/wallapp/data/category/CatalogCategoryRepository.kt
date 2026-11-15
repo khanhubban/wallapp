@@ -35,6 +35,11 @@ class CatalogCategoryRepository(
         .map { ids -> ids.orEmpty().filter { CatalogCategories.isCategoryId(it) }.filterIsInstance<FolderId>() }
         .distinctUntilChanged()
 
+    /** Picked categories that are in the loaded catalog, in pick order (empty when none). */
+    val pickedCategories: Flow<List<Folder>> = combine(categories, pickedIds) { categories, pickedIds ->
+        CatalogCategories.picked(categories, pickedIds)
+    }.distinctUntilChanged()
+
     /** Photos from the picked categories for the For You feed (see [CatalogCategories.feedWallpaperIds]). */
     val pickedWallpapers: Flow<List<Wallpaper>> = combine(
         categories,

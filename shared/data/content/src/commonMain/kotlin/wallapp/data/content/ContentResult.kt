@@ -85,6 +85,8 @@ sealed interface ContentResult {
         val suggestedHomeContent: HomeContentResult?,
         val likedHomeContent: HomeContentResult?,
         val purchasedHomeContent: HomeContentResult?,
+        /** Titles of the categories picked in onboarding (For You's kicker); empty when none. */
+        val pickedCategoryTitles: List<String> = emptyList(),
     )
 
     data class WallpaperContentResult(

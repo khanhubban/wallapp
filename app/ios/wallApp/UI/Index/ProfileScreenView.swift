@@ -129,6 +129,8 @@ struct AccountTabContent: View {
     @State var showHowTo = false
     
     @EnvironmentObject var navBarOffsetController: ScrollOffsetController
+    /// `render.windowFrame.statusBarHeight` can read 0 here; the window inset is the real status bar height.
+    @Environment(\.safeAreaInsets) private var windowSafeArea
     
     var body: some View {
         let model = AccountTabModel(feed: viewState)
@@ -199,7 +201,8 @@ struct AccountTabContent: View {
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                .frame(height: statusBarHeight + 20)
+                .frame(height: max(statusBarHeight, windowSafeArea.top) + 20)
+                .ignoresSafeArea(edges: .top) // overlays sit inside the safe area by default; pin to the screen top
                 .allowsHitTesting(false)
             }
             .onChange(of: offset) { offset in

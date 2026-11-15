@@ -66,7 +66,6 @@ struct CollectionSuccessView: View {
                     viewState: lockedToolbarViewState,
                     render: render,
                     theme: theme,
-                    photoCount: SSBrowse.photoCount(in: viewState.feedViewState.views),
                     expandedProgress: $expandedProgress
                 )
                 .frame(alignment: .topLeading)
@@ -76,7 +75,6 @@ struct CollectionSuccessView: View {
                     viewState: unlockedToolbarViewState,
                     render: render,
                     theme: theme,
-                    photoCount: SSBrowse.photoCount(in: viewState.feedViewState.views),
                     expandedProgress: $expandedProgress
                 )
                 .frame(alignment: .topLeading)

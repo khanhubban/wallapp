@@ -10,7 +10,6 @@ struct CollectionToolbarLockedView: View {
     let viewState: CollectionToolbarViewState.Locked
     let render: RenderIos
     let theme: Theme
-    var photoCount: Int = 0
     @Binding var expandedProgress: CGFloat
     
     @State var headerHeight: CGFloat = 0
@@ -44,7 +43,6 @@ struct CollectionToolbarLockedView: View {
             maxToolbarHeight: viewSpec.maxToolbarHeight.toCGFloat(),
             isExpanded: viewState.isExpanded,
             expandedProgress: $expandedProgress,
-            photoCount: photoCount,
             messageBarViewState: viewState.messageBarViewState,
             adFreeCollectionLockedInfo: adFreeCollectionLockedInfo,
             adFreeCollectionLockedInfoOffsetTop: viewSpec.adFreeCollectionLockedInfoTop.toCGFloat()
@@ -56,7 +54,6 @@ struct CollectionToolbarUnlockedView: View {
     let viewState: CollectionToolbarViewState.Unlocked
     let render: RenderIos
     let theme: Theme
-    var photoCount: Int = 0
     
     @Binding var expandedProgress: CGFloat
     
@@ -83,8 +80,7 @@ struct CollectionToolbarUnlockedView: View {
             minToolbarHeight: viewSpec.minToolbarHeight.toCGFloat(),
             maxToolbarHeight: viewSpec.maxToolbarHeight.toCGFloat(),
             isExpanded: viewState.isExpanded,
-            expandedProgress: $expandedProgress,
-            photoCount: photoCount
+            expandedProgress: $expandedProgress
         )
     }
 }
@@ -104,7 +100,6 @@ struct CollectionToolbarContentView: View {
     let maxToolbarHeight: CGFloat
     let isExpanded: Bool
     @Binding var expandedProgress: CGFloat
-    var photoCount: Int = 0
     var messageBarViewState: MessageBarViewState? = nil
     var adFreeCollectionLockedInfo: MenuItem? = nil
     var adFreeCollectionLockedInfoOffsetTop: CGFloat = 0
@@ -167,21 +162,14 @@ struct CollectionToolbarContentView: View {
                 Spacer()
             }
             .padding(.top, profileImagePaddingTop)
-            // Serif title keeps its original top position; the "N PHOTOS" kicker sits just under it
-            // (above the title it collided with the collection avatar).
-            VStack(spacing: 6) {
-                Text(collectionTitle.string)
-                    .font(SS.Typo.display(30))
-                    .foregroundStyle(SS.Palette.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.horizontal, SSBrowse.sideMargin)
-                    .accessibilityAddTraits(.isHeader)
-                if let kicker = SSBrowse.kicker(collectionName: nil, photoCount: photoCount) {
-                    KickerText(kicker)
-                        .lineLimit(1)
-                }
-            }
+            // Serif title keeps its original top position. No "N PHOTOS" line (owner: no photo counts).
+            Text(collectionTitle.string)
+                .font(SS.Typo.display(30))
+                .foregroundStyle(SS.Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, SSBrowse.sideMargin)
+                .accessibilityAddTraits(.isHeader)
             .opacity(alpha)
             .padding(.top, collectionNamePaddingTop)
             

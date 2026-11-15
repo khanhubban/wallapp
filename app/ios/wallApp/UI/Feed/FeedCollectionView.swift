@@ -363,11 +363,9 @@ class FeedCollectionView: UICollectionViewController {
         }
     }
     
-    /// Kicker for the Explore page title: catalog name + photos loaded in this feed.
+    /// No kicker over the Explore title (owner: no "FEATURED · N PHOTOS", no photo counts).
     private func exploreKicker() -> String? {
-        let firstCollection = feedViews.lazy.compactMap { $0.viewState as? CollectionPreviewViewState }.first?.title
-        let name = CatalogKicker.shared.collectionName ?? firstCollection
-        return SSBrowse.kicker(collectionName: name, photoCount: SSBrowse.photoCount(in: feedViews))
+        nil
     }
 
     private func getHeaderView() -> ExploreHighlightsHeaderView? {

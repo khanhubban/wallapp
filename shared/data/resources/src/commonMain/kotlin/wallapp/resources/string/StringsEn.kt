@@ -278,7 +278,7 @@ val StringsEn = """
   "shareWallpaperCopyWithArtistName": "Check out the %s collection by %s!\n%s",
   "signIn": "Sign In",
   "signInError": "Unable to sign you in",
-  "signInErrorMessage1": "There was an issue trying signing you in.",
+  "signInErrorMessage1": "Something went wrong while signing you in.",
   "signInWithApple": "Sign in with Apple",
   "signInWithGoogle": "Sign in with Google",
   "signOut": "Sign Out",

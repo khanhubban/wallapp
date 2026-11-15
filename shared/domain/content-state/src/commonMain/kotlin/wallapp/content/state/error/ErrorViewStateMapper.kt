@@ -213,7 +213,9 @@ class ErrorViewStateMapper(
         errorMessage: String?,
         onRetryViewEventHandler: ViewEventHandler,
     ): ErrorViewState {
-        val errorLabel = errorMessage?.let { TextStyleBody(strings.error(it)) }
+        // The raw provider error ("com.apple.AuthenticationServices.AuthorizationError error 1000")
+        // means nothing to people, so it is not shown; the plain messages above say what to do.
+        val errorLabel: wallapp.pixel.text.Text? = null
 
         return ErrorViewState.Data(
             viewSpec = viewSpecFactory.errorViewSpec,

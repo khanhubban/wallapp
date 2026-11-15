@@ -119,6 +119,9 @@ struct IndexView: View {
                         )
                     )
                 }
+                // "Pick what you love" owns the bottom of the screen (its Continue button);
+                // the tab bar appears once onboarding is finished.
+                let isOnboarding = viewState.currentScreenViewState is HomeOnboardingViewState
                 IndexNavigationTabBarView(
                     viewState: viewState.navigationBar,
                     bottomMargin: tabBarBottomMargin,
@@ -126,6 +129,9 @@ struct IndexView: View {
                 )
                 .offset(y: -navBarScrollOffsetController.offset)
                 .animation(.spring(duration: 0.2), value: navBarScrollOffsetController.offset)
+                .opacity(isOnboarding ? 0 : 1)
+                .allowsHitTesting(!isOnboarding)
+                .animation(.easeInOut(duration: 0.25), value: isOnboarding)
             }
         }
         .ignoresSafeArea(.all, edges: .all)

@@ -136,11 +136,12 @@ class HomeOnboardingViewController: UIViewController {
         removeFeedViews()
         guard categoryPickerController == nil else { return }
 
-        let tabBarClearance = NavigationTabBarView.barHeight + IndexNavigationTabBarView.bottomMargin(render: render)
+        // The tab bar is hidden during onboarding (IndexView), so Continue sits just above the home indicator.
+        let bottomClearance = IndexNavigationTabBarView.bottomMargin(render: render)
         let picker = UIHostingController(rootView: SSCategoryPickerView(
             model: categoryPickerModel,
             topInset: render.windowFrame.statusBarHeight.toCGFloat(),
-            bottomInset: tabBarClearance
+            bottomInset: bottomClearance
         ))
         picker.view.backgroundColor = UIColor.ss.bg
         addChild(picker)

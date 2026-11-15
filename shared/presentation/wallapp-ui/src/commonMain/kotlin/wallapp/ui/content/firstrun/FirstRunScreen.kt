@@ -38,7 +38,7 @@ internal object FirstRunTokens {
     val sky = Color(0xFF9CC0FF)
     val pill = Color(0xFFF3F1EC)
     val pillInk = Color(0xFF0A0B0D)
-    /** Italic half of the welcome title ("from orbit."), from the approved mockup. */
+    /** Italic half of the welcome title ("for your screen."). */
     val skyPale = Color(0xFFCFE0FF)
     /** Chip outline: white 18 %. */
     val chipLine = Color(0x2EFFFFFF)

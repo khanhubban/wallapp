@@ -111,7 +111,7 @@ fun SignUpContent(
     val upgradeButton = viewState.upgradeButton
 
     if (FirstRunTokens.enabled) {
-        // iOS redesign: photo welcome ("Earth, from orbit.").
+        // iOS redesign: photo welcome ("Still scenes, for your screen.").
         Welcome(
             render = render,
             appleSignInButtonViewState = appleSignInButton,
@@ -265,9 +265,9 @@ object WelcomeConfig {
 }
 
 private object WelcomeCopy {
-    const val TITLE_START = "Earth, "
-    const val TITLE_ITALIC = "from orbit."
-    const val PROMISE = "Calm wallpapers, photographed by astronauts on the space station."
+    const val TITLE_START = "Still scenes,\n"
+    const val TITLE_ITALIC = "for your screen."
+    const val PROMISE = "Calm wallpapers for your iPhone: nature, sky, sea and city, hand-picked."
     val CHIPS = listOf("Free", "No ads", "No account")
     const val START_BROWSING = "Start browsing"
     const val SIGN_IN_LINK = "Sign in to sync favourites"

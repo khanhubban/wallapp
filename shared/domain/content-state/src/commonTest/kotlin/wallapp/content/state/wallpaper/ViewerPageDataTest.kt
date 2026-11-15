@@ -71,6 +71,30 @@ class ViewerPageDataTest {
         assertNull(page.artist)
     }
 
+    @Test fun beforeAnySwipe_pageIsTheOpenedPhoto_notTheFirst() {
+        // The first view state must already point at the tapped photo: the iOS pager only
+        // scrolls to the index of the first one it receives.
+        val data = mapOf(remix(2).id to content(remix(2), featured))
+
+        val index = viewerPageIndex(data, remix(2).id, selectedIndex = -1)
+        val (id, page) = viewerPageData(data, remix(2).id, index)!!
+
+        assertEquals(2, index)
+        assertEquals(remix(2).id, id)
+        assertEquals(remix(2), page.wallpaper)
+    }
+
+    @Test fun afterASwipe_pageIsTheSwipedTo() {
+        val data = mapOf(remix(2).id to content(remix(2), featured))
+
+        assertEquals(0, viewerPageIndex(data, remix(2).id, selectedIndex = 0))
+    }
+
+    @Test fun pageIndex_singleOrNotLoaded_staysUnset() {
+        assertEquals(-1, viewerPageIndex(mapOf(remix(5).id to content(remix(5), null)), remix(5).id, -1))
+        assertEquals(-1, viewerPageIndex(emptyMap(), remix(5).id, -1))
+    }
+
     @Test fun single_withoutCollection_isTheOpenedPhoto() {
         val data = mapOf(remix(5).id to content(remix(5), null))
 

@@ -213,7 +213,8 @@ class WallpaperShowcaseViewModel(
         if (!isUiReady || actionButton == null) {
             return WallpaperShowcaseViewState.Loading
         }
-        val (selectedRemixId, pageData) = viewerPageData(data, initialRemixId, selectedIndex)
+        val pageIndex = viewerPageIndex(data, initialRemixId, selectedIndex)
+        val (selectedRemixId, pageData) = viewerPageData(data, initialRemixId, pageIndex)
             ?: return WallpaperShowcaseViewState.Loading
 
         /**
@@ -232,7 +233,7 @@ class WallpaperShowcaseViewModel(
         return viewStateFactory.createViewState(
             data + (selectedRemixId to pageData),
             entitlementState,
-            selectedIndex,
+            pageIndex,
             selectedRemixId,
             actionButton,
             onPageChangedWallpaperPreview,
@@ -555,6 +556,25 @@ class WallpaperShowcaseViewModel(
             }
         }
     }
+}
+
+/**
+ * The viewer page to show: [selectedIndex] once the user has swiped, otherwise the opened photo's
+ * position in its collection (-1 for a single or until the opened photo has loaded).
+ *
+ * The opened photo's index used to be filled in one update later, so the first view state said
+ * "page 0". The iOS pager scrolls to the index of the first view state only, so in a big collection
+ * (3,004 photos) it stayed on the collection's first photo while the counter and title moved on to
+ * the tapped one: tapping tile N opened photo 1, or showed tile N's title over photo 1's image.
+ */
+internal fun viewerPageIndex(
+    data: Map<RemixId, WallpaperContentResult>,
+    initialRemixId: RemixId,
+    selectedIndex: Int,
+): Int {
+    if (selectedIndex >= 0) return selectedIndex
+    val wallpapers = data[initialRemixId]?.collectionState?.wallpapers ?: return selectedIndex
+    return wallpapers.indexOfFirst { it.id == initialRemixId }
 }
 
 /**

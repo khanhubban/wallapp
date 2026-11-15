@@ -13,6 +13,7 @@ import wallapp.content.state.folder.FolderPreviewViewState
 import wallapp.content.state.widget.HorizontalScrollRowViewState
 import wallapp.content.state.widget.WidgetViewState
 import wallapp.data.artist.Artist
+import wallapp.data.artist.creditName
 import wallapp.data.artist.ArtistState
 import wallapp.data.collection.CollectionGroup
 import wallapp.data.collection.CollectionState
@@ -280,7 +281,11 @@ class ViewFactoryDefault(
         val spacer = createWidget(menuItemFactory.createSpacer(height = 72.dp))
         val label = createWidget(
             menuItemFactory.createLabel(
-                text = TextFeedTitle("More from ${artist.name}", maxLines = 1, autoResize = true),
+                text = TextFeedTitle(
+                    artist.creditName?.let { "More from $it" } ?: "More collections",
+                    maxLines = 1,
+                    autoResize = true,
+                ),
                 contentAlignment = Alignment.Center,
                 height = 56.dp.height,
                 width = WidthFillMax(),

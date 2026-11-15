@@ -3,6 +3,7 @@ package wallapp.search.content
 import wallapp.content.model.Id
 import wallapp.content.model.Id.ArtistId
 import wallapp.content.model.Id.RemixId
+import wallapp.data.artist.HiddenCredit
 import wallapp.search.model.NetworkSearchArtistMetadata
 import wallapp.search.model.NetworkSearchEntry
 import wallapp.search.model.NetworkSearchFolderMetadata
@@ -27,7 +28,10 @@ object SearchContentMapper {
             val id = RemixId(remixId)
             return SearchRemixMetadata(
                 remixId = id,
-                artistNames = artistNames.map { SearchFilterEntry(id, it, SearchFilterEntry.MaxRelevance) },
+                // HiddenCredit: "Unsplash" is neither suggested nor matched.
+                artistNames = artistNames
+                    .filterNot { HiddenCredit.isHiddenName(it) }
+                    .map { SearchFilterEntry(id, it, SearchFilterEntry.MaxRelevance) },
                 title = title.let { SearchFilterEntry(id, it, SearchFilterEntry.MaxRelevance) },
                 collectionTitle = collectionTitle?.let { SearchFilterEntry(id, it, SearchFilterEntry.MaxRelevance) },
                 colors = colors.map { SearchFilterEntry(id, it) },
@@ -40,7 +44,9 @@ object SearchContentMapper {
         }
 
     val NetworkSearchMetadata.allSearchArtistMetadata: List<SearchArtistMetadata>
-        get() = artistMetadata.map { it.searchArtistMetadata }
+        get() = artistMetadata
+            .filterNot { HiddenCredit.isHiddenArtistId(it.artistId) }
+            .map { it.searchArtistMetadata }
 
     val NetworkSearchArtistMetadata.searchArtistMetadata: SearchArtistMetadata
         get() {

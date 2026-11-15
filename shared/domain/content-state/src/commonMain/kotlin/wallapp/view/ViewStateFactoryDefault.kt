@@ -83,6 +83,7 @@ import wallapp.content.state.widget.EdgeFadeViewState
 import wallapp.content.state.widget.NoDataViewState
 import wallapp.data.artist.Artist
 import wallapp.data.artist.ArtistState
+import wallapp.data.artist.hidesCredit
 import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.ArtistsContentResult
 import wallapp.data.content.ContentResult.CollectionScreenContentResult
@@ -1849,7 +1850,8 @@ class ViewStateFactoryDefault(
             sizedImage = SizedImage.ArtistMedium,
             imageViewSpec = imageViewSpecFactory.collectionToolbarArtistProfileImageViewSpec,
 //            eventHandler = viewEventFactory.createFollowOnly(artist.id, artistFollowState),
-            eventHandler = viewEventFactory.createNavigateToScreen(artist.id),
+            // HiddenCredit: a source-only artist ("Unsplash") has no page to open.
+            eventHandler = if (artist.hidesCredit) null else viewEventFactory.createNavigateToScreen(artist.id),
             showFollowIndicator = false,
             followState = artistFollowState
         )
@@ -1910,7 +1912,8 @@ class ViewStateFactoryDefault(
             sizedImage = SizedImage.ArtistMedium,
             imageViewSpec = imageViewSpecFactory.collectionToolbarArtistProfileImageViewSpec,
 //            eventHandler = viewEventFactory.createFollowOnly(artist.id, artistFollowState),
-            eventHandler = viewEventFactory.createNavigateToScreen(artist.id),
+            // HiddenCredit: a source-only artist ("Unsplash") has no page to open.
+            eventHandler = if (artist.hidesCredit) null else viewEventFactory.createNavigateToScreen(artist.id),
             showFollowIndicator = false,
             followState = artistFollowState
         )

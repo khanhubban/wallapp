@@ -35,6 +35,7 @@ import wallapp.content.state.wallpaper.WallpaperShowcaseViewEvent.ShareWallpaper
 import wallapp.content.state.wallpaper.WallpaperShowcaseViewEvent.ToggleFollowArtist
 import wallapp.coroutine.collectIn
 import wallapp.data.artist.Artist
+import wallapp.data.artist.creditName
 import wallapp.data.content.ContentRepository
 import wallapp.data.content.ContentResult.WallpaperContentResult
 import wallapp.data.wallpaper.WallpaperState
@@ -150,11 +151,11 @@ class WallpaperShowcaseViewModel(
             return
         }
 
-        val artist = artist
-        val shareText = if (artist != null) {
+        val artistName = artist?.creditName
+        val shareText = if (artistName != null) {
             strings.shareWallpaperCopy(
                 wallpaper.remix.collectionLabel,
-                artist.name,
+                artistName,
                 wallpaper.shareUrl,
             )
         } else {

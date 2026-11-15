@@ -3,6 +3,8 @@ package wallapp.content.state.artist
 import wallapp.content.model.Wallpaper
 import wallapp.content.prefetch.ContentPrefetcher
 import wallapp.content.state.toolbar.CollapsingToolbarStateWrapper
+import wallapp.data.artist.creditName
+import wallapp.data.artist.hidesCredit
 import wallapp.data.content.ContentResult.ArtistScreenContentResult
 import wallapp.image.ImageViewSpecFactory
 import wallapp.image.sized.SizedImage
@@ -103,12 +105,13 @@ class ArtistViewStateFactory(
 
         if (artistState == null || artist == null) return ArtistViewState.Loading
 
-        val artistName = TextStyleSubheadingActive(string = artist.name, maxLines = 2)
+        // HiddenCredit: no name on the page of a source-only artist ("Unsplash").
+        val artistName = TextStyleSubheadingActive(string = artist.creditName.orEmpty(), maxLines = 2)
 
         val profileImageOnClick = if (artistState.followState?.isFollowing == true) {
             viewEventFactory.createShowAlert(
                 AlertViewStateOkCancel(
-                    title = strings.unfollowArtistTitle(artist.name),
+                    title = strings.unfollowArtistTitle(artist.creditName.orEmpty()),
                     message = "",
                     okOnClick = artistFollowEventHandler,
                     cancelOnClick = ViewEventHandler.NoOp,
@@ -119,7 +122,7 @@ class ArtistViewStateFactory(
         }
         //            viewEventFactory.createOnClickFollowOnly(artist.id, artistDetail.followState)
 
-        val socialLinks = artistState.artist.socialLinks?.let {
+        val socialLinks = artistState.artist.socialLinks?.takeUnless { artist.hidesCredit }?.let {
             viewStateMapper.mapSocialLinks(socialLinkEventSink, it)
         }
 

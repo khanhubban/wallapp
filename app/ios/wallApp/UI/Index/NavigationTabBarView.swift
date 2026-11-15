@@ -26,7 +26,9 @@ struct NavigationTabBarView: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: Self.barHeight)
-        .glassBackground(cornerRadius: Self.barHeight / 2)
+        // Darker tint than the default white glass: over bright photos the white glass washed out
+        // the inactive labels.
+        .glassBackground(cornerRadius: Self.barHeight / 2, tint: SS.Palette.raised.opacity(0.72))
         .shadow(color: .black.opacity(0.35), radius: 18, x: 0, y: 8)
     }
 }

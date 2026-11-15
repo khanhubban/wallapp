@@ -457,16 +457,17 @@ enum SSCategoryCovers {
                 argument: ScreenArgument.HomeOnboardingScreenArgument()
             ) as? HomeOnboardingViewModel else { return }
             for await state in vm.viewState {
-                guard let categories = state as? HomeOnboardingViewState.Categories else { continue }
-                prefetch(tiles: categories.tiles)
+                guard case .categories(let categories) = onEnum(of: state) else { continue }
+                // The categories can arrive before the media map: wait until every cover has a URL.
+                let urls = categories.tiles.compactMap { url(for: $0) }
+                guard !urls.isEmpty, urls.count == categories.tiles.count else { continue }
+                prefetch(urls: urls)
                 break
             }
         }
     }
 
-    private static func prefetch(tiles: [CategoryTileViewState]) {
-        let urls = tiles.compactMap { url(for: $0) }
-        guard !urls.isEmpty else { return }
+    private static func prefetch(urls: [URL]) {
         NSLog("[CoverTiming] prefetch started, %d covers", urls.count)
         let started = Date()
         let prefetcher = ImagePrefetcher(urls: urls, options: options) { skipped, failed, completed in

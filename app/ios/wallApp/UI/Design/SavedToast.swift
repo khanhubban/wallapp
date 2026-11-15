@@ -336,6 +336,11 @@ struct SavedToastContainer: View {
 final class SavedToastWindow: UIWindow {
     weak var toastView: UIView?
 
+    /// Never take key-window status: a tap on the toast would otherwise make this window key, and
+    /// `topViewController()` (which starts from the key window) would then present the
+    /// How-to-set sheet inside this overlay, which hides itself as the toast slides away.
+    override var canBecomeKey: Bool { false }
+
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard let toastView, toastView.alpha > 0.01, !toastView.isHidden else { return nil }
         let local = toastView.convert(point, from: self)

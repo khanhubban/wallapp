@@ -186,6 +186,9 @@ import wallapp.view.feed.FeedFormatter
 import wallapp.view.menu.MenuItemFactory
 import wallapp.view.shape.ShapeSpecFactory
 import kotlin.time.Duration
+import wallapp.content.model.Id.FolderId
+import wallapp.content.state.home.CategoryTileViewState
+import wallapp.data.folder.Folder
 
 class ViewStateFactoryDefault(
     private val viewFactory: ViewFactory,
@@ -884,6 +887,38 @@ class ViewStateFactoryDefault(
                 )
             )
         }
+    }
+
+    override fun createHomeOnboardingCategoriesViewState(
+        categories: List<Folder>,
+        pickedIds: Set<FolderId>,
+        requiredCount: Int,
+        onToggle: (FolderId) -> Unit,
+        onContinue: () -> Unit,
+    ): HomeOnboardingViewState {
+        if (categories.isEmpty()) return HomeOnboardingViewState.Loading
+
+        val tiles = categories.map { category ->
+            CategoryTileViewState(
+                id = category.id.name,
+                label = category.title,
+                coverImage = viewStateMapper.mapCategoryCoverImage(category),
+                isPicked = category.id in pickedIds,
+                onToggle = ViewEventHandler.createOnClick { onToggle(category.id) },
+            )
+        }
+        val pickedCount = categories.count { it.id in pickedIds }
+        val canContinue = pickedCount >= requiredCount
+        return HomeOnboardingViewState.Categories(
+            title = strings.pickCategoriesTitle,
+            summary = strings.pickCategoriesSummary(pickedCount, requiredCount),
+            tiles = tiles,
+            pickedCount = pickedCount,
+            requiredCount = requiredCount,
+            continueLabel = strings.`continue`,
+            canContinue = canContinue,
+            onContinue = if (canContinue) ViewEventHandler.createOnClick(onContinue) else ViewEventHandler.NoOp,
+        )
     }
 
     private fun createExploreToolbarViewState(

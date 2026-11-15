@@ -94,6 +94,8 @@ import wallapp.search.model.SearchColor
 import wallapp.theme.ColorToken
 import wallapp.theme.Theme
 import kotlin.time.Duration
+import wallapp.content.model.Id.FolderId
+import wallapp.data.folder.Folder
 
 interface ViewStateFactory {
 
@@ -214,6 +216,18 @@ interface ViewStateFactory {
         theme: Theme,
         scrollStateWrapper: FeedScrollStateWrapper,
         followToggleExtraAction: (ArtistId) -> Unit,
+    ): HomeOnboardingViewState
+
+    /**
+     * "Pick what you love" grid. [categories] in catalog order; [pickedIds] the current selection;
+     * [onToggle] flips one category; [onContinue] is only wired once [requiredCount] are picked.
+     */
+    fun createHomeOnboardingCategoriesViewState(
+        categories: List<Folder>,
+        pickedIds: Set<FolderId>,
+        requiredCount: Int,
+        onToggle: (FolderId) -> Unit,
+        onContinue: () -> Unit,
     ): HomeOnboardingViewState
 
     fun createExploreFeedViewState(

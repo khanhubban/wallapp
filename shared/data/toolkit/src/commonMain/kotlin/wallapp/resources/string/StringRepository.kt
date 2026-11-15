@@ -119,6 +119,14 @@ abstract class StringRepository : Strings {
             selectRemainingArtistsForYourHomeFeed(remaining)
         }
     }
+    /** Onboarding category picker summary: how many more to pick, or that Continue is ready. */
+    val pickCategoriesSummary: (pickedCount: Int, requiredCount: Int) -> String = { pickedCount, requiredCount ->
+        if (pickedCount >= requiredCount) {
+            pickCategoriesReady
+        } else {
+            pickCategoriesRemaining.fmt(requiredCount - pickedCount)
+        }
+    }
     val selectRemainingArtistsForYourHomeFeed: (remaining: Int) -> String = { remaining ->
         (if (remaining == 1) {
             selectRemainingArtistsForYourHomeFeedSingle

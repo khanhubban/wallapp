@@ -264,7 +264,11 @@ class WallpaperShowcaseViewModel(
     }
 
     private val data: StateFlow<Map<RemixId, WallpaperContentResult>> =
-        contentRepository.getAllWallpaperContents(remixId = initialRemixId, firstWallpaperId = argument.firstWallpaperId)
+        contentRepository.getAllWallpaperContents(
+            remixId = initialRemixId,
+            firstWallpaperId = argument.firstWallpaperId,
+            pagerIds = argument.pagerIds,
+        )
             .stateIn(initialValue = emptyMap())
 
     private val selectedIndex: MutableStateFlow<Int> = MutableStateFlow(-1)

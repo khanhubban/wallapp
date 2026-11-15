@@ -49,12 +49,14 @@ import wallapp.viewmodel.ViewModelFactory
 
 fun WallpaperItem.createWallpaperScreenArgument(
     firstWallpaperId: WallpaperId? = null,
+    pagerIds: List<WallpaperId>? = null,
 ): WallpaperShowcaseScreenArgument =
     when (this) {
         is WallpaperRemix -> {
             WallpaperShowcaseScreenArgument(
                 remixId = this.id,
                 firstWallpaperId = firstWallpaperId,
+                pagerIds = pagerIds,
             )
         }
 

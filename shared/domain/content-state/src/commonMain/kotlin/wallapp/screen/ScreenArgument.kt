@@ -174,6 +174,12 @@ sealed class ScreenArgument : NavigationArgument {
     data class WallpaperShowcaseScreenArgument(
         val remixId: RemixId,
         val firstWallpaperId: WallpaperId? = null,
+        /**
+         * The photos, in order, of the list the viewer was opened from (search results, For You,
+         * favourites). When set, the viewer pages through this list instead of the collection the
+         * tapped photo belongs to, so the page counter and swipe order match what the user saw.
+         */
+        val pagerIds: List<WallpaperId>? = null,
     ) : ScreenArgument()
 
     @Serializable

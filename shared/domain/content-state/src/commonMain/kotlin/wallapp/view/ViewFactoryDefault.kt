@@ -85,6 +85,7 @@ class ViewFactoryDefault(
         showPlusButton: Boolean,
         showFooter: Boolean,
         firstWallpaperId: WallpaperId?,
+        pagerIds: List<WallpaperId>?,
     ): View {
         val isSingle = wallpaper.isSingle
         val wallpaperPreviewViewSpec = if (isSingle) {
@@ -106,7 +107,7 @@ class ViewFactoryDefault(
             wallpaper,
             wallpaperPreviewViewSpec,
             viewEventFactory.createNavigateToScreen(
-                wallpaper.createWallpaperScreenArgument(firstWallpaperId = firstWallpaperId),
+                wallpaper.createWallpaperScreenArgument(firstWallpaperId = firstWallpaperId, pagerIds = pagerIds),
             ),
             viewEventFactory.createOnClickFavorite(wallpaper.id),
             onClickPlus,

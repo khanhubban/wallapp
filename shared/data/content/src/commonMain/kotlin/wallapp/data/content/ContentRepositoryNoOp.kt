@@ -104,7 +104,8 @@ class ContentRepositoryNoOp : ContentRepository {
 
     override fun getAllWallpaperContents(
         remixId: RemixId,
-        firstWallpaperId: WallpaperId?
+        firstWallpaperId: WallpaperId?,
+        pagerIds: List<WallpaperId>?,
     ): Flow<Map<RemixId, WallpaperContentResult>> = emptyFlow()
 
     override fun getUnlockWallpaperContent(remixId: RemixId): Flow<UnlockWallpaperContentResult?> =

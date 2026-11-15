@@ -25,6 +25,15 @@ internal class ScreenArgumentTest {
     }
 
     @Test
+    fun `WallpaperShowcaseArgument keeps the pager list through Json`() {
+        val argument = WallpaperShowcaseScreenArgument(
+            remixId = Id.RemixId("b"),
+            pagerIds = listOf(Id.RemixId("a"), Id.RemixId("b"), Id.RemixId("c")),
+        )
+        assertEquals(argument, ScreenArgument.fromJsonString(argument.jsonString))
+    }
+
+    @Test
     fun `fromJsonString returns null for invalid json`() {
         val fromString = ScreenArgument.fromJsonString("invalid json")
         assertEquals(null, fromString)

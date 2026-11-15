@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.flow.StateFlow
 import wallapp.content.state.index.IndexTab
 import wallapp.system.platform.PlatformFeature
@@ -256,7 +257,12 @@ class ViewSpecArbitratorDefault(
     override val collectionToolbarUnlockedMinHeight: Dp
         get() = toolbarXlHeight
     override val collectionToolbarUnlockedMaxHeight: Dp
-        get() = collectionToolbarLockedMaxHeight
+        get() = if (FreeLaunch.ENABLED) {
+            // FreeLaunch: no action button under the title (no "Download All").
+            collectionToolbarCollectionTitleBottom + paddingDefault
+        } else {
+            collectionToolbarLockedMaxHeight
+        }
     override val collectionToolbarProfileImageMaxSize: Dp
         get() = artistToolbarProfileImageMaxSize
     override val collectionToolbarProfileImageMinSize: Dp

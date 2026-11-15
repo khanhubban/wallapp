@@ -94,7 +94,8 @@ struct CollectionToolbarContentView: View {
     let collectionNamePaddingTop: CGFloat
     let navigationIcon: MenuItem?
     let collectionTitle: StyledText
-    let collectionActionButtonViewState: CollectionActionButtonViewState
+    /// Nil when the header has no action button (FreeLaunch: no "Download All").
+    let collectionActionButtonViewState: CollectionActionButtonViewState?
     let btnBackTopPadding: CGFloat
     let minToolbarHeight: CGFloat
     let maxToolbarHeight: CGFloat
@@ -174,7 +175,8 @@ struct CollectionToolbarContentView: View {
             .padding(.top, collectionNamePaddingTop)
             
             // Entitlement buttons
-            if !(collectionActionButtonViewState.buttonViewState.menuItem is MenuItem.MenuItemProgressButton) {
+            if let collectionActionButtonViewState,
+               !(collectionActionButtonViewState.buttonViewState.menuItem is MenuItem.MenuItemProgressButton) {
                 EntitlementButtonContainerView(
                     render: render,
                     theme: theme,

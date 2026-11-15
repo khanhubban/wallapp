@@ -1694,29 +1694,6 @@ class ViewStateFactoryDefault(
         )
     }
 
-    /**
-     * Same 3-part shape as [createGetCollectionButton] (icon, label, expanded-only label) so the
-     * existing toolbar button view can render it.
-     */
-    private fun createDownloadAllCollectionButton(
-        downloadCollectionViewEventHandler: ViewEventHandler,
-    ): ButtonViewState {
-        val items: MenuItem = menuItemFactory.createHorizontalGroup(
-            items = listOf(
-                menuItemFactory.createButtonIcon(imageRepository.download),
-                menuItemFactory.createLabel(TextButtonLabel(strings.downloadAll)),
-                menuItemFactory.createLabel(TextButtonLabel("")),
-            ),
-        )
-
-        return ButtonViewState(
-            menuItem = items,
-            animatedViewSpec = viewSpecFactory.animatedToolbarHeroButtonViewSpec,
-            shapeSpec = shapeSpecFactory.buttonShapeSpecDefault,
-            eventHandler = downloadCollectionViewEventHandler,
-        )
-    }
-
     fun createGetCollectionButton(
         collectionState: CollectionState,
     ): ButtonViewState {
@@ -1858,7 +1835,11 @@ class ViewStateFactoryDefault(
 
         val title = TextDisplay(collectionState.label)
 
-        val collectionActionButtonViewState = if (activeDownloadStatus != null) {
+        val collectionActionButtonViewState = if (FreeLaunch.ENABLED) {
+            // FreeLaunch: no "Get Collection" and no "Download All" (owner request) - photos are
+            // saved one at a time from the viewer, so the header has no action button.
+            null
+        } else if (activeDownloadStatus != null) {
             createDownloadProgressCollectionButton(
                 collectionState,
                 activeDownloadStatus,
@@ -1866,12 +1847,7 @@ class ViewStateFactoryDefault(
         } else {
             CollectionActionButtonViewState.GetCollectionViewState(
                 viewSpec = viewSpecFactory.collectionActionButtonViewSpecGetCollection,
-                buttonViewState = if (FreeLaunch.ENABLED) {
-                    // FreeLaunch: no "Get Collection" - the toolbar button downloads the whole collection.
-                    createDownloadAllCollectionButton(downloadCollectionViewEventHandler)
-                } else {
-                    createGetCollectionButton(collectionState)
-                },
+                buttonViewState = createGetCollectionButton(collectionState),
             )
         }
 

@@ -1,5 +1,6 @@
 package wallapp.content.state.collection
 
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -9,13 +10,11 @@ import wallapp.bottomsheet.BottomSheetViewStateProvider
 import wallapp.content.model.Id.CollectionId
 import wallapp.content.model.WallpaperId
 import wallapp.content.state.downloadstatus.DownloadStatusViewState
-import wallapp.content.state.error.permissionSystemMediaDenied
 import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentRepository
 import wallapp.data.wallpaper.StaticWallpaperSize
 import wallapp.log.Logger
 import wallapp.permission.SystemPermissionManager
-import wallapp.permission.SystemPermissionType
 import wallapp.pixel.menu.MenuItem
 import wallapp.pixel.view.ViewEventHandler
 import wallapp.pixel.view.ViewEventSink
@@ -84,25 +83,6 @@ class CollectionActionViewModel(
             staticWallpaperSize = StaticWallpaperSize.FullResolution,
         )
 
-    private val downloadCollectionViewEventHandler = ViewEventHandler.createOnClick {
-        val collectionState = collectionState.value ?: return@createOnClick
-        systemPermissionManager.permissionGuardedAction(
-            SystemPermissionType.SystemMedia,
-            actionOnSuccess = {
-                backgroundWorkScheduler.scheduleWallpaperDownloads(
-                    collectionState.wallpapers,
-                    staticWallpaperSize = StaticWallpaperSize.FullResolution,
-                    saveToGallery = true,
-                )
-            },
-            actionOnDenied = {
-                activeWallpaperDownloadManager.reportSavePermissionDenied(collectionId)
-                viewEventFactory.createNavigateToError(permissionSystemMediaDenied()).invoke()
-            }
-        )
-    }
-
-
     @Suppress("UNUSED_PARAMETER")
     private fun createViewState(
         collectionState: CollectionState? = null,
@@ -160,17 +140,14 @@ class CollectionActionViewModel(
         val priceLabel = collectionState?.priceLabel.orEmpty()
 
         return if (isUnlocked) {
-            val downloadAllButton = menuItemFactory.createDownloadAllButton(
-                downloadCollectionViewEventHandler = downloadCollectionViewEventHandler,
-                activeDownloadStatus = activeDownloadStatus,
-            )
-            val actionButton2 = if (singleWallpaperId != null) {
+            // No "Download All" (owner request): only the single photo can be saved here.
+            val singleButton = if (singleWallpaperId != null) {
                 collectionActionButtonState?.buttonViewState
             } else {
                 null
             }
 
-            downloadAllButton to actionButton2
+            (singleButton ?: menuItemFactory.createSpacer(height = 0.dp)) to null
         } else {
             val plusButton = menuItemFactory.createPlusHeroButton(label = strings.unlockAllCollections)
             val buyCollectionButton = menuItemFactory.createBuyCollectionButton(

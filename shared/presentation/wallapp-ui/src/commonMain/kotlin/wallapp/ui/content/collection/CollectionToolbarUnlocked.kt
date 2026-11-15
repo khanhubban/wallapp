@@ -66,7 +66,9 @@ fun CollapsingToolbarScope.CollapsingToolbarUnlocked(
 
     ProfileImage(render, progress, profileImage, profileAnimatedViewSpec)
 
-    CollectionEntitlementButton(render, progress, collectionActionButtonViewState)
+    if (collectionActionButtonViewState != null) {
+        CollectionEntitlementButton(render, progress, collectionActionButtonViewState)
+    }
 }
 
 @Composable

@@ -26,7 +26,8 @@ sealed class CollectionToolbarViewState : ViewState {
         val title: Text,
         val artistProfileImage: ProfileImageViewState,
         val artistName: Text?,
-        val collectionActionButtonViewState: CollectionActionButtonViewState,
+        /** Null when the header has no action button (FreeLaunch: no "Download All"). */
+        val collectionActionButtonViewState: CollectionActionButtonViewState?,
         override val collapsingToolbarStateWrapper: CollapsingToolbarStateWrapper,
         override val isExpanded: Boolean,
     ) : CollectionToolbarViewState()

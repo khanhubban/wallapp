@@ -173,6 +173,9 @@ val ContentModule: Module = module {
             config = get(),
             builtInDefaultVersions = setOf(RemoteConfigEntry.CatalogVersion.default, RemoteConfigEntry.CatalogVersionStaging.default),
             endpointsInUse = get<RemoteServerContentCache>().endPoints,
+            // Fresh installs: Remote Config's version arrived 1.1-1.6 s after launch (simulator,
+            // 2026-11-15); wait up to 4 s instead of first downloading the built-in default catalog.
+            firstRunRemoteConfigWaitMillis = 4_000,
         )
     }
     single<RemoteEndpointsRepositoryPreset> { RemoteEndpointsRepositoryPresetDefault() }

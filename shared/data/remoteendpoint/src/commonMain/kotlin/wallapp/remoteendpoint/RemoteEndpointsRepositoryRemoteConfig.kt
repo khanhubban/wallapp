@@ -3,8 +3,12 @@ package wallapp.remoteendpoint
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Builds [RemoteEndpoints] locally from the Remote Config catalog version instead of
@@ -13,30 +17,52 @@ import kotlinx.coroutines.flow.map
  *
  * [builtInDefaultVersions] are the versions compiled into the app as Remote Config defaults, and
  * [endpointsInUse] the endpoints saved from the last session (export string, blank if none).
+ *
+ * On a first run (no catalog in use yet) Remote Config still reports the built-in default for the
+ * first second or so, so the app used to download the old built-in catalog and then the real one.
+ * [firstRunRemoteConfigWaitMillis] waits that long at most for Remote Config's own version before
+ * the first load; after the wait it loads whatever Remote Config reports (the default if offline,
+ * or if Remote Config really is set to the default). Later launches never wait.
  */
 class RemoteEndpointsRepositoryRemoteConfig(
     private val catalogVersion: StateFlow<String>,
     private val config: ContentDeliveryConfig,
     private val builtInDefaultVersions: Set<String> = emptySet(),
     private val endpointsInUse: StateFlow<String>? = null,
+    private val firstRunRemoteConfigWaitMillis: Long = 0,
 ) : RemoteEndpointsRepositoryNetwork {
+
+    private fun versionInUse(): String? =
+        endpointsInUse?.value?.let { catalogVersionOf(it, config.baseUrl) }
+
+    private suspend fun awaitRemoteConfigOnFirstRun() {
+        if (firstRunRemoteConfigWaitMillis <= 0 || !versionInUse().isNullOrBlank()) return
+        if (catalogVersion.value !in builtInDefaultVersions) return
+        withTimeoutOrNull(firstRunRemoteConfigWaitMillis) {
+            catalogVersion.first { it.isNotBlank() && it !in builtInDefaultVersions }
+        }
+    }
 
     override fun getRemoteEndpoints(
         track: RemoteEndpointTrack,
         forceRefresh: Boolean,
         forceCache: Boolean,
-    ): Flow<RemoteEndpoints?> =
-        catalogVersion
-            .filter { it.isNotBlank() }
-            .map { version ->
-                catalogVersionToLoad(
-                    remoteConfigVersion = version,
-                    builtInDefaultVersions = builtInDefaultVersions,
-                    versionInUse = endpointsInUse?.value?.let { catalogVersionOf(it, config.baseUrl) },
-                )
-            }
-            .distinctUntilChanged()
-            .map { version -> endpointsFor(version) }
+    ): Flow<RemoteEndpoints?> = flow {
+        awaitRemoteConfigOnFirstRun()
+        emitAll(
+            catalogVersion
+                .filter { it.isNotBlank() }
+                .map { version ->
+                    catalogVersionToLoad(
+                        remoteConfigVersion = version,
+                        builtInDefaultVersions = builtInDefaultVersions,
+                        versionInUse = versionInUse(),
+                    )
+                }
+                .distinctUntilChanged()
+                .map { version -> endpointsFor(version) }
+        )
+    }
 
     private fun endpointsFor(version: String): RemoteEndpoints {
         val root = "${config.baseUrl}/api/$version"

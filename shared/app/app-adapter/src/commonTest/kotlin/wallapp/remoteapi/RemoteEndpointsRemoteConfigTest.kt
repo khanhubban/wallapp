@@ -127,4 +127,57 @@ class RemoteEndpointsRemoteConfigTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    // First run: wait briefly for Remote Config instead of loading the built-in default first.
+
+    private fun firstRunRepo(version: MutableStateFlow<String>) =
+        RemoteEndpointsRepositoryRemoteConfig(
+            version, config, setOf(builtInDefault), MutableStateFlow(""), firstRunRemoteConfigWaitMillis = 4_000,
+        )
+
+    @Test
+    fun firstRun_waitsForRemoteConfig_andNeverLoadsTheBuiltInDefault() = runTest {
+        val version = MutableStateFlow(builtInDefault)
+        val repo = firstRunRepo(version)
+        repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
+            expectNoEvents()
+            version.value = "20261115-01"
+            assertEquals("https://media-staging.example.com/api/20261115-01/content-1a", awaitItem()!!.content)
+            expectNoEvents()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun firstRun_remoteConfigNeverArrives_loadsTheBuiltInDefaultAfterTheWait() = runTest {
+        val repo = firstRunRepo(MutableStateFlow(builtInDefault))
+        repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
+            assertEquals("https://media-staging.example.com/api/$builtInDefault/content-1a", awaitItem()!!.content)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(4_000L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun firstRun_remoteConfigAlreadyRead_loadsWithoutWaiting() = runTest {
+        val repo = firstRunRepo(MutableStateFlow("20261115-01"))
+        repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
+            assertEquals("https://media-staging.example.com/api/20261115-01/content-1a", awaitItem()!!.content)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(0L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun laterLaunch_neverWaits() = runTest {
+        val repo = RemoteEndpointsRepositoryRemoteConfig(
+            MutableStateFlow(builtInDefault), config, setOf(builtInDefault), savedEndpoints("20261114-03"),
+            firstRunRemoteConfigWaitMillis = 4_000,
+        )
+        repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
+            assertEquals("https://media-staging.example.com/api/20261114-03/content-1a", awaitItem()!!.content)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertEquals(0L, testScheduler.currentTime)
+    }
 }

@@ -37,6 +37,7 @@ import wallapp.coroutine.collectIn
 import wallapp.data.artist.Artist
 import wallapp.data.content.ContentRepository
 import wallapp.data.content.ContentResult.WallpaperContentResult
+import wallapp.data.wallpaper.WallpaperState
 import wallapp.data.entitlement.EntitlementState
 import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.entitlement.isSubscriberAny
@@ -212,7 +213,8 @@ class WallpaperShowcaseViewModel(
         if (!isUiReady || actionButton == null) {
             return WallpaperShowcaseViewState.Loading
         }
-        val selectedRemixId = data[initialRemixId]?.collectionState?.wallpapers?.map { it.id }?.getOrNull(selectedIndex) ?: initialRemixId
+        val (selectedRemixId, pageData) = viewerPageData(data, initialRemixId, selectedIndex)
+            ?: return WallpaperShowcaseViewState.Loading
 
         /**
          * Arbitrate this rather than use the value from [useLightTopControls]. This works around a
@@ -228,7 +230,7 @@ class WallpaperShowcaseViewModel(
         }
 
         return viewStateFactory.createViewState(
-            data,
+            data + (selectedRemixId to pageData),
             entitlementState,
             selectedIndex,
             selectedRemixId,
@@ -553,6 +555,38 @@ class WallpaperShowcaseViewModel(
             }
         }
     }
+}
+
+/**
+ * The content for the viewer page at [selectedIndex], with the pager pinned to the collection the
+ * viewer was opened in ([initialRemixId]'s collection), or null until that photo has loaded.
+ *
+ * Each photo's own content carries ITS artist's collection, which can be a different collection
+ * (or order) than the one being paged, and photos further from the tapped one load later. Using a
+ * page's own content as-is swapped the pager's list under the user, and an unloaded page dropped
+ * the whole viewer back to its loading screen. An unloaded page shows its photo and title from the
+ * pinned collection until its own content (artist, categories) arrives.
+ */
+internal fun viewerPageData(
+    data: Map<RemixId, WallpaperContentResult>,
+    initialRemixId: RemixId,
+    selectedIndex: Int,
+): Pair<RemixId, WallpaperContentResult>? {
+    val initial = data[initialRemixId] ?: return null
+    val pagerCollection = initial.collectionState
+    val pageWallpaper = pagerCollection?.wallpapers?.getOrNull(selectedIndex)
+        ?: return initialRemixId to initial
+    val loaded = data[pageWallpaper.id]
+    val page = loaded?.copy(collectionState = pagerCollection)
+        ?: initial.copy(
+            wallpaperState = WallpaperState(wallpaper = pageWallpaper, entitlementState = null),
+            artist = null,
+            artistFollowState = null,
+            searchRemixMetadata = null,
+            searchCategories = null,
+            folderLinks = null,
+        )
+    return pageWallpaper.id to page
 }
 
 /** The primary (hero) action of the wallpaper viewer. */

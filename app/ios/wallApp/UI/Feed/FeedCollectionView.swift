@@ -245,6 +245,10 @@ class FeedCollectionView: UICollectionViewController {
             getHeaderView()?.configureCell(render: render, theme: theme, highlightCarouselViewState: highlightCarouselViewState)
             getHeaderView()?.setPageKicker(exploreKicker())
             layout.headerHeight = highlightCarouselViewState.carouselViewSpec.height.toCGFloat()
+            // When the carousel arrives after viewDidLoad (e.g. Explore is the launch screen), the
+            // layout was still `.none` and drew the header without its parallax overhang, so the
+            // page title landed on the hero title.
+            layout.headerType = .highlights
         }
         
         // Create a new snapshot

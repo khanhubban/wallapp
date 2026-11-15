@@ -83,6 +83,8 @@ import wallapp.purchase.PurchaseUiManager
 import wallapp.purchase.PurchaseUiManagerDefault
 import wallapp.remoteapi.RemoteEndpointsSpecRepository
 import wallapp.remoteapi.RemoteEndpointsSpecRepositoryDefault
+import wallapp.remotecontent.RemoteServerContentCache
+import wallapp.remoteconfig.data.RemoteConfigEntry
 import wallapp.remoteendpoint.RemoteApiEndpointRepository
 import wallapp.remoteendpoint.RemoteApiEndpointRepositoryConfig
 import wallapp.remoteendpoint.RemoteApiEndpointRepositoryConfigDefault
@@ -163,7 +165,14 @@ val ContentModule: Module = module {
     single<RemoteApiEndpointRepository> { Factory.remoteApiEndpointRepository(this) }
     single<RemoteApiEndpointRepositoryDefault> { RemoteApiEndpointRepositoryDefault(get(), get(), get(), get(), get(), get(NamedScope.CoroutineScopeIo)) }
     single<RemoteApiEndpointRepositoryConfig> { RemoteApiEndpointRepositoryConfigDefault(get()) }
-    single<RemoteEndpointsRepositoryNetwork> { RemoteEndpointsRepositoryRemoteConfig(catalogVersion = get(NamedScope.CatalogVersion), config = get()) }
+    single<RemoteEndpointsRepositoryNetwork> {
+        RemoteEndpointsRepositoryRemoteConfig(
+            catalogVersion = get(NamedScope.CatalogVersion),
+            config = get(),
+            builtInDefaultVersions = setOf(RemoteConfigEntry.CatalogVersion.default, RemoteConfigEntry.CatalogVersionStaging.default),
+            endpointsInUse = get<RemoteServerContentCache>().endPoints,
+        )
+    }
     single<RemoteEndpointsRepositoryPreset> { RemoteEndpointsRepositoryPresetDefault() }
     single<RemoteEndpointsSpecRepository> { Factory.remoteEndpointsSpecRepository(this) }
     single<RemoteEndpointsSpecRepositoryDefault> { RemoteEndpointsSpecRepositoryDefault() }

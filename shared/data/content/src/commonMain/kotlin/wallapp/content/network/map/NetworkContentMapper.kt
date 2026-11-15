@@ -42,6 +42,7 @@ import wallapp.content.network.model.NetworkSocialLinks
 import wallapp.content.network.model.NetworkWallpaper
 import wallapp.content.network.model.NetworkWallpaperDownloadMedia
 import wallapp.data.artist.Artist
+import wallapp.data.artist.HiddenCredit
 import wallapp.data.folder.Folder
 import wallapp.data.social.SocialLinks
 import wallapp.image.ImageSize
@@ -90,12 +91,14 @@ class NetworkContentMapper {
                 singleIds.firstOrNull()
             }
 
+        // HiddenCredit: VoiceOver must not read "Unsplash" for the artist's image either.
+        val imageDescription = label.takeUnless { HiddenCredit.isHiddenArtistId(id) }
         return Artist(
             id = ArtistId(this.id),
             name = label,
             verified = true,
-            profileImageMediaHolder = profileImage.mediaHolder(contentDescription = label),
-            featureBannerImageMediaHolder = featureBannerImage?.mediaHolder(contentDescription = label),
+            profileImageMediaHolder = profileImage.mediaHolder(contentDescription = imageDescription),
+            featureBannerImageMediaHolder = featureBannerImage?.mediaHolder(contentDescription = imageDescription),
             socialLinks = socialLinks.socialLinks,
             singleAndCollectionCategoryIds = allCategoryIds,
             collectionIds = collectionIds,

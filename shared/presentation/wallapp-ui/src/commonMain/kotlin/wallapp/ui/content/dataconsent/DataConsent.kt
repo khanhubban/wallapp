@@ -19,12 +19,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import wallapp.content.state.dataconsent.DataConsentViewState
+import wallapp.image.Image
+import wallapp.pixel.button.ButtonViewState
 import wallapp.pixel.button.ButtonAppearance
 import wallapp.pixel.menu.MenuItem
 import wallapp.pixel.render.Render
@@ -33,6 +39,7 @@ import wallapp.pixel.theme.AppTheme
 import wallapp.pixel.view.onClick
 import wallapp.ui.content.firstrun.FirstRunTokens
 import wallapp.ui.content.settings.SettingsFeed
+import wallapp.ui.content.signup.WelcomeConfig
 import wallapp.ui.content.signup.WelcomePrimaryPill
 
 @Composable
@@ -111,9 +118,10 @@ fun DataConsentContent(
 
 
 /**
- * iOS redesign: dark page, serif title, the switches grouped on a card, and Continue as the
- * primary pill. Toggles and the "Accept Terms" requirement come from the view state unchanged:
- * Continue keeps today's handler (it nudges the Terms row until it is accepted).
+ * iOS redesign: a bundled welcome photo (orbital sunset) across the top fading into the dark
+ * page, serif title, the switches grouped on a card, and Continue as the primary pill. Toggles
+ * and the "Accept Terms" requirement come from the view state unchanged: Continue keeps today's
+ * handler (it nudges the Terms row until it is accepted).
  */
 @Composable
 private fun DataConsentRedesign(
@@ -125,10 +133,67 @@ private fun DataConsentRedesign(
     val continueLabel = continueButton?.menuItem?.firstLabel()
     val cardShape = RoundedCornerShape(18.dp)
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
-            .background(FirstRunTokens.bg)
+            .background(FirstRunTokens.bg),
+    ) {
+        DataConsentBackdrop(render)
+        DataConsentColumn(render, viewState, continueButton, continueLabel, cardShape)
+    }
+}
+
+/**
+ * Top of the page: the welcome's front photo (bundled, works offline), cropped full width and
+ * faded into the page background well above the switches card so the card stays readable.
+ */
+@Composable
+private fun DataConsentBackdrop(render: Render) {
+    val photos = WelcomeConfig.photos
+    val photo = photos.firstOrNull() ?: return
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight(DataConsentPhotoHeightFraction),
+    ) {
+        Image(
+            render = render,
+            image = Image.from(photo),
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        // The photo's black sky is blotchy when stretched: keep it page black
+                        // behind the title, let the sunlit horizon show, fade out above the card.
+                        0.00f to FirstRunTokens.bg,
+                        0.30f to FirstRunTokens.bg.copy(alpha = 0.6f),
+                        0.45f to Color.Transparent,
+                        0.72f to Color.Transparent,
+                        0.88f to FirstRunTokens.bg.copy(alpha = 0.85f),
+                        1.00f to FirstRunTokens.bg,
+                    )
+                ),
+        )
+    }
+}
+
+private const val DataConsentPhotoHeightFraction = 0.58f
+
+@Composable
+private fun DataConsentColumn(
+    render: Render,
+    viewState: DataConsentViewState,
+    continueButton: ButtonViewState?,
+    continueLabel: String?,
+    cardShape: RoundedCornerShape,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
             .padding(horizontal = 20.dp)
             .padding(
                 top = render.windowFrame.statusBarHeight + 28.dp,
@@ -142,6 +207,8 @@ private fun DataConsentRedesign(
                 fontWeight = FontWeight.Normal,
                 fontSize = 34.sp,
                 lineHeight = 38.sp,
+                // Sits on the photo: a soft shadow keeps it crisp on the bright horizon.
+                shadow = Shadow(color = Color.Black.copy(alpha = 0.55f), blurRadius = 16f),
             ),
             color = FirstRunTokens.ink,
             modifier = Modifier

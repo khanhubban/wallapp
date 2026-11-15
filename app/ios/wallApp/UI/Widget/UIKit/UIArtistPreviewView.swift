@@ -156,10 +156,8 @@ class UIArtistPreviewView: UIView {
     
     func updateWith(viewState: ArtistPreviewViewState, updateFollowIndicator: Bool) {
         self.viewState = viewState
-        // Staging artists can have fewer than 2 preview photos; indexing blindly crashed onboarding.
-        let backgroundImages = viewState.backgroundImages
-        if let left = backgroundImages.first { leftImageView?.imageViewState = left }
-        if backgroundImages.count > 1 { rightImageView?.imageViewState = backgroundImages[1] }
+        leftImageView?.imageViewState = viewState.backgroundImages[0]
+        rightImageView?.imageViewState = viewState.backgroundImages[1]
         if let profileImageItem = viewState.profileImage.image as? MenuItem.MenuItemImage {
             profileImageView?.imageViewState = profileImageItem.imageViewState
         }

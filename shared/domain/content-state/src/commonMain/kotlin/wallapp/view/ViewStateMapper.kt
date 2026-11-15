@@ -42,6 +42,7 @@ import wallapp.pixel.shape.ShapeSpec
 import wallapp.pixel.view.ViewEventHandler
 import wallapp.pixel.view.ViewEventSink
 import wallapp.theme.ColorToken
+import wallapp.data.folder.Folder
 
 interface ViewStateMapper {
 
@@ -67,6 +68,9 @@ interface ViewStateMapper {
         wallpaper: Wallpaper,
         viewSpec: WallpaperPreviewViewSpec,
     ): ImageViewState
+
+    /** Cover photo of a catalog category (its folder profile image), for the onboarding grid. */
+    fun mapCategoryCoverImage(category: Folder): ImageViewState
 
     fun mapWallpaperPreviewViewState(
         wallpaper: Wallpaper,

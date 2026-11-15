@@ -85,4 +85,7 @@ actual object PlatformFeature {
 
     actual val SaveResultToast: Boolean
         get() = true
+
+    actual val CategoryOnboarding: Boolean
+        get() = true
 }

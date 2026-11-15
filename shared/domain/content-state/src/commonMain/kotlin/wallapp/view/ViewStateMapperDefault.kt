@@ -36,6 +36,7 @@ import wallapp.data.collection.CollectionState
 import wallapp.data.content.media.ContentMediaRepository
 import wallapp.data.curator.Curator
 import wallapp.data.favorite.FavoriteItemsRepository
+import wallapp.data.folder.Folder
 import wallapp.data.folder.FolderState
 import wallapp.data.following.FollowState
 import wallapp.data.highlight.Highlight
@@ -158,6 +159,16 @@ class ViewStateMapperDefault(
             mediaHolder = wallpaper.previewImages.mediaHolder,
             sizedImage = viewSpec.sizedImage,
             imageViewSpec = viewSpec.imageViewSpec,
+        )
+    }
+
+    override fun mapCategoryCoverImage(category: Folder): ImageViewState {
+        requireIsReady()
+
+        return contentMediaRepository.getImageViewState(
+            mediaHolder = category.profileImageMediaHolder,
+            sizedImage = SizedImage.WallpaperFeedSingle,
+            imageViewSpec = imageViewSpecFactory.artistSelectionBackgroundImageViewSpec,
         )
     }
 

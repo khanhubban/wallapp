@@ -190,7 +190,8 @@ class IndexViewModel(
         ) { currentTab, showHomeOnboarding, currentScreenViewState ->
             currentTab == IndexTab.Home
                     && showHomeOnboarding
-                    && currentScreenViewState is HomeOnboardingViewState.Success
+                    && (currentScreenViewState is HomeOnboardingViewState.Success
+                        || currentScreenViewState is HomeOnboardingViewState.Categories)
         }.stateIn(initialValue = false)
     }
 
@@ -199,6 +200,11 @@ class IndexViewModel(
     private val showHomeOnBoardingChanged = MutableStateFlow<Boolean?>(null)
     private var isLastPageChangeManual = false
 
+    /** True right after the user continued from the category picker (not on a later app start). */
+    private fun finishedCategoryPickerThisSession(): Boolean =
+        currentTab.value == IndexTab.Home
+                && homeOnboardingViewModel.viewState.value is HomeOnboardingViewState.Categories
+
     private val showHomeOnboarding: StateFlow<Boolean> =
         onboardingManager.homeOnboardingFinished
             .map { homeOnboardingFinished ->
@@ -206,7 +212,9 @@ class IndexViewModel(
                 if (showHomeOnboarding && !isLastPageChangeManual) {
                     setCurrentTab(IndexTab.Home, isManualPageChange = false)
                 } else if (homeOnboardingFinished) {
-                    if (currentTab.value == IndexTab.Account) {
+                    if (finishedCategoryPickerThisSession()) {
+                        // "Pick what you love" -> Continue: stay on For You, now built from the picks.
+                    } else if (currentTab.value == IndexTab.Account) {
                         setCurrentTab(IndexTab.Account)
                     } else {
                         setCurrentTab(IndexTab.Explore)

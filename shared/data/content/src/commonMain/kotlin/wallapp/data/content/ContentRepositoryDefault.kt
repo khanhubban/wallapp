@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import wallapp.content.model.Id
 import wallapp.content.model.Id.ArtistId
 import wallapp.content.model.Id.CollectionId
+import wallapp.content.model.Id.FolderId
 import wallapp.content.model.Id.RemixId
 import wallapp.content.model.Ids
 import wallapp.content.model.Wallpaper
@@ -50,6 +51,7 @@ import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.ArtistConnectionContentResult
 import wallapp.data.content.ContentResult.ArtistScreenContentResult
 import wallapp.data.content.ContentResult.ArtistsContentResult
+import wallapp.data.content.ContentResult.CategoriesContentResult
 import wallapp.data.content.ContentResult.CollectionScreenContentResult
 import wallapp.data.content.ContentResult.ConnectionsContentResult
 import wallapp.data.content.ContentResult.ConnectionsSummaryContentResult
@@ -67,6 +69,7 @@ import wallapp.data.favorite.FavoriteItemsRepository
 import wallapp.data.folder.FolderLink
 import wallapp.data.folder.FolderLinkRepository
 import wallapp.data.following.FollowState
+import wallapp.data.category.CatalogCategoryRepository
 import wallapp.data.following.FollowingRepository
 import wallapp.data.following.findById
 import wallapp.data.highlight.Highlights
@@ -107,6 +110,7 @@ class ContentRepositoryDefault(
     private val strings: StringRepository,
     private val randomManager: RandomManager,
     private val purchaseRecordRepository: PurchaseRecordRepository,
+    private val catalogCategoryRepository: CatalogCategoryRepository,
     private val purchasableRepositoryLazy: Lazy<PurchasableRepository>,
     @CoroutineScopeMain private val coroutineScopeMain: CoroutineScope,
     @CoroutineScopeIo private val coroutineScopeIo: CoroutineScope,
@@ -543,6 +547,18 @@ class ContentRepositoryDefault(
 
     override val artistsContent: Flow<ArtistsContentResult>
         get() = artistStates.map { ArtistsContentResult(it) }
+
+    override val categoriesContent: Flow<CategoriesContentResult>
+        get() = combineFlow(
+            catalogCategoryRepository.categories,
+            catalogCategoryRepository.pickedIds,
+        ) { categories, pickedIds ->
+            CategoriesContentResult(categories, pickedIds)
+        }.distinctUntilChanged()
+
+    override suspend fun setPickedCategories(ids: Collection<FolderId>) {
+        catalogCategoryRepository.setPicked(ids)
+    }
 
     private val purchasedCollections: Flow<List<CollectionState>?> =
         combine(
@@ -1016,6 +1032,7 @@ class ContentRepositoryDefault(
                 updatedFavorites: List<Wallpaper>?,
                 unlockedWallpapers: List<Wallpaper>?,
                 followingItems: List<Wallpaper>?,
+                pickedCategoryItems: List<Wallpaper>?,
             ): List<Wallpaper>? {
                 val favorites = mutableListOf<Wallpaper>()
                     .apply {
@@ -1040,6 +1057,9 @@ class ContentRepositoryDefault(
                         }
                         if (followingItems != null) {
                             addAll(followingItems)
+                        }
+                        if (pickedCategoryItems != null) {
+                            addAll(pickedCategoryItems)
                         }
                     }
                     .distinctBy { it.id }
@@ -1070,11 +1090,13 @@ class ContentRepositoryDefault(
                 suggestedWallpapers,
                 suggestedCollections,
                 recentFavoriteWallpaperItems,
-            ) { connectionsContent, followingHomeContentResult, fallbackWallpapers, fallbackCollections, _ ->
+                catalogCategoryRepository.pickedWallpapers,
+            ) { connectionsContent, followingHomeContentResult, fallbackWallpapers, fallbackCollections, _, pickedCategoryWallpapers ->
                 val wallpapers = getWallpapers(
                     updatedFavorites = connectionsContent.favorites,
                     unlockedWallpapers = connectionsContent.wallpapers,
                     followingItems = followingHomeContentResult?.wallpapers,
+                    pickedCategoryItems = pickedCategoryWallpapers,
                 )
                 val collections = getCollections(
                     connectionCollectionStates = connectionsContent.collectionStates,

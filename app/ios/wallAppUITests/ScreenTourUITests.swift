@@ -105,7 +105,10 @@ final class ScreenTourUITests: XCTestCase {
         guard let script = ProcessInfo.processInfo.environment["TOUR_STEPS"], !script.isEmpty else {
             throw XCTSkip("no TOUR_STEPS")
         }
-        app.launchArguments += ["resetData"]
+        // TEST_RUNNER_TOUR_NO_RESET=1 keeps the app's data (e.g. to check what a relaunch shows).
+        if ProcessInfo.processInfo.environment["TOUR_NO_RESET"] == nil {
+            app.launchArguments += ["resetData"]
+        }
         app.launch()
         for raw in script.split(separator: ";") {
             let step = raw.trimmingCharacters(in: .whitespaces)

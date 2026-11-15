@@ -43,6 +43,7 @@ import wallapp.data.folder.FolderRepository
 import wallapp.data.folder.FolderRepositoryNetwork
 import wallapp.data.folder.FolderStateRepository
 import wallapp.data.folder.FolderStateRepositoryDefault
+import wallapp.data.category.CatalogCategoryRepository
 import wallapp.data.following.FollowingRepository
 import wallapp.data.following.FollowingRepositoryDefault
 import wallapp.data.model.ModelRepository
@@ -127,7 +128,8 @@ val ContentModule: Module = module {
     single<ContentCategoryFactory> { ContentCategoryFactory(get()) }
     single<ContentColorManager> { ContentColorManagerDefault(get(), get(NamedScope.CoroutineScopeMain)) }
     single<ContentMediaRepository> { ContentMediaRepositoryDefault(get(), get(), get()) }
-    single<ContentRepository> { ContentRepositoryDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(NamedScope.LazyPurchasableRepository), get(NamedScope.CoroutineScopeMain), get(NamedScope.CoroutineScopeIo)) }
+    single<ContentRepository> { ContentRepositoryDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(NamedScope.LazyPurchasableRepository), get(NamedScope.CoroutineScopeMain), get(NamedScope.CoroutineScopeIo)) }
+    single<CatalogCategoryRepository> { CatalogCategoryRepository(get(), get(), get()) }
     single<ContentStateMapper> { ContentStateMapperDefault(get(), get()) }
     single<DeepLinkManager> { Factory.deepLinkManager(this) }
     single<DeepLinkManagerDefault> { DeepLinkManagerDefault(get(), get(), get(), get(NamedScope.CoroutineScopeIo)) }

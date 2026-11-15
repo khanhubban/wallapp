@@ -83,4 +83,8 @@ expect object PlatformFeature {
     // SavedToast). When true, a failed save shows only that toast, not the full-screen
     // "Error downloading wallpaper" page.
     val SaveResultToast: Boolean
+
+    // Onboarding offers the catalog's categories ("Pick what you love") when the catalog has
+    // them. Only the iPhone app draws that grid; elsewhere the artist picker stays.
+    val CategoryOnboarding: Boolean
 }

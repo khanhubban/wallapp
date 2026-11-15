@@ -5,6 +5,8 @@
 
 import WallApp
 import UIKit
+import SwiftUI
+import Kingfisher
 
 class HomeOnboardingViewController: UIViewController {
     var theme: Theme {
@@ -24,6 +26,9 @@ class HomeOnboardingViewController: UIViewController {
     
     private var feedGridViewController: FeedGridViewController?
     private var loadingViewController: LoadingViewController?
+    /// "Pick what you love" grid (catalog v2); the feed grid above is the old artist picker.
+    private var categoryPickerController: UIHostingController<SSCategoryPickerView>?
+    private let categoryPickerModel = SSCategoryPickerModel()
     
     private var viewStateObserveTask: Task<Void, Never>?
     private var themeObserverTask: Task<Void, Never>?
@@ -76,8 +81,12 @@ class HomeOnboardingViewController: UIViewController {
     private func updateViewState() {
         switch onEnum(of: viewState) {
         case .success(let data):
+            removeCategoryPicker()
             displayFeedGrid(data: data)
+        case .categories(let data):
+            displayCategoryPicker(data: data)
         default:
+            removeCategoryPicker()
             displayLoadingView()
         }
     }
@@ -122,6 +131,48 @@ class HomeOnboardingViewController: UIViewController {
         }
     }
     
+    private func displayCategoryPicker(data: HomeOnboardingViewState.Categories) {
+        categoryPickerModel.state = data
+        removeFeedViews()
+        guard categoryPickerController == nil else { return }
+
+        let tabBarClearance = NavigationTabBarView.barHeight + IndexNavigationTabBarView.bottomMargin(render: render)
+        let picker = UIHostingController(rootView: SSCategoryPickerView(
+            model: categoryPickerModel,
+            topInset: render.windowFrame.statusBarHeight.toCGFloat(),
+            bottomInset: tabBarClearance
+        ))
+        picker.view.backgroundColor = UIColor.ss.bg
+        addChild(picker)
+        picker.view.alpha = 0
+        view.addSubview(picker.view)
+        picker.view.frame = view.bounds
+        picker.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        picker.didMove(toParent: self)
+        UIView.animate(withDuration: SS.Motion.fadeDuration) { picker.view.alpha = 1 }
+        categoryPickerController = picker
+    }
+
+    private func removeCategoryPicker() {
+        guard let picker = categoryPickerController else { return }
+        categoryPickerController = nil
+        picker.willMove(toParent: nil)
+        picker.view.removeFromSuperview()
+        picker.removeFromParent()
+    }
+
+    /// Drops the artist grid and the spinner (the category picker replaces both).
+    private func removeFeedViews() {
+        for child in [feedGridViewController as UIViewController?, loadingViewController] {
+            guard let child else { continue }
+            child.willMove(toParent: nil)
+            child.view.removeFromSuperview()
+            child.removeFromParent()
+        }
+        feedGridViewController = nil
+        loadingViewController = nil
+    }
+
     private func displayLoadingView() {
         // Remove feed grid view if present
         if let feedVC = feedGridViewController {
@@ -167,5 +218,188 @@ class HomeOnboardingViewController: UIViewController {
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         updateUIUserInterfaceStyle(traitCollection.userInterfaceStyle, "traitCollectionDidChange()")
+    }
+}
+
+
+// MARK: - "Pick what you love" (catalog v2 categories)
+
+final class SSCategoryPickerModel: ObservableObject {
+    @Published var state: HomeOnboardingViewState.Categories?
+}
+
+/// Onboarding grid of the catalog's categories: cover photo + serif label, tap to pick
+/// (at least two), then Continue. Dark, serif title, pill button, like the rest of the redesign.
+struct SSCategoryPickerView: View {
+    @ObservedObject var model: SSCategoryPickerModel
+    let topInset: CGFloat
+    let bottomInset: CGFloat
+
+    private let columns = [
+        GridItem(.flexible(), spacing: 12),
+        GridItem(.flexible(), spacing: 12),
+    ]
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            SS.Palette.bg.ignoresSafeArea()
+
+            if let state = model.state {
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        header(state)
+                            .padding(.top, topInset + 28)
+                            .padding(.bottom, 22)
+
+                        LazyVGrid(columns: columns, spacing: 12) {
+                            ForEach(state.tiles, id: \.id) { tile in
+                                SSCategoryTile(tile: tile)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    // Room for the Continue button and the tab bar under the last row.
+                    .padding(.bottom, bottomInset + 110)
+                }
+
+                continueBar(state)
+            }
+        }
+        // Tiles scroll under the status bar: keep the clock readable.
+        .overlay(alignment: .top) {
+            SS.Palette.bg.opacity(0.94)
+                .frame(height: topInset)
+                .allowsHitTesting(false)
+        }
+        .ignoresSafeArea()
+    }
+
+    private func header(_ state: HomeOnboardingViewState.Categories) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(state.title)
+                .font(SS.Typo.display(34))
+                .foregroundStyle(SS.Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+            Text(state.summary)
+                .font(SS.Typo.body(15))
+                .foregroundStyle(SS.Palette.ink2)
+                .animation(SS.Motion.fade, value: state.summary)
+        }
+        .padding(.horizontal, SSBrowse.sideMargin)
+    }
+
+    private func continueBar(_ state: HomeOnboardingViewState.Categories) -> some View {
+        Button {
+            state.onContinue.invoke()
+        } label: {
+            Text(state.continueLabel)
+        }
+        .buttonStyle(PillButtonStyle(kind: state.canContinue ? .primary : .glass, fullWidth: true))
+        .disabled(!state.canContinue)
+        .opacity(state.canContinue ? 1 : 0.6)
+        .animation(SS.Motion.fade, value: state.canContinue)
+        .padding(.horizontal, SSBrowse.sideMargin)
+        .padding(.top, 28)
+        .padding(.bottom, bottomInset + 14)
+        .frame(maxWidth: .infinity)
+        .background(
+            LinearGradient(
+                colors: [SS.Palette.bg.opacity(0), SS.Palette.bg.opacity(0.92), SS.Palette.bg],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .allowsHitTesting(false)
+        )
+    }
+}
+
+private struct SSCategoryTile: View {
+    let tile: CategoryTileViewState
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: SS.Radius.card, style: .continuous)
+        Button {
+            tile.onToggle.invoke()
+        } label: {
+            Color.clear
+                .aspectRatio(3.0 / 4.0, contentMode: .fit)
+                .overlay(cover)
+                .overlay(alignment: .bottom) {
+                    LinearGradient(
+                        colors: [.black.opacity(0), .black.opacity(0.65)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .frame(height: 90)
+                }
+                .overlay(alignment: .bottomLeading) {
+                    Text(tile.label)
+                        .font(SS.Typo.display(21))
+                        .foregroundStyle(SS.Palette.white)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 12)
+                }
+                .overlay(alignment: .topTrailing) {
+                    checkmark.padding(10)
+                }
+                .clipShape(shape)
+                .overlay(
+                    shape.strokeBorder(
+                        tile.isPicked ? SS.Palette.white : SS.Palette.hairline,
+                        lineWidth: tile.isPicked ? 2 : 1
+                    )
+                )
+                .scaleEffect(tile.isPicked && !SS.Motion.reduceMotion ? 0.97 : 1)
+                .animation(SS.Motion.springOrFade, value: tile.isPicked)
+                .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tile.label)
+        .accessibilityAddTraits(tile.isPicked ? [.isSelected] : [])
+    }
+
+    @ViewBuilder
+    private var cover: some View {
+        if let url = coverURL {
+            KFImage(url)
+                .placeholder { SS.Palette.sheet }
+                .resizable()
+                .scaledToFill()
+        } else {
+            SS.Palette.sheet
+        }
+    }
+
+    /// Cover URL whether or not the image carries a blur-hash placeholder (`toUrl()` only reads
+    /// the placeholder form; category covers usually have none).
+    private var coverURL: URL? {
+        guard let state = tile.coverImage else { return nil }
+        if let url = state.toUrl() { return url }
+        guard let resource = state.image as? ImageUIImageResource,
+              let raw = (resource.resource as? ResourceUrlImage)?.url else { return nil }
+        return URL(string: CustomImageView.process(imageUrl: raw, width: state.viewSpec.width, height: state.viewSpec.height))
+    }
+
+    private var checkmark: some View {
+        ZStack {
+            if tile.isPicked {
+                Circle().fill(SS.Palette.pill)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(SS.Palette.pillInk)
+            } else {
+                Circle()
+                    .fill(.ultraThinMaterial)
+                    .overlay(Circle().fill(SS.Palette.glass))
+                    .overlay(Circle().strokeBorder(SS.Palette.white.opacity(0.6), lineWidth: 1.5))
+                    .environment(\.colorScheme, .dark)
+            }
+        }
+        .frame(width: 26, height: 26)
+        .accessibilityHidden(true)
     }
 }

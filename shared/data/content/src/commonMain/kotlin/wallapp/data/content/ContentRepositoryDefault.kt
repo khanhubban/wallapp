@@ -648,32 +648,50 @@ class ContentRepositoryDefault(
     override fun getAllWallpaperContents(
         remixId: RemixId,
         firstWallpaperId: WallpaperId?,
+        pagerIds: List<WallpaperId>?,
     ): Flow<Map<RemixId, WallpaperContentResult>> {
-        return collectionStates.flatMapMerge { collections ->
-            val collection = collections.find { collection ->
-                collection.wallpapers.any { it.id == remixId }
-            }
-            // Each inner flow never completes and flatMapMerge only runs `concurrency` of them, so
-            // with the default (16) a photo further down a big collection never loaded and the
-            // viewer stayed on its loading screen. Start with the tapped photo and its neighbours.
-            collection?.wallpapers
-                ?.nearestFirst { it.id == remixId }
-                ?.asFlow()
-                ?.flatMapMerge(concurrency = ViewerWallpaperConcurrency) { wallpaper ->
-                getWallpaperContent(wallpaper.id).map { wallpaperContentResult ->
-                    wallpaperContentResult.copy(
-                        collectionState = mapCollectionState(
-                            wallpaperContentResult.collectionState,
-                            firstWallpaperId,
-                        )
-                    )
-                }
-            }
-                ?: getWallpaperContent(remixId)
-        }.scan(mapOf()) { acc, result ->
-            val wallpaperId = result.wallpaper?.id ?: return@scan acc
-            acc + (wallpaperId to result)
+        // The list the viewer was opened from (search results, For You, favourites), in its order.
+        // Null when the viewer pages the photo's own collection.
+        val pagerSource: Flow<List<WallpaperRemix>?> = if (pagerIds.isNullOrEmpty()) {
+            flowOf(null)
+        } else {
+            wallpaperRepository.getRemixes(pagerIds)
+                .filterNotNull()
+                .map { found -> orderedPagerSource(pagerIds, found, remixId) }
         }
+        return combineFlow(collectionStates, pagerSource) { collections, source -> collections to source }
+            .flatMapMerge { (collections, source) ->
+                val collection = collections.find { collection ->
+                    collection.wallpapers.any { it.id == remixId }
+                }
+                // A single has no collection, so it stays a one-page viewer.
+                val pagerWallpapers = if (collection != null) source ?: collection.wallpapers else null
+                // Each inner flow never completes and flatMapMerge only runs `concurrency` of them, so
+                // with the default (16) a photo further down a big collection never loaded and the
+                // viewer stayed on its loading screen. Start with the tapped photo and its neighbours.
+                pagerWallpapers
+                    ?.nearestFirst { it.id == remixId }
+                    ?.asFlow()
+                    ?.flatMapMerge(concurrency = ViewerWallpaperConcurrency) { wallpaper ->
+                        getWallpaperContent(wallpaper.id).map { wallpaperContentResult ->
+                            val mapped = mapCollectionState(
+                                wallpaperContentResult.collectionState,
+                                firstWallpaperId,
+                            )
+                            wallpaperContentResult.copy(
+                                collectionState = if (source != null) {
+                                    mapped?.copy(wallpapers = source)
+                                } else {
+                                    mapped
+                                }
+                            )
+                        }
+                    }
+                    ?: getWallpaperContent(remixId)
+            }.scan(mapOf()) { acc, result ->
+                val wallpaperId = result.wallpaper?.id ?: return@scan acc
+                acc + (wallpaperId to result)
+            }
     }
 
 //    fun getSpotlightContentEmit(
@@ -1170,6 +1188,21 @@ class ContentRepositoryDefault(
 suspend fun ContentRepositoryDefault.suspendUntilNonEmpty() {
     artistStates.first { it?.isNotEmpty() == true }
     collectionStates.first { it.isNotEmpty() }
+}
+
+/**
+ * The photos of the list the viewer was opened from, in that list's order ([pagerIds]), or null when
+ * there is no such list or the tapped photo ([anchor]) is not in it (the viewer then pages its
+ * collection as before). [found] is not guaranteed to be in order or complete.
+ */
+internal fun orderedPagerSource(
+    pagerIds: List<WallpaperId>,
+    found: List<WallpaperRemix>,
+    anchor: RemixId,
+): List<WallpaperRemix>? {
+    val byId = found.associateBy { it.id }
+    val ordered = pagerIds.distinct().mapNotNull { byId[it] }
+    return ordered.takeIf { list -> list.any { it.id == anchor } }
 }
 
 /** How many photos of a collection the viewer keeps loaded at once (nearest to the tapped one). */

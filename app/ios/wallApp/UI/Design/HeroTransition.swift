@@ -60,6 +60,8 @@ final class HeroTransition {
         var destinationTimeout: TimeInterval
         /// On the fade path, how long to wait for the viewer before starting the fade.
         var fadeDestinationWait: TimeInterval
+        /// Close: how long the viewer's title and buttons take to fade out as the shrink starts.
+        var chromeFadeDuration: TimeInterval
         /// Hard cap on any transition; the overlay is force-removed after this.
         var watchdog: TimeInterval
 
@@ -67,9 +69,10 @@ final class HeroTransition {
             springResponse: SS.Motion.springResponse,
             springDamping: SS.Motion.springDamping,
             fadeDuration: 0.35,
-            destinationTimeout: 0.8,
+            destinationTimeout: 3,
             fadeDestinationWait: 0.25,
-            watchdog: 3
+            chromeFadeDuration: 0.18,
+            watchdog: 5
         )
     }
 
@@ -211,14 +214,26 @@ final class HeroTransition {
 
         if let target, let image {
             lastPath = .hero
+            // Picture of the viewer exactly as it is now (photo + title + buttons): shown on top
+            // first so nothing pops, then faded out quickly while the photo shrinks.
+            let chromeSnapshot = window.snapshotView(afterScreenUpdates: false)
             let current = begin(in: window)
-            // Opaque backdrop: hides the viewer's chrome at once and fades to the grid.
+            // Opaque backdrop that fades to the grid together with the shrink.
             let dim = UIView(frame: bounds)
             dim.backgroundColor = UIColor.ss.bg
             current.container.addSubview(dim)
             let start = destination.flatMap { Self.visibleFrame(of: $0, in: window) } ?? bounds
             let photo = Self.makePhotoView(image: image, frame: start)
             current.container.addSubview(photo)
+            if let chromeSnapshot {
+                chromeSnapshot.frame = bounds
+                current.container.addSubview(chromeSnapshot)
+            }
+            // `pop` removes the viewer a little later (SwiftUI state change); hide it now so
+            // the fading backdrop reveals the grid, not the viewer's title and buttons.
+            if let destination, let root = Self.presentedRoot(of: destination, in: window) {
+                root.isHidden = true
+            }
 
             pop()
 
@@ -234,6 +249,13 @@ final class HeroTransition {
             }
             current.animators.append(shrink)
             shrink.startAnimation()
+            if let chromeSnapshot {
+                let chromeFade = UIViewPropertyAnimator(duration: timing.chromeFadeDuration, curve: .easeOut) {
+                    chromeSnapshot.alpha = 0
+                }
+                current.animators.append(chromeFade)
+                chromeFade.startAnimation()
+            }
         } else {
             lastPath = .fade
             crossFadeNow(in: window, change: pop)
@@ -384,6 +406,16 @@ final class HeroTransition {
         photo.layer.cornerCurve = .continuous
         photo.frame = frame
         return photo
+    }
+
+    /// The top-level view of the presented screen `view` lives in (the direct child of the window).
+    private static func presentedRoot(of view: UIView, in window: UIWindow) -> UIView? {
+        var node: UIView? = view
+        while let current = node, current.superview !== window {
+            node = current.superview
+        }
+        guard let root = node, root.accessibilityIdentifier != "HeroTransition.overlay" else { return nil }
+        return root
     }
 
     /// The view's frame in window coordinates if at least part of it is on screen.

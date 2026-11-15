@@ -28,14 +28,11 @@ struct WallpaperShowcaseScreenView: View {
                     theme: theme,
                     render: render
                 )
-                .transition(.fade)
             } else if viewState is WallpaperShowcaseViewState.Loading {
                 LoadingView(theme: theme, render: render)
-                    .transition(.fade)
             }
         }
         .ignoresSafeArea(.all, edges: .all)
-        .animation(.easeInOut, value: showSuccessView)
     }
 }
 

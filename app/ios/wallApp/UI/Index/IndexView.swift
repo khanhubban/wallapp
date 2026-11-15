@@ -273,9 +273,23 @@ struct UIKitTabView: UIViewControllerRepresentable {
                 }
             }
         }
-        uiViewController.selectedIndex = currentTab.rawValue
+        let newIndex = currentTab.rawValue
+        if uiViewController.selectedIndex != newIndex {
+            // Every tab switch is the same quick cross-fade (the floating tab bar is a SwiftUI
+            // sibling of this controller, so it stays put).
+            UIView.transition(
+                with: uiViewController.view,
+                duration: Self.tabFadeDuration,
+                options: [.transitionCrossDissolve, .allowUserInteraction]
+            ) {
+                uiViewController.selectedIndex = newIndex
+            }
+        }
         uiViewController.tabBar.isHidden = true
     }
+
+    /// Length of the cross-fade between tabs.
+    private static let tabFadeDuration: TimeInterval = 0.2
     
     private func getSubScreen(for viewState: IndexViewState.Success) -> HomeSubScreen {
         if viewState.currentScreenViewState is HomeViewState {

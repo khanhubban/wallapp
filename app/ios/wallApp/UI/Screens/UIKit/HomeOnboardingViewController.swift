@@ -257,7 +257,6 @@ struct SSCategoryPickerView: View {
                             }
                         }
                         .padding(.horizontal, 16)
-                        .onAppear { SSCoverTiming.pickerShown(tileCount: state.tiles.count) }
                     }
                     // Room for the Continue button and the tab bar under the last row.
                     .padding(.bottom, bottomInset + 110)
@@ -375,7 +374,6 @@ private struct SSCategoryTile: View {
                 .backgroundDecode()
                 .placeholder { SSCoverPlaceholder() }
                 .fade(duration: SS.Motion.reduceMotion ? 0 : 0.35)
-                .onSuccess { result in SSCoverTiming.coverShown(id: tile.id, cacheType: result.cacheType) }
                 .resizable()
                 .scaledToFill()
         } else {
@@ -468,44 +466,9 @@ enum SSCategoryCovers {
     }
 
     private static func prefetch(urls: [URL]) {
-        NSLog("[CoverTiming] prefetch started, %d covers", urls.count)
-        let started = Date()
-        let prefetcher = ImagePrefetcher(urls: urls, options: options) { skipped, failed, completed in
-            let ms = Int(Date().timeIntervalSince(started) * 1000)
-            NSLog("[CoverTiming] prefetch done after %d ms: %d downloaded, %d cached, %d failed",
-                  ms, completed.count, skipped.count, failed.count)
-        }
+        let prefetcher = ImagePrefetcher(urls: urls, options: options)
         prefetcher.maxConcurrentDownloads = urls.count
         self.prefetcher = prefetcher
         prefetcher.start()
-    }
-}
-
-/// Measures how long "Pick what you love" takes to show its cover photos: logs (NSLog, tag
-/// `[CoverTiming]`) each cover's time since the grid appeared and whether it came from the
-/// network, memory or disk. Read with `log show --predicate 'eventMessage CONTAINS "CoverTiming"'`.
-enum SSCoverTiming {
-    private static var start: Date?
-    private static var expected = 0
-    private static var shown = Set<String>()
-
-    static func pickerShown(tileCount: Int) {
-        guard start == nil else { return }
-        start = Date()
-        expected = tileCount
-        NSLog("[CoverTiming] picker shown, %d tiles", tileCount)
-    }
-
-    static func coverShown(id: String, cacheType: CacheType) {
-        guard let start, !shown.contains(id) else { return }
-        shown.insert(id)
-        let ms = Int(Date().timeIntervalSince(start) * 1000)
-        let source: String
-        switch cacheType {
-        case .none: source = "network"
-        case .memory: source = "memory"
-        case .disk: source = "disk"
-        }
-        NSLog("[CoverTiming] cover %d/%d %@ after %d ms (%@)", shown.count, expected, id, ms, source)
     }
 }

@@ -1096,11 +1096,13 @@ class ViewStateFactoryDefault(
             )
         }
 
+        val searchPagerIds = wallpapers?.map { it.id }
         val wallpaperViews = wallpapers?.map { wallpaper ->
             viewFactory.createWallpaperFeedPreview(
                 wallpaper = wallpaper,
                 showPlusButton = wallpaper.arbitrateWallpaperPreviewShowPlusButton(),
                 showFooter = !wallpaper.arbitrateWallpaperPreviewShowPlusButton(),
+                pagerIds = searchPagerIds,
             )
         }
         val collectionViewSpec = viewSpecFactory.collectionPreviewSmallViewSpec

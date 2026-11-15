@@ -94,6 +94,8 @@ interface ContentRepository {
     fun getAllWallpaperContents(
         remixId: RemixId,
         firstWallpaperId: WallpaperId?,
+        /** Pager order of the list the viewer was opened from, or null to page the photo's collection. */
+        pagerIds: List<WallpaperId>? = null,
     ): Flow<Map<RemixId, WallpaperContentResult>>
 
     fun getUnlockWallpaperContent(remixId: RemixId): Flow<UnlockWallpaperContentResult?>

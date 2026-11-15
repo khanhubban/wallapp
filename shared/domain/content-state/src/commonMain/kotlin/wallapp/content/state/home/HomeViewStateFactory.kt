@@ -247,11 +247,13 @@ class HomeViewStateFactory(
         artists: List<ArtistState>? = null,
     ): List<View> {
         if (wallpapers != null) {
+            val pagerIds = wallpapers.map { it.id }
             addAll(
                 wallpapers.map { wallpaper ->
                     viewFactory.createWallpaperFeedPreview(
                         wallpaper = wallpaper,
                         showPlusButton = wallpaper.arbitrateWallpaperPreviewShowPlusButton(),
+                        pagerIds = pagerIds,
                     )
                 }
             )

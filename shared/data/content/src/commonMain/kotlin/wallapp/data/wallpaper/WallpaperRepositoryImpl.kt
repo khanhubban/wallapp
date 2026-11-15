@@ -38,11 +38,8 @@ abstract class WallpaperRepositoryImpl : WallpaperRepository {
 //                remixes.filter { it.designId == designId }
 //            }
 
-    private fun WallpaperCategory.getOrderedRemixes(remixes: List<WallpaperRemix>): List<WallpaperRemix>? {
-        return remixIds
-            .mapNotNull { remixId -> remixes.find { remixId == it.id } }
-            .ifEmpty { null }
-    }
+    private fun WallpaperCategory.getOrderedRemixes(remixes: List<WallpaperRemix>): List<WallpaperRemix>? =
+        orderedRemixes(remixIds, remixes)
 
     override fun getRemixesForCategory(categoryId: CategoryId): Flow<List<WallpaperRemix>?> =
         combine(
@@ -94,4 +91,19 @@ abstract class WallpaperRepositoryImpl : WallpaperRepository {
             it.find { item -> item.id == id }
         }
     }
+}
+
+/**
+ * The [remixes] named by [remixIds], in [remixIds] order (ids with no remix are skipped; for a
+ * duplicated remix id the first remix wins), or null if none match.
+ *
+ * One pass over each list. Searching [remixes] for every id took ~9 million comparisons for the
+ * 3,004-photo collection, and the viewer runs this for every photo it loads, on the main thread.
+ */
+internal fun orderedRemixes(remixIds: List<RemixId>, remixes: List<WallpaperRemix>): List<WallpaperRemix>? {
+    val byId = HashMap<RemixId, WallpaperRemix>(remixes.size * 2)
+    for (remix in remixes) {
+        if (remix.id !in byId) byId[remix.id] = remix
+    }
+    return remixIds.mapNotNull { byId[it] }.ifEmpty { null }
 }

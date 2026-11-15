@@ -35,7 +35,11 @@ class WallpaperShowcaseViewController: UIViewController {
         return collectionView
     }()
 
-    var dataSource: UICollectionViewDiffableDataSource<Int, WallpaperPreviewViewState>!
+    /// Pages are identified by id strings: hashing the Kotlin page objects themselves walked each
+    /// page's whole object graph, ~45 ms per update for a 3,004-photo collection, several updates
+    /// per swipe.
+    var dataSource: UICollectionViewDiffableDataSource<Int, String>!
+    private var pageIds: [String] = []
 
     private var currentIndex: Int = 0
     private var registeredHeroId: String?
@@ -90,16 +94,56 @@ class WallpaperShowcaseViewController: UIViewController {
     private func updateViewState() {
         guard isViewLoaded else { return }
         let data = viewState
-        let initialPreviewIndex = (data.currentPreviewIndex as? Int) ?? 0
-        applySnapShot(images: data.wallpaperPreviews, initialPreviewIndex: initialPreviewIndex)
+        let kotlinIndex = (data.currentPreviewIndex as? Int) ?? 0
+        applySnapShot(images: data.wallpaperPreviews, initialPreviewIndex: kotlinIndex)
+        followKotlinIndex(kotlinIndex)
         registerHeroDestination()
     }
 
+    /// The page Kotlin last asked for; nil until the first view state.
+    private var lastKotlinIndex: Int?
+
+    /// Scrolls to Kotlin's page when it moves on its own (not because the user swiped), e.g. when the
+    /// first view state named another page than the opened photo. Without this the pager stayed on
+    /// that first page while the counter and title showed the tapped photo.
+    private func followKotlinIndex(_ index: Int) {
+        defer { lastKotlinIndex = index }
+        guard let last = lastKotlinIndex, index != last, index != currentIndex,
+              index >= 0, index < viewState.wallpaperPreviews.count,
+              !photoCollectionView.isTracking, !photoCollectionView.isDecelerating else { return }
+        currentIndex = index
+        pendingScrollToIndex = index
+        view.setNeedsLayout()
+    }
+
     func configureDataSource() {
-        dataSource = UICollectionViewDiffableDataSource<Int, WallpaperPreviewViewState>(collectionView: photoCollectionView) { [unowned self] (collectionView, indexPath, item) -> UICollectionViewCell? in
+        dataSource = UICollectionViewDiffableDataSource<Int, String>(collectionView: photoCollectionView) { [unowned self] (collectionView, indexPath, _) -> UICollectionViewCell? in
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "WallpaperPhotoViewCell", for: indexPath) as? WallpaperPhotoViewCell
-            cell?.configureCell(render: self.render, theme: self.theme, imageViewState: item.imageViewState, size: self.pageSize)
+            let previews = self.viewState.wallpaperPreviews
+            if indexPath.item < previews.count {
+                cell?.configureCell(render: self.render, theme: self.theme, imageViewState: previews[indexPath.item].imageViewState, size: self.pageSize)
+            }
             return cell
+        }
+    }
+
+    /// One id per page (the photo's view id; made unique if a photo appears twice).
+    static func pageIds(of previews: [WallpaperPreviewViewState]) -> [String] {
+        var seen = Set<String>()
+        return previews.enumerated().map { index, preview in
+            let id = preview.viewId.id
+            return seen.insert(id).inserted ? id : "\(id)#\(index)"
+        }
+    }
+
+    /// Redraws the pages on screen whose photo changed; off-screen pages pick up the latest state
+    /// when they are dequeued.
+    private func refreshVisiblePages(_ previews: [WallpaperPreviewViewState]) {
+        for indexPath in photoCollectionView.indexPathsForVisibleItems where indexPath.item < previews.count {
+            guard let cell = photoCollectionView.cellForItem(at: indexPath) as? WallpaperPhotoViewCell else { continue }
+            let imageViewState = previews[indexPath.item].imageViewState
+            if let current = cell.imageViewState, current === imageViewState || current == imageViewState { continue }
+            cell.configureCell(render: render, theme: theme, imageViewState: imageViewState, size: pageSize)
         }
     }
 
@@ -112,10 +156,15 @@ class WallpaperShowcaseViewController: UIViewController {
     private var isFirstApplySnapShot = true
     private var pendingScrollToIndex: Int? = nil
     func applySnapShot(images: [WallpaperPreviewViewState], initialPreviewIndex: Int = 0) {
-        var snapshot = NSDiffableDataSourceSnapshot<Int, WallpaperPreviewViewState>()
-        snapshot.appendSections([0])
-        snapshot.appendItems(images, toSection: 0)
-        dataSource.apply(snapshot, animatingDifferences: false)
+        let ids = Self.pageIds(of: images)
+        if ids != pageIds {
+            pageIds = ids
+            var snapshot = NSDiffableDataSourceSnapshot<Int, String>()
+            snapshot.appendSections([0])
+            snapshot.appendItems(ids, toSection: 0)
+            dataSource.apply(snapshot, animatingDifferences: false)
+        }
+        refreshVisiblePages(images)
         if isFirstApplySnapShot {
             isFirstApplySnapShot = false
             currentIndex = initialPreviewIndex
@@ -186,6 +235,8 @@ extension WallpaperShowcaseViewController: UICollectionViewDelegateFlowLayout, U
         }
     }
 
+    /// Reports the page once a swipe has settled. (Reporting it mid-drag from scrollViewDidScroll made
+    /// Kotlin rebuild the whole viewer while the finger was still moving.)
     func scrollViewDidEndScrolling(_ scrollView: UIScrollView) {
         let width = photoCollectionView.bounds.width
         // Ignore offsets until the initial page has been scrolled to.
@@ -205,9 +256,5 @@ extension WallpaperShowcaseViewController: UICollectionViewDelegateFlowLayout, U
         if !decelerate {
             self.scrollViewDidEndScrolling(scrollView)
         }
-    }
-
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        self.scrollViewDidEndScrolling(scrollView)
     }
 }

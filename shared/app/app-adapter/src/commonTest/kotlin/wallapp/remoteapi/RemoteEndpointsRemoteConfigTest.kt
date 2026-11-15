@@ -7,7 +7,9 @@ import wallapp.remoteconfig.data.RemoteConfigDataDefaultsProviderDefault
 import wallapp.remoteconfig.data.RemoteConfigDataMock
 import wallapp.remoteconfig.data.RemoteConfigEntry
 import wallapp.remoteendpoint.ContentDeliveryConfig
+import wallapp.remoteendpoint.RemoteEndpointMediaMap
 import wallapp.remoteendpoint.RemoteEndpointTrack
+import wallapp.remoteendpoint.RemoteEndpoints
 import wallapp.remoteendpoint.RemoteEndpointsRepositoryRemoteConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,6 +70,60 @@ class RemoteEndpointsRemoteConfigTest {
         val repo = RemoteEndpointsRepositoryRemoteConfig(version, config)
         repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
             expectNoEvents()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    // Catalog version on launch: Remote Config reports the built-in default until it has been read.
+
+    private val builtInDefault = "20260709-06"
+
+    private fun savedEndpoints(version: String, baseUrl: String = config.baseUrl) = MutableStateFlow(
+        RemoteEndpoints(
+            content = "$baseUrl/api/$version/content-1a",
+            search = "$baseUrl/api/$version/content-metadata-1a",
+            media = RemoteEndpointMediaMap("$baseUrl/api/$version/media-1a", listOf("i"), listOf("p~s")),
+        ).exportString
+    )
+
+    private fun repo(version: MutableStateFlow<String>, inUse: MutableStateFlow<String>) =
+        RemoteEndpointsRepositoryRemoteConfig(version, config, setOf(builtInDefault), inUse)
+
+    @Test
+    fun builtInDefault_doesNotReplaceTheCatalogInUse() = runTest {
+        val repo = repo(MutableStateFlow(builtInDefault), savedEndpoints("20261114-03"))
+        repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
+            assertEquals("https://media-staging.example.com/api/20261114-03/content-1a", awaitItem()!!.content)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun remoteConfigVersion_replacesTheCatalogInUse() = runTest {
+        val version = MutableStateFlow(builtInDefault)
+        val repo = repo(version, savedEndpoints("20261114-03"))
+        repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
+            assertEquals("https://media-staging.example.com/api/20261114-03/content-1a", awaitItem()!!.content)
+            version.value = "20261115-01"
+            assertEquals("https://media-staging.example.com/api/20261115-01/content-1a", awaitItem()!!.content)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun firstRun_usesTheBuiltInDefault() = runTest {
+        val repo = repo(MutableStateFlow(builtInDefault), MutableStateFlow(""))
+        repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
+            assertEquals("https://media-staging.example.com/api/$builtInDefault/content-1a", awaitItem()!!.content)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun catalogSavedForAnotherServer_isNotReused() = runTest {
+        val repo = repo(MutableStateFlow(builtInDefault), savedEndpoints("20261114-03", baseUrl = "https://media.example.com"))
+        repo.getRemoteEndpoints(RemoteEndpointTrack.Production).test {
+            assertEquals("https://media-staging.example.com/api/$builtInDefault/content-1a", awaitItem()!!.content)
             cancelAndIgnoreRemainingEvents()
         }
     }

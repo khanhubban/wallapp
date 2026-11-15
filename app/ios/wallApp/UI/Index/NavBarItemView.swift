@@ -2,7 +2,7 @@
 //  NavBarItemView.swift
 //  StillScenes
 //
-//  One label in the floating tab bar: active = white semibold, inactive = tertiary ink.
+//  One label in the floating tab bar: active = white semibold, inactive = secondary ink (readable over photos).
 //
 
 import WallApp
@@ -17,7 +17,7 @@ struct NavBarItemView: View {
         let label = state.text?.string ?? ""
         Text(label)
             .font(.system(size: 13, weight: state.isSelected ? .semibold : .regular))
-            .foregroundStyle(state.isSelected ? SS.Palette.white : SS.Palette.ink3)
+            .foregroundStyle(state.isSelected ? SS.Palette.white : SS.Palette.ink2)
             .lineLimit(1)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Rectangle())

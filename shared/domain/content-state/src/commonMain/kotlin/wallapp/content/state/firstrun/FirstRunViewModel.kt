@@ -25,6 +25,7 @@ import wallapp.pixel.view.ViewEventHandler
 import wallapp.screen.ScreenSystemBarController
 import wallapp.screen.ScreenSystemBarControllerHolder
 import wallapp.system.navigation.SystemNavigator
+import wallapp.system.platform.PlatformFeature
 import wallapp.util.combine
 import wallapp.view.ViewEventFactory
 import wallapp.view.ViewStateFactory
@@ -101,13 +102,20 @@ class FirstRunViewModel(
         isSubscriber: Boolean,
         isShowSocialButton: Boolean,
     ): FirstRunViewState {
-        if (!isUiReady || showcaseWallpapers == null || showcaseWallpapers.isEmpty()) {
+        if (!isUiReady) {
+            return FirstRunViewState.Loading
+        }
+        // The iOS redesign welcome draws bundled photos and never shows the network carousel, so it
+        // must not wait for the catalog's "Just Added" sample (a catalog without that folder would
+        // otherwise leave the app on the splash forever).
+        val needsCarousel = !PlatformFeature.SerifHeadings
+        if (needsCarousel && showcaseWallpapers.isNullOrEmpty()) {
             return FirstRunViewState.Loading
         }
 
         return viewStateFactory.createFirstRunViewState(
             currentScreenType = currentScreenType,
-            showcaseBackgroundImages = showcaseWallpapers.carouselImages,
+            showcaseBackgroundImages = showcaseWallpapers.orEmpty().carouselImages,
             currentShowcaseIndex = currentBackgroundIndex,
             googleSignInButtonViewState = signInViewModel.googleSignInButtonViewState,
             appleSignInButtonViewState = signInViewModel.appleSignInButtonViewState,

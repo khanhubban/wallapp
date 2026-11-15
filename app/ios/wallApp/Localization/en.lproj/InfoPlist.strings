@@ -1,3 +1,4 @@
 "CFBundleDisplayName" = "StillScenes";
+"CFBundleName" = "StillScenes";
 "NSPhotoLibraryAddUsageDescription" = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
 "NSPhotoLibraryUsageDescription" = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";

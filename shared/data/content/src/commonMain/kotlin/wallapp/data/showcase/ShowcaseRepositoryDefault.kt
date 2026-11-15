@@ -9,13 +9,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import wallapp.content.model.Id
 import wallapp.content.model.Id.ArtistId
 import wallapp.content.model.Id.CategoryId
 import wallapp.content.model.Id.RemixId
 import wallapp.content.model.Wallpaper
-import wallapp.content.model.WallpaperCategory
-import wallapp.content.model.WallpaperCategoryType
 import wallapp.content.model.WallpaperRemix
 import wallapp.coroutine.CoroutineScopeMain
 import wallapp.data.artist.ArtistRepository
@@ -38,6 +35,7 @@ import wallapp.log.Log
 import wallapp.random.RandomManager
 import wallapp.resources.image.ImageRepository
 import wallapp.resources.string.StringRepository
+import wallapp.string.quote
 import wallapp.string.splitIntoLines
 import wallapp.util.combine
 
@@ -90,16 +88,25 @@ class ShowcaseRepositoryDefault(
         )
     )
 
+    private val highlightResolver = HighlightResolver { kind, id ->
+        Log.w("[Showcase]: configured $kind ${id.quote()} is not in the loaded catalog; using a fallback")
+    }
+
     private val categoryHighlights: Flow<List<Highlight>?> =
         combine(
             collectionOfTheWeekCategoryId,
             wallpaperRepository.categories,
         ) { collectionOfTheWeek, wallpaperCategories ->
 
-            val collectionOfTheWeekHighlight = wallpaperCategories.findHighlight(
-                id = collectionOfTheWeek,
-                label = strings.collectionOfTheWeek.splitIntoLines(2),
-            )
+            val collectionOfTheWeekHighlight = highlightResolver
+                .collectionOfTheWeek(collectionOfTheWeek, wallpaperCategories)
+                ?.let {
+                    CollectionHighlight(
+                        category = it,
+                        previewWallpaper = it.previewRemix,
+                        label = strings.collectionOfTheWeek.splitIntoLines(2),
+                    )
+                }
 
             // null means "categories have not loaded yet" and holds exploreHighlights back until
             // they do. Once they have, a catalog with no Collection legitimately yields no
@@ -112,54 +119,47 @@ class ShowcaseRepositoryDefault(
             }
         }.stateIn(coroutineScopeMain, SharingStarted.WhileSubscribed(), null)
 
-    private fun List<WallpaperCategory>.findHighlight(
-        id: Id,
-        label: String,
-    ): Highlight? {
-        // [id] comes from Remote Config and may name a category of any type, or none at all.
-        // CollectionHighlight requires a Collection, so filter on the type here: a mismatched
-        // id must degrade to no highlight rather than tripping that require() and crashing.
-        return find { it.id == id && it.categoryType == WallpaperCategoryType.Collection }
-            ?.let {
-                CollectionHighlight(
-                    category = it,
-                    previewWallpaper = it.previewRemix,
-                    label,
-                )
-            }
-    }
-
+    // An empty artist or wallpaper list means "not loaded yet" (null holds the carousel back).
+    // Once loaded, a configured id that the catalog lacks falls back (see HighlightResolver)
+    // instead of staying null, which would stall the carousel forever.
     private val artistHighlights: Flow<List<Highlight>?> =
         combine(
             highlightArtistId,
             artistRepository.artists,
-        ) { highlightArtistId, artists ->
-            artists.find { it.id == highlightArtistId }
-                ?.let {
-                    listOf(
-                        ArtistHighlight(
-                            artist = it,
-                            label = strings.featuredArtist,
-                        )
-                    )
-                }
+            wallpaperRepository.allWallpapers,
+        ) { highlightArtistId, artists, wallpapers ->
+            if (artists.isEmpty()) {
+                null
+            } else {
+                listOfNotNull(
+                    highlightResolver.featuredArtist(highlightArtistId, artists, wallpapers)
+                        ?.let { ArtistHighlight(artist = it, label = strings.featuredArtist) }
+                )
+            }
         }
 
     private val wallpaperHighlights: Flow<List<Highlight>?> =
         combine(
             wallpaperOfTheWeekId,
-            wallpaperRepository.allWallpapers
-        ) { wallpaperOfTheWeekId, wallpapers ->
-            wallpapers.find { it.id == wallpaperOfTheWeekId }
-                ?.let {
-                    listOf(
-                        WallpaperHighlight(
-                            wallpaper = it,
-                            label = strings.wallpaperOfTheWeek.splitIntoLines(2),
-                            useDarkStatusBarIcons = !it.topColorShade.useLightTopControls,
-                        )
-                    )
-                }
+            wallpaperRepository.allWallpapers,
+            collectionOfTheWeekCategoryId,
+            wallpaperRepository.categories,
+        ) { wallpaperOfTheWeekId, wallpapers, collectionOfTheWeek, categories ->
+            if (wallpapers.isEmpty()) {
+                null
+            } else {
+                val fallbackCollection = highlightResolver.collectionOfTheWeek(collectionOfTheWeek, categories)
+                listOfNotNull(
+                    highlightResolver.wallpaperOfTheWeek(wallpaperOfTheWeekId, wallpapers, fallbackCollection)
+                        ?.let {
+                            WallpaperHighlight(
+                                wallpaper = it,
+                                label = strings.wallpaperOfTheWeek.splitIntoLines(2),
+                                useDarkStatusBarIcons = !it.topColorShade.useLightTopControls,
+                            )
+                        }
+                )
+            }
         }
 
     private val folderHighlights: Flow<List<Highlight>?> =
@@ -207,7 +207,10 @@ class ShowcaseRepositoryDefault(
                 val highlights = folderHighlights + artistHighlights + wallpaperHighlights + categoryHighlights + plusHighlights
                 Highlights(
                     highlights,
-                    startIndex = folderHighlights.firstOrNull()?.let { highlights.indexOf(it) } ?: 2,
+                    // Without a Just Added folder start on the third card, but never past the end when
+                    // fallbacks left fewer cards than that.
+                    startIndex = folderHighlights.firstOrNull()?.let { highlights.indexOf(it) }
+                        ?: 2.coerceAtMost((highlights.size - 1).coerceAtLeast(0)),
                 )
             } else {
                 null

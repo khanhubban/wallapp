@@ -160,7 +160,7 @@ val WallAppModule: Module = module {
     single<EpochTickerConfig> { get<EpochTickerConfigDefault>() }
     single<EpochTickerConfigDefault> { EpochTickerConfigDefault(get()) }
     single<EpochTickerDefault> { EpochTickerDefault(get(), get(), get(NamedScope.CoroutineScopeIo)) }
-    single<ErrorViewStateMapper> { ErrorViewStateMapper(get(), get(), get(), get(), get(), get()) }
+    single<ErrorViewStateMapper> { ErrorViewStateMapper(get(), get(), get(), get(), get(), get(), get()) }
     single<FirebaseStorageDownloader> { Factory.firebaseStorageDownloader(this) }
     single<FeedFormatter> { FeedFormatterDefault(get(), get(), get(), get(), get()) }
     single<NetworkRefreshTriggerBroadcaster> { NetworkRefreshTriggerBroadcasterDefault(get(), get(NamedScope.CoroutineScopeIo)) }

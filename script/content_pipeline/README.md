@@ -134,6 +134,33 @@ referential integrity, publishes to the CDN-backed staging bucket with a
 read-back check, and prints the version to flip the RC `catalog_version` to
 once you're satisfied it's live.
 
+## NASA astronaut photos (real photographs, added 2026-11-04)
+
+Real Earth photos taken from the International Space Station, from NASA's Image and Video
+Library (no key needed). NASA material is not copyrighted unless noted; NASA must be credited
+and must never appear to endorse the app.
+
+1. **Find candidates:** `python3 nasa_candidates.py --out ../../../stillscenes-nasa-<date>`
+   searches 20 nature topics and drops the following: photos by ESA, JAXA, CSA, UAE and Axiom
+   crews (those aren't NASA's to give away); anything marked copyrighted; descriptions naming
+   hardware, people or city lights; frames too small for 1440×3120; and IDs in
+   `nasa_rejects.json` (each one rejected on sight, with a reason). It builds a phone page for
+   picking.
+2. **Look at every crop.** Text filters miss things, e.g. a capsule at the frame's edge. Add each
+   bad photo to `nasa_rejects.json` with the reason.
+3. **List what ships** in `nasa_library.json`, with a human name for each photo.
+4. **Build:** stage the current catalog with
+   `service/content-pipeline/tools/stage_prod_publish.py <stage> --target-base <same host>`, then
+   `python3 nasa_library.py --picker <picker dir> --stage <stage> --masters <dir> --version <v>`.
+   That downloads each `~orig.jpg` and renders a 1440×3120 master plus `.json` provenance. It
+   writes the renditions and adds the photos to `<stage>/manifest.json`.
+
+**Credit:** a photo is credited "NASA". When NASA names the photographer (in the metadata, or
+a caption line like "Credit: NASA/Chris Williams"), the credit is "Chris Williams / NASA".
+Every credit is its own artist, so the app shows it under the wallpaper with no UI change.
+The NASA insignia is never used, so artist pictures are crops of the photos. Collection names
+must not contain "official" or "NASA"; `add_to_manifest` refuses those.
+
 ## Testing
 
 Everything is unit tested with stdlib `unittest` (no pytest in this
@@ -141,5 +168,5 @@ environment), including `generate_candidates`, against a fake BFL API: no test
 touches the network or needs a key.
 
 ```bash
-cd script/content_pipeline && python3 -m unittest test_generate test_bakeoff -v
+cd script/content_pipeline && python3 -m unittest test_generate test_bakeoff test_nasa_candidates test_nasa_library -v
 ```

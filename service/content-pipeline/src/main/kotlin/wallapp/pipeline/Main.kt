@@ -90,7 +90,7 @@ fun main(args: Array<String>) {
     val renditions = buildMap {
         m.wallpapers.forEach { put(it.downloadRenditionPath, java.io.File(dir, it.downloadRenditionPath).absolutePath)
                                put(it.previewRenditionPath, java.io.File(dir, it.previewRenditionPath).absolutePath) }
-        put(m.artist.profileImagePath, java.io.File(dir, m.artist.profileImagePath).absolutePath)
+        m.allArtists.forEach { put(it.profileImagePath, java.io.File(dir, it.profileImagePath).absolutePath) }
         put(m.folder.profileImagePath, java.io.File(dir, m.folder.profileImagePath).absolutePath)
         put(m.folder.featureBannerImagePath, java.io.File(dir, m.folder.featureBannerImagePath).absolutePath)
     }

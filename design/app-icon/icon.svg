@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- StillScenes app icon: night sky, the Earth's glowing edge seen from orbit, a quiet moon.
+       Full-bleed square, no transparency (iOS rounds the corners). Variant via ?v=dark|tinted is
+       done by render.html, which recolours the CSS variables below. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--sky-top, #070a14)"/>
+      <stop offset="0.62" style="stop-color:var(--sky-mid, #0d1630)"/>
+      <stop offset="1" style="stop-color:var(--sky-low, #14264a)"/>
+    </linearGradient>
+    <radialGradient id="planet" cx="512" cy="1660" r="1040" gradientUnits="userSpaceOnUse">
+      <stop offset="0.86" style="stop-color:var(--planet-in, #050812)"/>
+      <stop offset="0.975" style="stop-color:var(--planet-edge, #0a1428)"/>
+      <stop offset="1" style="stop-color:var(--planet-edge, #0a1428)"/>
+    </radialGradient>
+    <radialGradient id="limbGlow" cx="512" cy="1660" r="1130" gradientUnits="userSpaceOnUse">
+      <stop offset="0.905" style="stop-color:var(--glow, #8fc0ff)" stop-opacity="0"/>
+      <stop offset="0.918" style="stop-color:var(--glow, #8fc0ff)" stop-opacity="0.85"/>
+      <stop offset="0.93" style="stop-color:var(--glow-2, #2f6fd0)" stop-opacity="0.55"/>
+      <stop offset="0.97" style="stop-color:var(--glow-2, #2f6fd0)" stop-opacity="0.12"/>
+      <stop offset="1" style="stop-color:var(--glow-2, #2f6fd0)" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.45" style="stop-color:var(--moon, #f7f1e1)" stop-opacity="0.35"/>
+      <stop offset="1" style="stop-color:var(--moon, #f7f1e1)" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonFace" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" style="stop-color:var(--moon-hi, #fffaf0)"/>
+      <stop offset="1" style="stop-color:var(--moon, #ece2c8)"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+
+  <!-- a few still stars -->
+  <g style="fill:var(--star, #dfe8ff)">
+    <circle cx="168" cy="196" r="4.5" opacity="0.75"/>
+    <circle cx="300" cy="118" r="3" opacity="0.55"/>
+    <circle cx="842" cy="168" r="3.5" opacity="0.6"/>
+    <circle cx="760" cy="330" r="2.6" opacity="0.45"/>
+    <circle cx="214" cy="398" r="2.6" opacity="0.4"/>
+    <circle cx="888" cy="452" r="3" opacity="0.5"/>
+  </g>
+
+  <!-- moon -->
+  <circle cx="512" cy="372" r="168" fill="url(#moonGlow)"/>
+  <circle cx="512" cy="372" r="96" fill="url(#moonFace)"/>
+
+  <!-- Earth's limb: soft glow, then the planet -->
+  <circle cx="512" cy="1660" r="1130" fill="url(#limbGlow)"/>
+  <circle cx="512" cy="1660" r="1040" fill="url(#planet)"/>
+  <!-- thin bright rim -->
+  <circle cx="512" cy="1660" r="1041" fill="none" style="stroke:var(--rim, #cfe4ff)" stroke-width="5" opacity="0.9"/>
+</svg>

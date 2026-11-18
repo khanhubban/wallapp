@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Renders icon.svg at 1024 px. ?v=light (default) | dark | tinted. Used by render.sh. -->
+<html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  #icon { width: 1024px; height: 1024px; display: block; }
+  .dark  { --sky-top:#000000; --sky-mid:#05070d; --sky-low:#0a1222; --planet-in:#000000; --planet-edge:#03060c; }
+  /* iOS tints this grayscale image itself; keep it light-on-dark luminance only. */
+  .tinted { --sky-top:#000; --sky-mid:#000; --sky-low:#0b0b0b; --planet-in:#000; --planet-edge:#050505;
+            --glow:#d8d8d8; --glow-2:#8a8a8a; --rim:#ffffff; --moon:#e6e6e6; --moon-hi:#ffffff; --star:#cfcfcf; }
+</style></head><body>
+<div id="icon"></div>
+<script>
+  const v = new URLSearchParams(location.search).get('v') || 'light';
+  fetch('icon.svg').then(r => r.text()).then(svg => {
+    const el = document.getElementById('icon');
+    el.className = v;
+    el.innerHTML = svg;
+  });
+</script>
+</body></html>

@@ -40,9 +40,11 @@ class FeedCollectionView: UICollectionViewController {
         scrollOffsetControllers: [ScrollOffsetController] = [],
         viewsVisibleListener: ViewsVisibleListener? = nil,
         highlightCarouselViewState: HighlightCarouselViewState? = nil,
-        paddingHeaderViewState: PaddingHeaderViewState? = nil
+        paddingHeaderViewState: PaddingHeaderViewState? = nil,
+        reservesExploreHeader: Bool = false
     ) {
         super.init(collectionViewLayout: layout)
+        self.reservesExploreHeader = reservesExploreHeader
         self.feedViews = feedViews
         self.render = render
         self.theme = theme
@@ -70,7 +72,9 @@ class FeedCollectionView: UICollectionViewController {
         
         if let layout = collectionViewLayout as? StaggeredGridLayout {
             layout.delegate = self
-            if let highlightCarouselViewState {
+            if highlightCarouselViewState != nil || reservesExploreHeader {
+                // Explore reserves its header from the first frame, even before the "This week"
+                // picks load, so the grid never jumps down when they arrive.
                 layout.headerHeight = exploreHeaderHeight(highlightCarouselViewState)
                 layout.headerType = .highlights
             } else if let paddingHeaderViewState {
@@ -122,9 +126,9 @@ class FeedCollectionView: UICollectionViewController {
         
         // The safe-area inset is often 0 on the first pass, so re-measure Explore's header once
         // the view is in a window.
-        if let state = highlightCarouselViewState, let layout = collectionViewLayout as? StaggeredGridLayout,
+        if let layout = collectionViewLayout as? StaggeredGridLayout,
            layout.headerType == .highlights, collectionView.bounds.width > 0 {
-            let height = exploreHeaderHeight(state)
+            let height = exploreHeaderHeight(highlightCarouselViewState)
             if layout.headerHeight != height {
                 layout.headerHeight = height
                 layout.clearCache()
@@ -252,7 +256,7 @@ class FeedCollectionView: UICollectionViewController {
         
         (collectionViewLayout as? StaggeredGridLayout)?.clearCache()
         
-        if let highlightCarouselViewState, let layout = collectionViewLayout as? StaggeredGridLayout {
+        if highlightCarouselViewState != nil || reservesExploreHeader, let layout = collectionViewLayout as? StaggeredGridLayout {
             getHeaderView()?.configureCell(render: render, theme: theme, highlightCarouselViewState: highlightCarouselViewState)
             layout.headerHeight = exploreHeaderHeight(highlightCarouselViewState)
             layout.headerType = .highlights
@@ -372,11 +376,15 @@ class FeedCollectionView: UICollectionViewController {
     /// Raw vertical offset on every scroll (Explore fades its status-bar backdrop with it).
     var onScrollOffset: ((CGFloat) -> Void)?
 
-    private func exploreHeaderHeight(_ state: HighlightCarouselViewState) -> CGFloat {
+    /// True on Explore: the header (title, search, "This week") exists before the picks load.
+    private var reservesExploreHeader = false
+
+    /// [state] nil means the picks are still loading: keep room for the cards so nothing moves.
+    private func exploreHeaderHeight(_ state: HighlightCarouselViewState?) -> CGFloat {
         let width = view.bounds.width > 0 ? view.bounds.width : UIScreen.main.bounds.width
         let windowTop = view.window?.safeAreaInsets.top ?? 0
         let top = max(windowTop, render.windowFrame.statusBarHeight.toCGFloat())
-        return ExploreHighlightsHeaderView.height(width: width, topInset: top, hasCards: !state.carouselViewState.pages.isEmpty)
+        return ExploreHighlightsHeaderView.height(width: width, topInset: top, hasCards: state.map { !$0.carouselViewState.pages.isEmpty } ?? true)
     }
 
     private func getHeaderView() -> ExploreHighlightsHeaderView? {

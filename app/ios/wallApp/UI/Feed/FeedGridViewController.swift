@@ -107,7 +107,8 @@ class FeedGridViewController: UIViewController {
             feedScrollPositionUpdate: feedViewState.feedState?.feedScrollPositionUpdateSink,
             scrollOffsetControllers: scrollOffsetControllers,
             viewsVisibleListener: feedViewState.viewsVisibleListener,
-            highlightCarouselViewState: highlightCarouselViewState
+            highlightCarouselViewState: highlightCarouselViewState,
+            reservesExploreHeader: feedViewState.toolbar is ExploreHeaderViewState
         )
         addChild(feedCollectionView)
         view.addSubview(feedCollectionView.view)

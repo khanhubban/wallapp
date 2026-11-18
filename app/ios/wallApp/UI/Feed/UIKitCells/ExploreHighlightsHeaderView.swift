@@ -53,6 +53,8 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
     private var theme: Theme!
     private var render: RenderIos!
     private var pages: [CarouselPageViewState] = []
+    /// True until the "This week" picks arrive; the row shows two placeholder cards meanwhile.
+    private var isLoading = true
     var onSearch: (() -> Void)?
 
     private let titleLabel = UILabel()
@@ -94,12 +96,22 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
         self.render = render
         self.theme = theme
         buildIfNeeded()
+        let loading = highlightCarouselViewState == nil
         let newPages = highlightCarouselViewState?.carouselViewState.pages ?? []
-        if newPages != pages {
+        if newPages != pages || loading != isLoading {
+            let wasLoading = isLoading
             pages = newPages
-            cardsView.reloadData()
+            isLoading = loading
+            if wasLoading && !loading && window != nil {
+                // Placeholders -> real cards: cross-fade in place, nothing moves.
+                UIView.transition(with: cardsView, duration: 0.35, options: .transitionCrossDissolve) {
+                    self.cardsView.reloadData()
+                }
+            } else {
+                cardsView.reloadData()
+            }
         }
-        let hasCards = !pages.isEmpty
+        let hasCards = isLoading || !pages.isEmpty
         weekKicker.isHidden = !hasCards
         cardsView.isHidden = !hasCards
         cardsHeight?.constant = hasCards ? Self.cardSize(width: bounds.width > 0 ? bounds.width : UIScreen.main.bounds.width).height : 0
@@ -213,11 +225,15 @@ class ExploreHighlightsHeaderView: UICollectionReusableView {
 
 extension ExploreHighlightsHeaderView: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        pages.count
+        isLoading ? 2 : pages.count
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: ExploreHighlightCardCell.identifier, for: indexPath) as! ExploreHighlightCardCell
+        if isLoading {
+            cell.configurePlaceholder()
+            return cell
+        }
         cell.configure(theme: theme, page: pages[indexPath.item], size: Self.cardSize(width: collectionView.bounds.width))
         return cell
     }
@@ -227,6 +243,7 @@ extension ExploreHighlightsHeaderView: UICollectionViewDataSource, UICollectionV
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        guard !isLoading, indexPath.item < pages.count else { return }
         pages[indexPath.item].onClick?.invoke()
     }
 
@@ -287,7 +304,20 @@ final class ExploreHighlightCardCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
 
+    /// Empty card shown while the "This week" picks load.
+    func configurePlaceholder() {
+        imageView?.isHidden = true
+        gradient.isHidden = true
+        titleLabel.text = nil
+        subtitleLabel.text = nil
+        isUserInteractionEnabled = false
+        accessibilityLabel = "Loading"
+    }
+
     func configure(theme: Theme, page: CarouselPageViewState, size: CGSize) {
+        imageView?.isHidden = false
+        gradient.isHidden = false
+        isUserInteractionEnabled = true
         let exhibit = page.exhibitViewState
         let image = exhibit.imageViewState.image
         if let imageView {

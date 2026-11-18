@@ -348,6 +348,13 @@ interface ViewStateFactory {
     /** Search page "Browse" tiles: one per catalog category; a tap opens that category. */
     fun createSearchBrowseTiles(categories: List<wallapp.data.folder.Folder>): List<wallapp.content.state.home.CategoryTileViewState>
 
+    /** Search-as-you-type suggestions over the loaded catalog. */
+    fun createSearchSuggester(
+        metadata: List<wallapp.search.model.SearchRemixMetadata>,
+        collections: List<wallapp.data.collection.CollectionState>,
+        categories: List<wallapp.data.folder.Folder>,
+    ): wallapp.content.state.search.SearchSuggester
+
     fun createSearchInputViewState(
         eventSink: SearchViewEventSink,
         searchSessionManager: SearchSessionManager,

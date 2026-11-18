@@ -5,6 +5,7 @@
 
 import WallApp
 import SwiftUI
+import Kingfisher
 
 struct SearchInputView: View {
     
@@ -333,6 +334,7 @@ private struct SSSearchPageContent: View {
 
     @State private var text: String = ""
     @FocusState private var focused: Bool
+    @State private var suggestions: [SearchSuggestionViewState] = []
 
     private var sink: (SearchViewEvent) -> Void { viewState.searchBar.eventSink }
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -344,31 +346,35 @@ private struct SSSearchPageContent: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if !trimmed.isEmpty {
                         searchForRow.padding(.top, 8)
-                    }
-                    KickerText("Try").padding(.top, 24).padding(.bottom, 12)
-                    SSFlowLayout(spacing: 8, lineSpacing: 10) {
-                        ForEach(SSSearchSuggestions.words, id: \.self) { word in
-                            Button { submit(word) } label: {
-                                Text(word)
-                                    .font(.system(size: 15, weight: .medium))
-                                    .foregroundStyle(SS.Palette.ink)
-                                    .padding(.horizontal, 16)
-                                    .frame(height: 38)
-                                    .background(Capsule().fill(SS.Palette.raised))
-                                    .overlay(Capsule().strokeBorder(SS.Palette.hairline))
-                            }
-                            .buttonStyle(SSPressStyle())
+                        ForEach(Array(suggestions.enumerated()), id: \.offset) { _, suggestion in
+                            SSSuggestionRow(suggestion: suggestion, typed: trimmed) { open(suggestion) }
                         }
-                    }
-                    if !viewState.browseTiles.isEmpty {
-                        KickerText("Browse").padding(.top, 32).padding(.bottom, 12)
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                            ForEach(viewState.browseTiles, id: \.id) { tile in
-                                SSBrowseTile(tile: tile) {
-                                    focused = false
-                                    tile.onToggle.invoke()
-                                    sink(SearchViewEvent.CloseSearch())
-                                    dismiss()
+                    } else {
+                        KickerText("Try").padding(.top, 24).padding(.bottom, 12)
+                        SSFlowLayout(spacing: 8, lineSpacing: 10) {
+                            ForEach(SSSearchSuggestions.words, id: \.self) { word in
+                                Button { submit(word) } label: {
+                                    Text(word)
+                                        .font(.system(size: 15, weight: .medium))
+                                        .foregroundStyle(SS.Palette.ink)
+                                        .padding(.horizontal, 16)
+                                        .frame(height: 38)
+                                        .background(Capsule().fill(SS.Palette.raised))
+                                        .overlay(Capsule().strokeBorder(SS.Palette.hairline))
+                                }
+                                .buttonStyle(SSPressStyle())
+                            }
+                        }
+                        if !viewState.browseTiles.isEmpty {
+                            KickerText("Browse").padding(.top, 32).padding(.bottom, 12)
+                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                                ForEach(viewState.browseTiles, id: \.id) { tile in
+                                    SSBrowseTile(tile: tile) {
+                                        focused = false
+                                        tile.onToggle.invoke()
+                                        sink(SearchViewEvent.CloseSearch())
+                                        dismiss()
+                                    }
                                 }
                             }
                         }
@@ -404,6 +410,10 @@ private struct SSSearchPageContent: View {
                     .submitLabel(.search)
                     .autocorrectionDisabled()
                     .onSubmit { submit(trimmed) }
+                    .onChange(of: text) { newText in
+                        // Suggestions only (in-memory, ~0.01 ms); the photo search runs on submit.
+                        suggestions = viewState.suggester.suggest(query: newText)
+                    }
                     // No QueryChange per keystroke: every change ran a full catalog search and
                     // typing lagged by seconds. The query goes over once, on submit.
                     .accessibilityIdentifier("search-field")
@@ -457,12 +467,86 @@ private struct SSSearchPageContent: View {
         .buttonStyle(.plain)
     }
 
+    private func open(_ suggestion: SearchSuggestionViewState) {
+        if let query = suggestion.searchQuery {
+            submit(query)
+        } else if let onOpen = suggestion.onOpen {
+            focused = false
+            onOpen.invoke()
+            sink(SearchViewEvent.CloseSearch())
+            dismiss()
+        }
+    }
+
     private func submit(_ query: String) {
         guard !query.isEmpty else { return }
         focused = false
         if text != query { text = query }
         sink(SearchViewEvent.QueryChange(query: query))
         sink(SearchViewEvent.QuerySubmit(query: query))
+    }
+}
+
+/// A suggestion: small photo, label with the typed part plain and the rest bold (as on
+/// Pinterest), and "101 photos" / "Collection" / "Category" under it.
+private struct SSSuggestionRow: View {
+    let suggestion: SearchSuggestionViewState
+    let typed: String
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 12) {
+                thumb
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    label.lineLimit(1)
+                    Text(suggestion.detail)
+                        .font(.system(size: 13))
+                        .foregroundStyle(SS.Palette.ink3)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.up.left")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(SS.Palette.ink3)
+            }
+            .frame(height: 60)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(suggestion.label), \(suggestion.detail)")
+    }
+
+    private var label: Text {
+        let full = suggestion.label.prefix(1).uppercased() + suggestion.label.dropFirst()
+        let plain = Font.system(size: 16)
+        let bold = Font.system(size: 16, weight: .semibold)
+        guard !typed.isEmpty, full.lowercased().hasPrefix(typed.lowercased()) else {
+            return Text(full).font(bold).foregroundColor(SS.Palette.ink)
+        }
+        let head = String(full.prefix(typed.count))
+        let tail = String(full.dropFirst(typed.count))
+        return Text(head).font(plain).foregroundColor(SS.Palette.ink2)
+            + Text(tail).font(bold).foregroundColor(SS.Palette.ink)
+    }
+
+    @ViewBuilder
+    private var thumb: some View {
+        if let state = suggestion.image, let url = SSCategoryCovers.url(for: state) {
+            KFImage(url)
+                .setProcessor(DownsamplingImageProcessor(size: CGSize(width: 44, height: 44)))
+                .scaleFactor(UIScreen.main.scale)
+                .cacheOriginalImage()
+                .placeholder { SSCoverPlaceholder() }
+                .resizable()
+                .scaledToFill()
+        } else {
+            ZStack {
+                SS.Palette.raised
+                Image(systemName: "magnifyingglass").foregroundStyle(SS.Palette.ink3)
+            }
+        }
     }
 }
 

@@ -1,6 +1,8 @@
 package wallapp.content.state.search
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import wallapp.search.content.SearchContentRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -35,7 +37,17 @@ class SearchInputViewModel(
     viewStateRefresher: ViewStateRefresher,
     private val themeManager: ThemeManager,
     contentRepository: ContentRepository,
+    searchContentRepository: SearchContentRepository,
 ) : ViewModel(), ScreenViewStateProvider {
+
+    /** Search-as-you-type index, rebuilt when the catalog changes. */
+    private val suggester: Flow<SearchSuggester> = kotlinx.coroutines.flow.combine(
+        searchContentRepository.allSearchRemixMetadata,
+        contentRepository.collectionStates,
+        contentRepository.categoriesContent,
+    ) { metadata, collections, categories ->
+        viewStateFactory.createSearchSuggester(metadata, collections, categories.categories)
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default)
 
     /** "Browse" tiles for the search page: the catalog's categories (empty for older catalogs). */
     private val browseTiles: Flow<List<CategoryTileViewState>> = contentRepository.categoriesContent
@@ -189,8 +201,8 @@ class SearchInputViewModel(
         ) { isUiReady, query, searchQueryFocused, colors, contentTypeSpecs, categories, selectedFilters, _, _, _ ->
             createViewState(isUiReady, query, searchQueryFocused, colors, contentTypeSpecs, categories, selectedFilters)
         }
-        , browseTiles.onStart { emit(emptyList()) }) { state, tiles ->
-            if (state is SearchInputViewState.Data) state.copy(browseTiles = tiles) else state
+        , browseTiles.onStart { emit(emptyList()) }, suggester.onStart { emit(SearchSuggester.Empty) }) { state, tiles, suggester ->
+            if (state is SearchInputViewState.Data) state.copy(browseTiles = tiles, suggester = suggester) else state
         }
 .stateIn(createViewState(isUiReady = false))
 

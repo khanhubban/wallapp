@@ -523,6 +523,7 @@ class ViewModelFactoryCommon(
                     viewStateRefresher,
                     themeManager,
                     contentRepository,
+                    searchContentRepository,
                 ) as T
             }
 

@@ -28,6 +28,8 @@ sealed class SearchInputViewState : ScreenViewState {
         val sheetDropShadow: ImageViewState,
         /** The catalog's categories ("Nature", "Water"...), shown as photo tiles on the search page. */
         val browseTiles: List<CategoryTileViewState> = emptyList(),
+        /** Suggestions while typing; [SearchSuggester.Empty] until the catalog has loaded. */
+        val suggester: SearchSuggester = SearchSuggester.Empty,
     ) : SearchInputViewState() {
 
         val isOverlay: Boolean

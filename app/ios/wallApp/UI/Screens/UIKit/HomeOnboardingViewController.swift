@@ -454,6 +454,11 @@ enum SSCategoryCovers {
     /// per cover (preview.webp); there is no smaller one to ask for.
     static func url(for tile: CategoryTileViewState) -> URL? {
         guard let state = tile.coverImage else { return nil }
+        return url(for: state)
+    }
+
+    /// Image URL for any image state (category cover or photo thumbnail).
+    static func url(for state: ImageViewState) -> URL? {
         if let url = state.toUrl() { return url }
         guard let resource = state.image as? ImageUIImageResource,
               let raw = (resource.resource as? ResourceUrlImage)?.url else { return nil }

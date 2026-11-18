@@ -2357,6 +2357,50 @@ class ViewStateFactoryDefault(
         )
     }
 
+    override fun createSearchSuggester(
+        metadata: List<wallapp.search.model.SearchRemixMetadata>,
+        collections: List<wallapp.data.collection.CollectionState>,
+        categories: List<Folder>,
+    ): wallapp.content.state.search.SearchSuggester {
+        if (metadata.isEmpty()) return wallapp.content.state.search.SearchSuggester.Empty
+        val photos = collections.flatMap { it.wallpapers }.associateBy { it.id }
+        val categoryById = categories.associateBy { it.id }
+        val index = wallapp.search.suggest.SearchSuggestionIndex.build(
+            metadata = metadata,
+            collections = collections.map {
+                wallapp.search.suggest.SearchSuggestionIndex.Group(it.id, it.label, it.wallpapers.size, it.wallpapers.firstOrNull()?.id)
+            },
+            categories = categories.map {
+                wallapp.search.suggest.SearchSuggestionIndex.Group(it.id, it.title, it.wallpaperIds.size, null)
+            },
+        )
+        val thumbSpec = viewSpecFactory.wallpaperPreviewViewSpecFeedSingle
+        val images = HashMap<String, ImageViewState?>()
+        fun image(s: wallapp.search.suggest.SearchSuggestion): ImageViewState? = images.getOrPut(s.normalizedLabel + s.kind) {
+            val folder = s.targetId?.let { categoryById[it] }
+            when {
+                folder != null -> viewStateMapper.mapCategoryCoverImage(folder)
+                s.coverId != null -> photos[s.coverId]?.let { viewStateMapper.mapWallpaperImage(it, thumbSpec) }
+                else -> null
+            }
+        }
+        return wallapp.content.state.search.SearchSuggester { query ->
+            index.suggest(query).map { s ->
+                wallapp.content.state.search.SearchSuggestionViewState(
+                    label = s.label,
+                    detail = when (s.kind) {
+                        wallapp.search.suggest.SearchSuggestion.Kind.Word -> if (s.photoCount == 1) "1 photo" else "${s.photoCount} photos"
+                        wallapp.search.suggest.SearchSuggestion.Kind.Collection -> "Collection"
+                        wallapp.search.suggest.SearchSuggestion.Kind.Category -> "Category"
+                    },
+                    image = image(s),
+                    searchQuery = if (s.targetId == null) s.label else null,
+                    onOpen = s.targetId?.let { viewEventFactory.createNavigateToScreen(it) },
+                )
+            }
+        }
+    }
+
     override fun createSearchBrowseTiles(categories: List<Folder>): List<CategoryTileViewState> =
         categories.map { category ->
             CategoryTileViewState(

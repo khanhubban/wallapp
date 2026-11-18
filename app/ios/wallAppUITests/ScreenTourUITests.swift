@@ -101,6 +101,7 @@ final class ScreenTourUITests: XCTestCase {
     ///   b:Label  tap button by label        tree:name  dump a11y tree
     ///   d:x1,y1,x2,y2  drag                 notif / photos  accept system alerts
     ///   nophotos  tap "Don't Allow" on the Photos prompt
+    ///   type:text  type into the focused field
     func testSteps() throws {
         guard let script = ProcessInfo.processInfo.environment["TOUR_STEPS"], !script.isEmpty else {
             throw XCTSkip("no TOUR_STEPS")
@@ -126,6 +127,7 @@ final class ScreenTourUITests: XCTestCase {
             case "d" where nums.count == 4:
                 app.coordinate(withNormalizedOffset: CGVector(dx: nums[0], dy: nums[1]))
                     .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: nums[2], dy: nums[3])))
+            case "type": app.typeText(arg)
             case "notif": allowNotificationsIfShown()
             case "photos": allowPhotosIfShown()
             case "nophotos": denyPhotosIfShown()

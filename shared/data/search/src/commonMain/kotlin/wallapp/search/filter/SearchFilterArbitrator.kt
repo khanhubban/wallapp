@@ -327,10 +327,14 @@ object SearchFilterArbitrator {
         return when (searchFilterResult) {
             is SearchFilterResult.Results -> {
                 val filteredResults = searchFilterResult.matches
+                // Look-up tables instead of a list scan per result: a one-letter query matches
+                // ~1,800 of ~3,000 photos, and the scans cost ~5 million comparisons.
+                val metadataById = allSearchRemixMetadata.asReversed().associateBy { it.remixId } // first wins, like find()
+                val wallpapersById = wallpapers.asReversed().associateBy { it.id }
                 val itemResults = filteredResults.mapNotNull { result ->
-                    val searchRemixMetadata = allSearchRemixMetadata.find { it.remixId == result.id }
+                    val searchRemixMetadata = metadataById[result.id]
                     requireNotNull(searchRemixMetadata)
-                    val wallpaperItem = wallpapers.find { it.id == result.id }
+                    val wallpaperItem = wallpapersById[result.id]
                         ?: return@mapNotNull null
                     require(wallpaperItem is Wallpaper)
                     SearchQueryItemResult.ResultWallpaper(

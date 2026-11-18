@@ -404,7 +404,8 @@ private struct SSSearchPageContent: View {
                     .submitLabel(.search)
                     .autocorrectionDisabled()
                     .onSubmit { submit(trimmed) }
-                    .onChange(of: text) { sink(SearchViewEvent.QueryChange(query: $0)) }
+                    // No QueryChange per keystroke: every change ran a full catalog search and
+                    // typing lagged by seconds. The query goes over once, on submit.
                     .accessibilityIdentifier("search-field")
                 if !text.isEmpty {
                     Button {

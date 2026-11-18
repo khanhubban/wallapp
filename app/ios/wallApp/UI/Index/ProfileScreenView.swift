@@ -108,6 +108,10 @@ private struct AccountTabModel {
             // links, and the version is shown at the bottom, so skip the shared copies.
             let isVersion = detail.onClick == nil && detail.summary != nil
             if isVersion || title.contains("privacy") || title.contains("terms") { return }
+            #if !DEBUG
+            // App Store builds never show Debug Settings, even for an account flagged as developer.
+            if title.contains("debug") { return }
+            #endif
             aboutExtras.append(detail)
         case .footer(let footer):
             footerMessages.append(contentsOf: footer.messages.map { $0.string })

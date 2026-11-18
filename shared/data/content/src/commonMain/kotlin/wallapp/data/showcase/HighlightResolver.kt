@@ -7,7 +7,6 @@ import wallapp.content.model.Id.RemixId
 import wallapp.content.model.Wallpaper
 import wallapp.content.model.WallpaperCategory
 import wallapp.content.model.WallpaperCategoryType
-import wallapp.data.artist.Artist
 
 /**
  * Picks the content for the Explore carousel highlights.
@@ -27,51 +26,59 @@ class HighlightResolver(
     }
 
     /**
-     * The configured Collection, else the first Collection in catalog order. Null only when the
-     * catalog has no Collection at all.
+     * The configured Collection, else a Collection picked by [week] (catalog order, so week 0 is
+     * the first Collection). Null only when the catalog has no Collection at all.
      */
     fun collectionOfTheWeek(
         id: CategoryId,
         categories: List<WallpaperCategory>,
+        week: Long = 0,
     ): WallpaperCategory? {
         val collections = categories.filter { it.categoryType == WallpaperCategoryType.Collection }
         val configured = collections.find { it.id == id }
         if (configured != null) return configured
-        val fallback = collections.firstOrNull()
+        val fallback = collections.pickForWeek(week)
         if (fallback != null) reportMissing("collection of the week", id)
         return fallback
     }
 
     /**
-     * The configured wallpaper, else the cover of [fallbackCollection], else the first wallpaper
-     * in the catalog. Null only when the catalog has no wallpaper at all.
+     * The configured wallpaper, unless it is the cover of [collectionOfTheWeek] (the two highlights
+     * must never show the same photo). Otherwise a wallpaper picked by [week] from outside
+     * [collectionOfTheWeek], so it changes every week without anyone editing Remote Config. Null
+     * only when the catalog has no wallpaper at all.
      */
     fun wallpaperOfTheWeek(
         id: RemixId,
         wallpapers: List<Wallpaper>,
-        fallbackCollection: WallpaperCategory?,
+        collectionOfTheWeek: WallpaperCategory?,
+        week: Long = 0,
     ): Wallpaper? {
+        val coverId = collectionOfTheWeek?.previewRemix?.id
         val configured = wallpapers.find { it.id == id }
-        if (configured != null) return configured
-        val fallback = fallbackCollection?.previewRemix ?: wallpapers.firstOrNull()
-        if (fallback != null) reportMissing("wallpaper of the week", id)
+        if (configured != null && configured.id != coverId) return configured
+        val inCollection = collectionOfTheWeek?.remixIds?.toSet().orEmpty()
+        val notCover = wallpapers.filter { it.id != coverId }
+        val outside = notCover.filter { it.id !in inCollection }
+        val fallback = (outside.ifEmpty { notCover }.ifEmpty { wallpapers }).pickForWeek(week, spread = true)
+        if (fallback != null && configured == null) reportMissing("wallpaper of the week", id)
         return fallback
     }
 
-    /**
-     * The configured artist, else the artist with the most wallpapers (ties go to catalog order).
-     * Null only when there are no artists.
-     */
-    fun featuredArtist(
-        id: ArtistId,
-        artists: List<Artist>,
-        wallpapers: List<Wallpaper>,
-    ): Artist? {
-        val configured = artists.find { it.id == id }
-        if (configured != null) return configured
-        val counts = wallpapers.groupingBy { it.artistId }.eachCount()
-        val fallback = artists.maxByOrNull { counts[it.id] ?: 0 }
-        if (fallback != null) reportMissing("featured artist", id)
-        return fallback
+    companion object {
+        private const val WEEK_MILLIS = 7L * 24 * 60 * 60 * 1000
+
+        /** Weeks since the Unix epoch, rolling over on Monday 00:00 UTC (the epoch was a Thursday). */
+        fun weekNumber(epochMillis: Long): Long = (epochMillis + 3 * 24 * 60 * 60 * 1000L).floorDiv(WEEK_MILLIS)
     }
+}
+
+/**
+ * The item for [week]. [spread] jumps through the list instead of stepping to the neighbour, so
+ * consecutive weeks don't show photos that sit next to each other in the catalog (often a burst).
+ */
+private fun <T> List<T>.pickForWeek(week: Long, spread: Boolean = false): T? {
+    if (isEmpty()) return null
+    val step = if (spread) 7919L else 1L // prime, so every item is reached unless the list size is a multiple of it
+    return this[(week * step).mod(size.toLong()).toInt()]
 }

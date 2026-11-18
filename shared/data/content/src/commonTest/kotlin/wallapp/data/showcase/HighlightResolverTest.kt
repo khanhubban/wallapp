@@ -6,11 +6,11 @@ import wallapp.content.model.Id.RemixId
 import wallapp.content.model.WallpaperCategory
 import wallapp.content.model.WallpaperCategoryType
 import wallapp.content.model.WallpaperRemixMock
-import wallapp.data.artist.ArtistPreset
 import wallapp.media.model.MediaHolder
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class HighlightResolverTest {
 
@@ -71,11 +71,54 @@ class HighlightResolverTest {
         assertEquals(emptyList(), warnings)
     }
 
+    private fun categoryWith(name: String, cover: String, members: List<String>) =
+        category(name, cover = cover).copy(remixIds = members.map { RemixId(it) })
+
     @Test
-    fun wallpaperMissingFallsBackToCollectionCover() {
-        val result = resolver.wallpaperOfTheWeek(RemixId("stillscenes_0e59bd05"), listOf(wp("w1")), first)
-        assertEquals(RemixId("first-cover"), result!!.id)
-        assertEquals(listOf("wallpaper of the week:stillscenes_0e59bd05"), warnings)
+    fun wallpaperMissingNeverRepeatsTheCollectionOfTheWeek() {
+        val collection = categoryWith("c", cover = "w1", members = listOf("w1", "w2"))
+        val wallpapers = listOf(wp("w1"), wp("w2"), wp("w3"), wp("w4"), wp("w5"))
+        for (week in 0L..20L) {
+            val result = resolver.wallpaperOfTheWeek(RemixId("gone"), wallpapers, collection, week)!!
+            assertTrue(result.id !in setOf(RemixId("w1"), RemixId("w2")), "week $week picked ${result.id}")
+        }
+        assertEquals(listOf("wallpaper of the week:gone"), warnings)
+    }
+
+    @Test
+    fun wallpaperConfiguredAsTheCollectionCoverIsReplaced() {
+        val collection = categoryWith("c", cover = "w1", members = listOf("w1"))
+        val wallpapers = listOf(wp("w1"), wp("w2"))
+        assertEquals(RemixId("w2"), resolver.wallpaperOfTheWeek(RemixId("w1"), wallpapers, collection)!!.id)
+        assertEquals(emptyList(), warnings)
+    }
+
+    @Test
+    fun wallpaperFallbackChangesFromWeekToWeek() {
+        val wallpapers = (1..50).map { wp("w$it") }
+        val picks = (0L..9L).map { resolver.wallpaperOfTheWeek(RemixId("gone"), wallpapers, null, it)!!.id }
+        assertEquals(10, picks.toSet().size)
+    }
+
+    @Test
+    fun wallpaperOnlyCoverLeftStillReturnsAPhoto() {
+        val collection = categoryWith("c", cover = "w1", members = listOf("w1"))
+        assertEquals(RemixId("w1"), resolver.wallpaperOfTheWeek(RemixId("gone"), listOf(wp("w1")), collection)!!.id)
+    }
+
+    @Test
+    fun collectionMissingRotatesByWeek() {
+        val third = category("third")
+        val cats = listOf(singles, first, second, third)
+        assertEquals(listOf(first, second, third, first), (0L..3L).map { resolver.collectionOfTheWeek(CategoryId("gone"), cats, it) })
+    }
+
+    @Test
+    fun weekNumberRollsOverOnMondayUtc() {
+        val sunday = 1_763_942_399_000L // Sun 2025-11-23 23:59:59 UTC
+        val monday = 1_763_942_400_000L // Mon 2025-11-24 00:00:00 UTC
+        assertEquals(HighlightResolver.weekNumber(sunday) + 1, HighlightResolver.weekNumber(monday))
+        assertEquals(HighlightResolver.weekNumber(monday), HighlightResolver.weekNumber(monday + 6 * 86_400_000L))
     }
 
     @Test
@@ -87,31 +130,5 @@ class HighlightResolverTest {
     @Test
     fun wallpaperNoneAtAllIsNull() {
         assertNull(resolver.wallpaperOfTheWeek(RemixId("gone"), emptyList(), null))
-    }
-
-    @Test
-    fun artistPresentIsUnchanged() {
-        val artists = listOf(ArtistPreset(id = ArtistId("a1")), ArtistPreset(id = ArtistId("a2")))
-        assertEquals(artists[1], resolver.featuredArtist(ArtistId("a2"), artists, emptyList()))
-        assertEquals(emptyList(), warnings)
-    }
-
-    @Test
-    fun artistMissingFallsBackToArtistWithMostWallpapers() {
-        val artists = listOf(ArtistPreset(id = ArtistId("a1")), ArtistPreset(id = ArtistId("a2")))
-        val wallpapers = listOf(wp("w1", "a1"), wp("w2", "a2"), wp("w3", "a2"))
-        assertEquals(artists[1], resolver.featuredArtist(ArtistId("stillscenes"), artists, wallpapers))
-        assertEquals(listOf("featured artist:stillscenes"), warnings)
-    }
-
-    @Test
-    fun artistMissingWithTieOrNoWallpapersUsesFirstArtist() {
-        val artists = listOf(ArtistPreset(id = ArtistId("a1")), ArtistPreset(id = ArtistId("a2")))
-        assertEquals(artists[0], resolver.featuredArtist(ArtistId("gone"), artists, emptyList()))
-    }
-
-    @Test
-    fun artistNoneAtAllIsNull() {
-        assertNull(resolver.featuredArtist(ArtistId("gone"), emptyList(), emptyList()))
     }
 }

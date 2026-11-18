@@ -1,5 +1,6 @@
 package wallapp.data.showcase
 
+import wallapp.time.getCurrentTimeMillis
 import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
@@ -88,6 +89,8 @@ class ShowcaseRepositoryDefault(
         )
     )
 
+    private fun currentWeek(): Long = HighlightResolver.weekNumber(getCurrentTimeMillis())
+
     private val highlightResolver = HighlightResolver { kind, id ->
         Log.w("[Showcase]: configured $kind ${id.quote()} is not in the loaded catalog; using a fallback")
     }
@@ -99,7 +102,7 @@ class ShowcaseRepositoryDefault(
         ) { collectionOfTheWeek, wallpaperCategories ->
 
             val collectionOfTheWeekHighlight = highlightResolver
-                .collectionOfTheWeek(collectionOfTheWeek, wallpaperCategories)
+                .collectionOfTheWeek(collectionOfTheWeek, wallpaperCategories, currentWeek())
                 ?.let {
                     CollectionHighlight(
                         category = it,
@@ -119,25 +122,10 @@ class ShowcaseRepositoryDefault(
             }
         }.stateIn(coroutineScopeMain, SharingStarted.WhileSubscribed(), null)
 
-    // An empty artist or wallpaper list means "not loaded yet" (null holds the carousel back).
-    // Once loaded, a configured id that the catalog lacks falls back (see HighlightResolver)
-    // instead of staying null, which would stall the carousel forever.
-    private val artistHighlights: Flow<List<Highlight>?> =
-        combine(
-            highlightArtistId,
-            artistRepository.artists,
-            wallpaperRepository.allWallpapers,
-        ) { highlightArtistId, artists, wallpapers ->
-            if (artists.isEmpty()) {
-                null
-            } else {
-                listOfNotNull(
-                    highlightResolver.featuredArtist(highlightArtistId, artists, wallpapers)
-                        ?.let { ArtistHighlight(artist = it, label = strings.featuredArtist) }
-                )
-            }
-        }
-
+    // An empty wallpaper list means "not loaded yet" (null holds the highlights back). Once
+    // loaded, a configured id that the catalog lacks falls back (see HighlightResolver) instead of
+    // staying null, which would stall Explore forever. There is no Featured Artist highlight: the
+    // catalog has no real artists to feature.
     private val wallpaperHighlights: Flow<List<Highlight>?> =
         combine(
             wallpaperOfTheWeekId,
@@ -148,9 +136,10 @@ class ShowcaseRepositoryDefault(
             if (wallpapers.isEmpty()) {
                 null
             } else {
-                val fallbackCollection = highlightResolver.collectionOfTheWeek(collectionOfTheWeek, categories)
+                val week = currentWeek()
+                val collection = highlightResolver.collectionOfTheWeek(collectionOfTheWeek, categories, week)
                 listOfNotNull(
-                    highlightResolver.wallpaperOfTheWeek(wallpaperOfTheWeekId, wallpapers, fallbackCollection)
+                    highlightResolver.wallpaperOfTheWeek(wallpaperOfTheWeekId, wallpapers, collection, week)
                         ?.let {
                             WallpaperHighlight(
                                 wallpaper = it,
@@ -193,24 +182,21 @@ class ShowcaseRepositoryDefault(
         combine(
             categoryHighlights,
             folderHighlights,
-            artistHighlights,
             wallpaperHighlights,
             plusHighlights,
-        ) { categoryHighlights, folderHighlights, artistHighlights, wallpaperHighlights, plusHighlights ->
+        ) { categoryHighlights, folderHighlights, wallpaperHighlights, plusHighlights ->
             // iOS's carousel rendering has a render bug changing the number of items can cause
             // items to be rendering in the wrong order. Work around this by only returning valid
             // highlights for all supported content types are available.
             if (folderHighlights != null
                 && wallpaperHighlights != null
-                && categoryHighlights != null
-                && artistHighlights != null) {
-                val highlights = folderHighlights + artistHighlights + wallpaperHighlights + categoryHighlights + plusHighlights
+                && categoryHighlights != null) {
+                // The two "of the Week" cards lead; Just Added follows.
+                val highlights = wallpaperHighlights + categoryHighlights + folderHighlights + plusHighlights
                 Highlights(
                     highlights,
-                    // Without a Just Added folder start on the third card, but never past the end when
-                    // fallbacks left fewer cards than that.
-                    startIndex = folderHighlights.firstOrNull()?.let { highlights.indexOf(it) }
-                        ?: 2.coerceAtMost((highlights.size - 1).coerceAtLeast(0)),
+                    // Explore shows the highlights as a row of cards that starts at the first one.
+                    startIndex = 0,
                 )
             } else {
                 null

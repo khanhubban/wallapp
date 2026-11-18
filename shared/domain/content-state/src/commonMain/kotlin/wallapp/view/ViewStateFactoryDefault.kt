@@ -1322,7 +1322,8 @@ class ViewStateFactoryDefault(
             settingViewStateFactory.account,
             settingViewStateFactory.privacyPolicy,
             settingViewStateFactory.termsOfService,
-            settingViewStateFactory.openSourceLicenses,
+            // No "Licenses" row: consumer apps don't show one. The open-source list still ships
+            // in the app (OssLicensesViewModel) if it's ever needed again.
             settingViewStateFactory.appVersion,
         )
     private val profileDebugViewStates: List<SettingViewState>

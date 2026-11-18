@@ -810,7 +810,7 @@ class ViewStateMapperDefault(
 
         return CarouselPageViewState(
             view = View(
-                viewState = mapExhibit(highlight.collectionId, imageViewState, highlight.label),
+                viewState = mapExhibit(highlight.collectionId, imageViewState, highlight.label, additionalLabel = highlight.category.label),
                 viewSpec = MaxFeedWidthNoPaddingViewSpec
             ),
             onClick = viewEventFactory.createNavigateToScreen(highlight.collectionId),
@@ -827,7 +827,7 @@ class ViewStateMapperDefault(
         )
         return CarouselPageViewState(
             view = View(
-                viewState = mapExhibit(highlight.wallpaper.id, wallpaperPreview, highlight.label),
+                viewState = mapExhibit(highlight.wallpaper.id, wallpaperPreview, highlight.label, additionalLabel = highlight.wallpaper.label.takeIf { it != highlight.wallpaper.id.name }),
                 viewSpec = MaxFeedWidthNoPaddingViewSpec
             ),
             onClick = viewEventFactory.createNavigateToScreen(highlight.wallpaper.id),

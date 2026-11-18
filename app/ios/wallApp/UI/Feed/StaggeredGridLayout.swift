@@ -151,8 +151,10 @@ class StaggeredGridLayout: UICollectionViewLayout {
         if let headerHeight {
             if headerType == .highlights {
                 let headerLayoutAttributes = UICollectionViewLayoutAttributes(forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, with: IndexPath(item: 0, section: 0))
-                let totalHeaderHeight = headerHeight + (HighlightCarouselConstants.excessHeight * 2)
-                headerLayoutAttributes.frame = CGRect(x: 0, y: (collectionView!.contentOffset.y * HighlightCarouselConstants.scrollScaler) - headerExcessHeight, width: contentWidth, height: totalHeaderHeight)
+                // Explore's header scrolls 1:1 with the grid. It used to move at a different speed
+                // (parallax) while the search bar followed its own rules, so the photos above and
+                // below the search bar slid against each other.
+                headerLayoutAttributes.frame = CGRect(x: 0, y: 0, width: contentWidth, height: headerHeight)
                 headerLayoutAttributes.zIndex = -2
                 visibleLayoutAttributes.append(headerLayoutAttributes)
                 

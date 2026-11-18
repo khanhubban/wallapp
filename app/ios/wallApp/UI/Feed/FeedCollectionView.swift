@@ -71,7 +71,7 @@ class FeedCollectionView: UICollectionViewController {
         if let layout = collectionViewLayout as? StaggeredGridLayout {
             layout.delegate = self
             if let highlightCarouselViewState {
-                layout.headerHeight = highlightCarouselViewState.carouselViewSpec.height.toCGFloat()
+                layout.headerHeight = exploreHeaderHeight(highlightCarouselViewState)
                 layout.headerType = .highlights
             } else if let paddingHeaderViewState {
                 layout.headerHeight = paddingHeaderViewState.height
@@ -120,6 +120,17 @@ class FeedCollectionView: UICollectionViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         
+        // The safe-area inset is often 0 on the first pass, so re-measure Explore's header once
+        // the view is in a window.
+        if let state = highlightCarouselViewState, let layout = collectionViewLayout as? StaggeredGridLayout,
+           layout.headerType == .highlights, collectionView.bounds.width > 0 {
+            let height = exploreHeaderHeight(state)
+            if layout.headerHeight != height {
+                layout.headerHeight = height
+                layout.clearCache()
+                collectionView.collectionViewLayout.invalidateLayout()
+            }
+        }
         if collectionView.bounds != previousBounds && collectionView.bounds.width > 0 && collectionView.bounds.height > 0 {
             collectionView.collectionViewLayout.invalidateLayout()
             previousBounds = collectionView.bounds
@@ -223,7 +234,7 @@ class FeedCollectionView: UICollectionViewController {
             dataSource.supplementaryViewProvider = { collectionView, kind, indexPath in
                 let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: ExploreHighlightsHeaderView.identifier, for: indexPath) as? ExploreHighlightsHeaderView
                 header?.configureCell(render: self.render, theme: self.theme, highlightCarouselViewState: self.highlightCarouselViewState)
-                header?.setPageKicker(self.exploreKicker())
+                header?.onSearch = { [weak self] in self?.exploreSearchAction?() }
                 return header
             }
         }
@@ -243,11 +254,7 @@ class FeedCollectionView: UICollectionViewController {
         
         if let highlightCarouselViewState, let layout = collectionViewLayout as? StaggeredGridLayout {
             getHeaderView()?.configureCell(render: render, theme: theme, highlightCarouselViewState: highlightCarouselViewState)
-            getHeaderView()?.setPageKicker(exploreKicker())
-            layout.headerHeight = highlightCarouselViewState.carouselViewSpec.height.toCGFloat()
-            // When the carousel arrives after viewDidLoad (e.g. Explore is the launch screen), the
-            // layout was still `.none` and drew the header without its parallax overhang, so the
-            // page title landed on the hero title.
+            layout.headerHeight = exploreHeaderHeight(highlightCarouselViewState)
             layout.headerType = .highlights
         }
         
@@ -276,10 +283,7 @@ class FeedCollectionView: UICollectionViewController {
         for scrollOffsetController in scrollOffsetControllers {
             scrollOffsetController.onScroll(offset: contentOffsetY, upperBound: scrollView.maxContentOffset.y)
         }
-        // pass contentOffsetY to headerView
-        if let headerView = getHeaderView() {
-            headerView.updateContentBasedOnOffsetY(contentOffsetY)
-        }
+        onScrollOffset?(contentOffsetY)
         
         guard let viewsVisibleListener = viewsVisibleListener else { return }
         if (scrollView.panGestureRecognizer.translation(in: scrollView.superview).y > 0) {
@@ -363,9 +367,16 @@ class FeedCollectionView: UICollectionViewController {
         }
     }
     
-    /// No kicker over the Explore title (owner: no "FEATURED · N PHOTOS", no photo counts).
-    private func exploreKicker() -> String? {
-        nil
+    /// Explore's search field lives in the header; FeedGridViewController supplies the action.
+    var exploreSearchAction: (() -> Void)?
+    /// Raw vertical offset on every scroll (Explore fades its status-bar backdrop with it).
+    var onScrollOffset: ((CGFloat) -> Void)?
+
+    private func exploreHeaderHeight(_ state: HighlightCarouselViewState) -> CGFloat {
+        let width = view.bounds.width > 0 ? view.bounds.width : UIScreen.main.bounds.width
+        let windowTop = view.window?.safeAreaInsets.top ?? 0
+        let top = max(windowTop, render.windowFrame.statusBarHeight.toCGFloat())
+        return ExploreHighlightsHeaderView.height(width: width, topInset: top, hasCards: !state.carouselViewState.pages.isEmpty)
     }
 
     private func getHeaderView() -> ExploreHighlightsHeaderView? {
@@ -389,6 +400,11 @@ extension FeedCollectionView : StaggerGridLayoutDelegate {
             width = viewSpec.width.toCGFloat()
         } else if let viewState = view.viewState as? SpacerViewState {
             height = viewState.height?.toCGFloat() ?? 100
+            // Explore's leading spacer made room for the old floating search bar. The search field
+            // now sits in the header, so the grid starts right under "All wallpapers".
+            if indexPath.item == 0, (collectionViewLayout as? StaggeredGridLayout)?.headerType == .highlights {
+                height = 0
+            }
             width = viewState.width?.toCGFloat() ?? 0
         } else if let viewSpec = view.viewSpec as? AdViewSpec {
             height = viewSpec.height.toCGFloat()

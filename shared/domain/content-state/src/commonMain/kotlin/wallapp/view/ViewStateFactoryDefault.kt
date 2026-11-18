@@ -2357,6 +2357,17 @@ class ViewStateFactoryDefault(
         )
     }
 
+    override fun createSearchBrowseTiles(categories: List<Folder>): List<CategoryTileViewState> =
+        categories.map { category ->
+            CategoryTileViewState(
+                id = category.id.name,
+                label = category.title,
+                coverImage = viewStateMapper.mapCategoryCoverImage(category),
+                isPicked = false,
+                onToggle = viewEventFactory.createNavigateToScreen(category.id),
+            )
+        }
+
     override fun createSearchInputViewState(
         eventSink: SearchViewEventSink,
         searchSessionManager: SearchSessionManager,

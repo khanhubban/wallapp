@@ -100,12 +100,11 @@ struct IndexView: View {
                 )
                 .if (overlayViewStateData != nil) {
                     $0.overlay(
-                        SearchInputView(
+                        SSSearchPage(
                             render: render,
-                            theme: theme,
                             viewState: overlayViewStateData!,
-                            isShowSheet: $showSearchOverlay,
-                            onSheetToggled: { visible in
+                            isShown: $showSearchOverlay,
+                            onShownChanged: { visible in
                                 if visible {
                                     navBarScrollOffsetController.setToHide()
                                 } else {
@@ -113,7 +112,7 @@ struct IndexView: View {
                                     viewState.onOverlayDismissed()
                                 }
                             },
-                            sheetVisibilityProgress: { progress in
+                            visibilityProgress: { progress in
                                 viewState.onOverlayVisibilityProgress(KotlinFloat(value: progress))
                             }
                         )

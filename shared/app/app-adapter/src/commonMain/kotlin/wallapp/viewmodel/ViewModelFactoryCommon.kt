@@ -522,6 +522,7 @@ class ViewModelFactoryCommon(
                     appStateManager,
                     viewStateRefresher,
                     themeManager,
+                    contentRepository,
                 ) as T
             }
 

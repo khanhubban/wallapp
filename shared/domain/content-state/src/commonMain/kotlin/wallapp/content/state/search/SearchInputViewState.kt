@@ -1,5 +1,7 @@
 package wallapp.content.state.search
 
+import wallapp.content.state.home.CategoryTileViewState
+
 import androidx.compose.runtime.Immutable
 import co.touchlab.skie.configuration.annotations.SealedInterop
 import wallapp.pixel.image.ImageViewState
@@ -24,6 +26,8 @@ sealed class SearchInputViewState : ScreenViewState {
         val onScrimClick: ViewEventHandler?,
         val searchSheetExpanded: Boolean,
         val sheetDropShadow: ImageViewState,
+        /** The catalog's categories ("Nature", "Water"...), shown as photo tiles on the search page. */
+        val browseTiles: List<CategoryTileViewState> = emptyList(),
     ) : SearchInputViewState() {
 
         val isOverlay: Boolean

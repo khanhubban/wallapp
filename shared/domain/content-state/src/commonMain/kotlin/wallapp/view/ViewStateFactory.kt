@@ -345,6 +345,9 @@ interface ViewStateFactory {
         searchBarTransitionDisabled: Boolean = true,
     ): SearchBarViewState
 
+    /** Search page "Browse" tiles: one per catalog category; a tap opens that category. */
+    fun createSearchBrowseTiles(categories: List<wallapp.data.folder.Folder>): List<wallapp.content.state.home.CategoryTileViewState>
+
     fun createSearchInputViewState(
         eventSink: SearchViewEventSink,
         searchSessionManager: SearchSessionManager,

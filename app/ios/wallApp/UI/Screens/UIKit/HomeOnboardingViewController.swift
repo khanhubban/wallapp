@@ -404,7 +404,7 @@ private struct SSCategoryTile: View {
 
 /// Empty-tile look while a cover downloads: the card colour with a slow, soft pulse
 /// (still under Reduce Motion).
-private struct SSCoverPlaceholder: View {
+struct SSCoverPlaceholder: View {
     @State private var lit = false
 
     var body: some View {
@@ -426,6 +426,24 @@ enum SSCategoryCovers {
     private static let tilePointSize = CGSize(width: 210, height: 280)
 
     static let processor: ImageProcessor = DownsamplingImageProcessor(size: tilePointSize)
+
+    /// Cover photo view for a category tile (shared by "Pick what you love" and the search page).
+    @ViewBuilder
+    static func cover(for tile: CategoryTileViewState) -> some View {
+        if let url = url(for: tile) {
+            KFImage(url)
+                .setProcessor(processor)
+                .scaleFactor(UIScreen.main.scale)
+                .cacheOriginalImage()
+                .backgroundDecode()
+                .placeholder { SSCoverPlaceholder() }
+                .fade(duration: SS.Motion.reduceMotion ? 0 : 0.35)
+                .resizable()
+                .scaledToFill()
+        } else {
+            SSCoverPlaceholder()
+        }
+    }
 
     private static var options: KingfisherOptionsInfo {
         [.processor(processor), .scaleFactor(UIScreen.main.scale), .cacheOriginalImage, .backgroundDecode]

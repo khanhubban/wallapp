@@ -282,3 +282,261 @@ struct SearchBottomSwipeIndicator: View {
         .frame(width: render.windowFrame.deviceWidth.toCGFloat())
     }
 }
+
+// MARK: - New search page (2026-11-19). The drop-down sheet above is no longer shown.
+
+struct SSSearchPage: View {
+    let render: RenderIos
+    let viewState: SearchInputViewState.Data
+    @Binding var isShown: Float
+    let onShownChanged: (Bool) -> Void
+    let visibilityProgress: (Float) -> Void
+
+    var body: some View {
+        ZStack {
+            if isShown > 0 {
+                SSSearchPageContent(
+                    render: render,
+                    viewState: viewState,
+                    dismiss: dismiss
+                )
+                .transition(.opacity.combined(with: .offset(y: 16)))
+            }
+        }
+        .animation(.easeOut(duration: 0.22), value: isShown)
+        .allowsHitTesting(isShown == 1)
+        .onChange(of: isShown) { value in
+            onShownChanged(value == 1)
+            visibilityProgress(value)
+        }
+        .onAppear { visibilityProgress(0) }
+    }
+
+    private func dismiss() {
+        withAnimation(.easeOut(duration: 0.2)) { isShown = 0 }
+    }
+}
+
+/// Words that match about 100 photos each in the current catalog (tags), so every chip returns a
+/// full page of results.
+enum SSSearchSuggestions {
+    static let words = [
+        "Space", "Mountains", "Ocean", "Sunset", "Forest", "Snow",
+        "Neon", "Desert", "Flowers", "Clouds", "Minimal", "Cats",
+    ]
+}
+
+private struct SSSearchPageContent: View {
+    let render: RenderIos
+    let viewState: SearchInputViewState.Data
+    let dismiss: () -> Void
+
+    @State private var text: String = ""
+    @FocusState private var focused: Bool
+
+    private var sink: (SearchViewEvent) -> Void { viewState.searchBar.eventSink }
+    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if !trimmed.isEmpty {
+                        searchForRow.padding(.top, 8)
+                    }
+                    KickerText("Try").padding(.top, 24).padding(.bottom, 12)
+                    SSFlowLayout(spacing: 8, lineSpacing: 10) {
+                        ForEach(SSSearchSuggestions.words, id: \.self) { word in
+                            Button { submit(word) } label: {
+                                Text(word)
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundStyle(SS.Palette.ink)
+                                    .padding(.horizontal, 16)
+                                    .frame(height: 38)
+                                    .background(Capsule().fill(SS.Palette.raised))
+                                    .overlay(Capsule().strokeBorder(SS.Palette.hairline))
+                            }
+                            .buttonStyle(SSPressStyle())
+                        }
+                    }
+                    if !viewState.browseTiles.isEmpty {
+                        KickerText("Browse").padding(.top, 32).padding(.bottom, 12)
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                            ForEach(viewState.browseTiles, id: \.id) { tile in
+                                SSBrowseTile(tile: tile) {
+                                    focused = false
+                                    tile.onToggle.invoke()
+                                    sink(SearchViewEvent.CloseSearch())
+                                    dismiss()
+                                }
+                            }
+                        }
+                    }
+                    // Clear the floating tab bar / keyboard.
+                    Color.clear.frame(height: 140)
+                }
+                .padding(.horizontal, SSBrowse.sideMargin)
+            }
+            .scrollDismissesKeyboard(.immediately)
+        }
+        .background(SS.Palette.bg.ignoresSafeArea())
+        .onAppear {
+            text = viewState.searchBar.query ?? ""
+            sink(SearchViewEvent.QueryFocused(focused: true))
+            // Let the page settle before the keyboard comes up, so both don't animate at once.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { focused = true }
+        }
+    }
+
+    private var header: some View {
+        let top = max(render.windowFrame.statusBarHeight.toCGFloat(), 44)
+        return HStack(spacing: 12) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(SS.Palette.ink3)
+                TextField("", text: $text, prompt: Text("Search wallpapers").foregroundColor(SS.Palette.ink3))
+                    .font(.system(size: 16))
+                    .foregroundStyle(SS.Palette.ink)
+                    .tint(SS.Palette.ink)
+                    .focused($focused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .onSubmit { submit(trimmed) }
+                    .onChange(of: text) { sink(SearchViewEvent.QueryChange(query: $0)) }
+                    .accessibilityIdentifier("search-field")
+                if !text.isEmpty {
+                    Button {
+                        text = ""
+                        focused = true
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 16))
+                            .foregroundStyle(SS.Palette.ink3)
+                    }
+                    .accessibilityLabel("Clear")
+                }
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 46)
+            .background(Capsule().fill(SS.Palette.raised))
+            .overlay(Capsule().strokeBorder(SS.Palette.hairline))
+
+            Button("Cancel") {
+                focused = false
+                sink(SearchViewEvent.CloseSearch())
+                dismiss()
+            }
+            .font(.system(size: 16))
+            .foregroundStyle(SS.Palette.ink)
+        }
+        .padding(.horizontal, SSBrowse.sideMargin)
+        .padding(.top, top + 8)
+        .padding(.bottom, 8)
+    }
+
+    private var searchForRow: some View {
+        Button { submit(trimmed) } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(SS.Palette.ink3)
+                Text("Search for “\(trimmed)”")
+                    .font(.system(size: 16))
+                    .foregroundStyle(SS.Palette.ink)
+                    .lineLimit(1)
+                Spacer()
+                Image(systemName: "arrow.up.left")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(SS.Palette.ink3)
+            }
+            .frame(height: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func submit(_ query: String) {
+        guard !query.isEmpty else { return }
+        focused = false
+        if text != query { text = query }
+        sink(SearchViewEvent.QueryChange(query: query))
+        sink(SearchViewEvent.QuerySubmit(query: query))
+    }
+}
+
+/// One category: cover photo, dark fade, serif name. Same cover loader as "Pick what you love".
+private struct SSBrowseTile: View {
+    let tile: CategoryTileViewState
+    let onTap: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: SS.Radius.card, style: .continuous)
+        Button(action: onTap) {
+            Color.clear
+                .aspectRatio(1.15, contentMode: .fit)
+                .overlay(SSCategoryCovers.cover(for: tile))
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [.black.opacity(0), .black.opacity(0.6)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 80)
+                }
+                .overlay(alignment: .bottomLeading) {
+                    Text(tile.label)
+                        .font(SS.Typo.display(19))
+                        .foregroundStyle(SS.Palette.white)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 10)
+                }
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(SS.Palette.hairline))
+                .contentShape(shape)
+        }
+        .buttonStyle(SSPressStyle())
+        .accessibilityLabel(tile.label)
+    }
+}
+
+/// Slight shrink while pressed.
+struct SSPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !SS.Motion.reduceMotion ? 0.96 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+/// Left-aligned wrapping row (chips).
+struct SSFlowLayout: Layout {
+    var spacing: CGFloat = 8
+    var lineSpacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0, maxX: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > width {
+                x = 0; y += lineHeight + lineSpacing; lineHeight = 0
+            }
+            x += size.width + spacing
+            maxX = max(maxX, x - spacing)
+            lineHeight = max(lineHeight, size.height)
+        }
+        return CGSize(width: proposal.width ?? maxX, height: y + lineHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, lineHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX {
+                x = bounds.minX; y += lineHeight + lineSpacing; lineHeight = 0
+            }
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+        }
+    }
+}

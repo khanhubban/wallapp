@@ -3069,6 +3069,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp/Info-Prod.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
+				INFOPLIST_KEY_CFBundleName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
@@ -3122,6 +3123,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp/Info-Prod.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
+				INFOPLIST_KEY_CFBundleName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
@@ -3252,6 +3254,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp-dev/Info-Dev.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
+				INFOPLIST_KEY_CFBundleName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
@@ -3301,6 +3304,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp-dev/Info-Dev.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
+				INFOPLIST_KEY_CFBundleName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";

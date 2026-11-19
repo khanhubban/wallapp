@@ -1,54 +1,54 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- StillScenes app icon: night sky, the Earth's glowing edge seen from orbit, a quiet moon.
-       Full-bleed square, no transparency (iOS rounds the corners). Variant via ?v=dark|tinted is
-       done by render.html, which recolours the CSS variables below. -->
+  <!-- StillScenes app icon, "Still water": a mountain and its mirror image in perfectly still water
+       under a dusk moon. Full-bleed square, opaque (iOS rounds the corners). render.html recolours
+       the CSS variables for the dark and tinted variants. -->
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color:var(--sky-top, #070a14)"/>
-      <stop offset="0.62" style="stop-color:var(--sky-mid, #0d1630)"/>
-      <stop offset="1" style="stop-color:var(--sky-low, #14264a)"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:var(--sky-top, #0b1230)"/>
+      <stop offset="0.45" style="stop-color:var(--sky-mid, #2c3c6b)"/>
+      <stop offset="0.78" style="stop-color:var(--sky-low, #9a7f93)"/>
+      <stop offset="1" style="stop-color:var(--sky-hz, #f0c093)"/>
     </linearGradient>
-    <radialGradient id="planet" cx="512" cy="1660" r="1040" gradientUnits="userSpaceOnUse">
-      <stop offset="0.86" style="stop-color:var(--planet-in, #050812)"/>
-      <stop offset="0.975" style="stop-color:var(--planet-edge, #0a1428)"/>
-      <stop offset="1" style="stop-color:var(--planet-edge, #0a1428)"/>
-    </radialGradient>
-    <radialGradient id="limbGlow" cx="512" cy="1660" r="1130" gradientUnits="userSpaceOnUse">
-      <stop offset="0.905" style="stop-color:var(--glow, #8fc0ff)" stop-opacity="0"/>
-      <stop offset="0.918" style="stop-color:var(--glow, #8fc0ff)" stop-opacity="0.85"/>
-      <stop offset="0.93" style="stop-color:var(--glow-2, #2f6fd0)" stop-opacity="0.55"/>
-      <stop offset="0.97" style="stop-color:var(--glow-2, #2f6fd0)" stop-opacity="0.12"/>
-      <stop offset="1" style="stop-color:var(--glow-2, #2f6fd0)" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="water" x1="0" y1="560" x2="0" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:var(--sky-hz, #f0c093)"/>
+      <stop offset="0.12" style="stop-color:var(--sky-low, #9a7f93)"/>
+      <stop offset="0.45" style="stop-color:var(--sky-mid, #2c3c6b)"/>
+      <stop offset="1" style="stop-color:var(--sky-top, #0b1230)"/>
+    </linearGradient>
+    <linearGradient id="peak" x1="0" y1="300" x2="0" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:var(--peak-top, #1d2650)"/>
+      <stop offset="1" style="stop-color:var(--peak-low, #0d1330)"/>
+    </linearGradient>
+    <linearGradient id="peakR" x1="0" y1="560" x2="0" y2="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color:var(--peak-low, #0d1330)" stop-opacity="0.9"/>
+      <stop offset="1" style="stop-color:var(--peak-top, #1d2650)" stop-opacity="0.55"/>
+    </linearGradient>
     <radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0.45" style="stop-color:var(--moon, #f7f1e1)" stop-opacity="0.35"/>
-      <stop offset="1" style="stop-color:var(--moon, #f7f1e1)" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="moonFace" cx="0.42" cy="0.38" r="0.7">
-      <stop offset="0" style="stop-color:var(--moon-hi, #fffaf0)"/>
-      <stop offset="1" style="stop-color:var(--moon, #ece2c8)"/>
+      <stop offset="0.5" style="stop-color:var(--moon, #f7eedb)" stop-opacity="0.3"/>
+      <stop offset="1" style="stop-color:var(--moon, #f7eedb)" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
-  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <rect width="1024" height="560" fill="url(#sky)"/>
+  <rect y="560" width="1024" height="464" fill="url(#water)"/>
 
-  <!-- a few still stars -->
-  <g style="fill:var(--star, #dfe8ff)">
-    <circle cx="168" cy="196" r="4.5" opacity="0.75"/>
-    <circle cx="300" cy="118" r="3" opacity="0.55"/>
-    <circle cx="842" cy="168" r="3.5" opacity="0.6"/>
-    <circle cx="760" cy="330" r="2.6" opacity="0.45"/>
-    <circle cx="214" cy="398" r="2.6" opacity="0.4"/>
-    <circle cx="888" cy="452" r="3" opacity="0.5"/>
+  <!-- moon and its reflection -->
+  <circle cx="512" cy="232" r="110" fill="url(#moonGlow)"/>
+  <circle cx="512" cy="232" r="56" style="fill:var(--moon, #f7eedb)"/>
+  <circle cx="512" cy="888" r="56" style="fill:var(--moon, #f7eedb)" opacity="0.22"/>
+
+  <!-- mountain -->
+  <path d="M-10 560 L238 402 L352 474 L512 300 L668 452 L770 396 L1034 560 Z" fill="url(#peak)"/>
+  <!-- light catching the main ridge -->
+  <path d="M352 474 L512 300 L560 352" fill="none" style="stroke:var(--ridge, #f3cfa6)" stroke-width="5" stroke-linejoin="round" opacity="0.55"/>
+
+  <!-- mirror image -->
+  <path d="M-10 560 L238 718 L352 646 L512 820 L668 668 L770 724 L1034 560 Z" fill="url(#peakR)"/>
+
+  <!-- shoreline and the faintest ripples: the water is still -->
+  <rect y="557" width="1024" height="6" style="fill:var(--shore, #f6d6b0)" opacity="0.75"/>
+  <g style="fill:var(--shore, #f6d6b0)" opacity="0.16">
+    <rect x="380" y="852" width="264" height="5" rx="2.5"/>
+    <rect x="430" y="930" width="164" height="4" rx="2"/>
   </g>
-
-  <!-- moon -->
-  <circle cx="512" cy="372" r="168" fill="url(#moonGlow)"/>
-  <circle cx="512" cy="372" r="96" fill="url(#moonFace)"/>
-
-  <!-- Earth's limb: soft glow, then the planet -->
-  <circle cx="512" cy="1660" r="1130" fill="url(#limbGlow)"/>
-  <circle cx="512" cy="1660" r="1040" fill="url(#planet)"/>
-  <!-- thin bright rim -->
-  <circle cx="512" cy="1660" r="1041" fill="none" style="stroke:var(--rim, #cfe4ff)" stroke-width="5" opacity="0.9"/>
 </svg>

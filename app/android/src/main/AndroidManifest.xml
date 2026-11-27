@@ -3,13 +3,27 @@
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
 
+    <!-- Lets the user set a picture as their wallpaper (a "normal" permission, no prompt). -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
 
+    <!--
+    Saving a wallpaper to the gallery only needs storage permission on Android 9 and older (API 28).
+    Android 10+ saves through MediaStore with no permission (see SystemPermissionMapperAndroid).
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!--
+    StillScenes 1.0 is free: no in-app purchases. RevenueCat / Play Billing are still linked for the
+    Plus tier that returns in 1.1 (FreeLaunch.ENABLED), and they would add the BILLING permission to the
+    merged manifest. Remove it here. In 1.1, delete this line.
+    -->
+    <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
 
     <!--
     <uses-permission

@@ -41,11 +41,25 @@ CREDIT = "Image courtesy of the Earth Science and Remote Sensing Unit, NASA John
 QUERIES = ["aurora", "milky way", "sunrise", "sunset", "glacier", "desert", "coral reef",
            "volcano", "himalaya", "sahara", "island", "lake", "river delta", "mountains",
            "clouds", "ocean", "bahamas", "snow", "patagonia", "alps"]
+# Added 2026-11-27 for the NASA-only catalog (more topics, same filters).
+MORE_QUERIES = ["terminator", "airglow", "stars", "moon", "moonrise", "hurricane", "storm",
+                "thunderstorm", "cyclone", "sunglint", "atoll", "dunes", "andes", "ice",
+                "iceberg", "sea ice", "fjord", "archipelago", "salt flat", "canyon", "plateau",
+                "wetlands", "mangrove", "river", "nile", "amazon", "congo", "himalayas",
+                "tibetan plateau", "greenland", "antarctica", "iceland", "norway", "alaska",
+                "new zealand", "australia", "namib", "gobi", "arabian", "red sea", "persian gulf",
+                "mediterranean", "caribbean", "pacific", "atlantic", "indian ocean", "horizon",
+                "limb", "twilight", "dawn", "cumulus", "cirrus", "swirl", "plankton bloom",
+                "phytoplankton", "crater", "impact crater", "rift valley", "geology", "erosion",
+                "farmland", "forest", "tundra", "steppe", "lagoon", "bay", "peninsula", "coast",
+                "sahel", "kalahari", "madagascar", "hawaii", "indonesia", "japan", "mexico",
+                "chile", "argentina", "canada", "iran", "mongolia", "kazakhstan", "turkey",
+                "italy", "baja california", "florida", "california", "namibia", "libya", "chad"]
 
 # Non-NASA agencies whose astronauts' photos need that agency's permission for commercial use.
 AGENCY_WORDS = re.compile(
     r"\b(ESA|JAXA|CSA|Roscosmos|European Space Agency|Japan Aerospace|Canadian Space Agency|"
-    r"MBRSC|Mohammed bin Rashid|Axiom)\b")
+    r"MBRSC|Mohammed bin Rashid|Axiom|cosmonauts?)\b")
 # ISS crew from partner agencies (surnames). Matched against photographer/creator fields
 # and the description ("taken by ... Gerst").
 PARTNER_ASTRONAUTS = [
@@ -60,6 +74,11 @@ PARTNER_ASTRONAUTS = [
     "Hadfield", "Saint-Jacques", "Thirsk", "Payette", "Williams, Dafydd", "Sidey-Gibbons",
     # UAE (MBRSC) and private Axiom crews: not NASA employees, so not NASA's public-domain work
     "Alneyadi", "Al Mansoori", "AlMansoori", "Barnawi", "AlQarni", "Gezeravci", "Gezeravcı",
+    # Roscosmos cosmonauts (added 2026-11-27; the 2026-11-27 run found "KUDSVERCHKOV" slipping through)
+    "Kud-Sverchkov", "Kudsverchkov", "Kononenko", "Ovchinin", "Skripochka", "Skvortsov", "Borisenko",
+    "Ryzhikov", "Dubrov", "Petelin", "Prokopyev", "Kikina", "Mikaev", "Rubtsov", "Chub", "Novitskiy",
+    "Shkaplerov", "Artemyev", "Yurchikhin", "Tyurin", "Kotov", "Padalka", "Malenchenko", "Korniyenko",
+    "Surayev", "Samokutyaev", "Mashchenko", "Vagner", "Zhukov",
     "Villadei", "Shukla", "Uznanski", "Uznański", "Kapu", "Connor", "Pathy", "Stibbe", "Shoffner",
 ]
 PARTNER_RE = re.compile(r"\b(" + "|".join(re.escape(s) for s in PARTNER_ASTRONAUTS) + r")\b", re.I)
@@ -152,10 +171,13 @@ def _get_json(http, url: str):
     return r.json()
 
 
-def search(http, query: str, per_query: int) -> list[dict]:
+def search(http, query: str, per_query: int, page: int = 1) -> list[dict]:
     qs = urllib.parse.urlencode({"q": query, "media_type": "image", "center": "JSC",
-                                 "page_size": per_query})
-    items = _get_json(http, f"{API}?{qs}")["collection"]["items"]
+                                 "page_size": per_query, "page": page})
+    try:
+        items = _get_json(http, f"{API}?{qs}")["collection"]["items"]
+    except Exception:                                   # past the last page the API answers 400/404
+        return []
     out = []
     for it in items:
         d = it["data"][0]
@@ -245,17 +267,35 @@ def main(argv=None, http=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--per-query", type=int, default=60)
     ap.add_argument("--max", type=int, default=48)
+    ap.add_argument("--pages", type=int, default=1, help="result pages to read per search")
+    ap.add_argument("--more", action="store_true", help="also run MORE_QUERIES")
+    ap.add_argument("--known", type=Path, nargs="*", default=[],
+                    help="candidates.json files from earlier runs; their photos are not shown again")
     args = ap.parse_args(argv)
     if http is None:
         import requests as http
     out = args.out.expanduser()
     out.mkdir(parents=True, exist_ok=True)
 
+    queries = QUERIES + (MORE_QUERIES if args.more else [])
+    known = {c["nasa_id"] for f in args.known for c in json.loads(f.expanduser().read_text())}
     found: dict[str, dict] = {}
-    for q in QUERIES:
-        for m in search(http, q, args.per_query):
-            found.setdefault(m["nasa_id"], m)
-    print(f"{len(found)} ISS photos across {len(QUERIES)} searches", flush=True)
+
+    def run_query(q: str) -> list[dict]:
+        hits: list[dict] = []
+        for page in range(1, args.pages + 1):
+            got = search(http, q, args.per_query, page)
+            hits += got
+            if len(got) < 1:
+                break
+        return hits
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for hits in pool.map(run_query, queries):
+            for m in hits:
+                if m["nasa_id"] not in known:
+                    found.setdefault(m["nasa_id"], m)
+    print(f"{len(found)} new ISS photos across {len(queries)} searches ({len(known)} already known)", flush=True)
 
     reasons: dict[str, int] = {}
 

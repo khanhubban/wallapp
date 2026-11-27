@@ -58,6 +58,12 @@ class Rights(unittest.TestCase):
         self.assertIsNotNone(n.rights_problem(meta(description="Taken by Axiom Mission 2 crew.")))
         self.assertIsNotNone(n.rights_problem(meta(description="Photo by MBRSC astronaut.")))
 
+    def test_roscosmos_cosmonauts_are_rejected(self):
+        # "KUDSVERCHKOV" came back as a photographer in the 2026-11-27 run and wasn't caught.
+        self.assertIsNotNone(n.rights_problem(meta(photographer="KUDSVERCHKOV")))
+        self.assertIsNotNone(n.rights_problem(meta(photographer="Sergey Ryzhikov")))
+        self.assertIsNotNone(n.rights_problem(meta(description="Taken by a cosmonaut on the station.")))
+
     def test_agency_words_match_whole_words_only(self):
         # "mesa" contains "esa"; a mesa in Arizona is not the European Space Agency.
         self.assertIsNone(n.rights_problem(meta(description="A sandstone mesa in Arizona.")))

@@ -16,5 +16,7 @@
     <!-- Android 12+ splash: the system shows the adaptive launcher icon ("Still water") with its own
          sky/water background, so no forced white disc behind the artwork. -->
     <style name="AppTheme" parent="AppTheme.Light">
+        <!-- The app is dark-only: match the icon's night sky instead of a white splash. -->
+        <item name="android:windowSplashScreenBackground">#0B1230</item>
     </style>
 </resources>

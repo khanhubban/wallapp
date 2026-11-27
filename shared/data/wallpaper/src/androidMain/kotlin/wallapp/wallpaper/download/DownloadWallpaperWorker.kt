@@ -138,7 +138,7 @@ class DownloadWallpaperWorker(
                     (activeDownloadStatus.currentDownloadProgress * 100).roundToInt(),
                     false,
                 )
-                .setSmallIcon(android.R.drawable.sym_def_app_icon)
+                .setSmallIcon(wallapp.resources.R.drawable.ic_notification)
                 .setOngoing(true)
                 .build()
 

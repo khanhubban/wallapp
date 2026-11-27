@@ -1307,12 +1307,17 @@ class ViewStateFactoryDefault(
         get() {
             // Dark-only: no theme picker (and no spacer after it).
             val themeSettingSelector = settingViewStateFactory.themeSettingSelector
+            // FreeLaunch: no alternate app icons in 1.0 (the old ones don't match the "Still water"
+            // icon and carry Plus-tier names). They come back with designed art in 1.1.
+            val appIconSettingSelector =
+                if (FreeLaunch.ENABLED) null else settingViewStateFactory.appIconSettingSelector
+            if (themeSettingSelector == null && appIconSettingSelector == null) return emptyList()
             return listOfNotNull(
                 settingViewStateFactory.spacerSmall,
                 settingViewStateFactory.settingsHeading,
                 themeSettingSelector,
                 themeSettingSelector?.let { settingViewStateFactory.spacerNormal },
-                settingViewStateFactory.appIconSettingSelector,
+                appIconSettingSelector,
             )
         }
     private val profileAboutViewStates: List<SettingViewState>

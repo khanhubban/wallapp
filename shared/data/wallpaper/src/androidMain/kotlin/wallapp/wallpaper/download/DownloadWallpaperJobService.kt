@@ -122,7 +122,7 @@ class DownloadWallpaperJobService : JobService(), KoinComponent {
                     100,
                     (activeDownloadStatus.currentDownloadProgress * 100).roundToInt(),
                     false,
-                ).setSmallIcon(android.R.drawable.sym_def_app_icon).setOngoing(true).build()
+                ).setSmallIcon(wallapp.resources.R.drawable.ic_notification).setOngoing(true).build()
 
         notificationManager.notify(notificationId, notification)
     }

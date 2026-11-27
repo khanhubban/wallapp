@@ -46,8 +46,8 @@ android {
     setFlavorDimensions(listOf("client"))
 
     val versionMajor = 1
-    val versionMinor = 3
-    val versionPatch = 4
+    val versionMinor = 0
+    val versionPatch = 0
     val versionBuild = 1 // Start at "1" to match iOS
     val type: String? = null//"Alpha"
     val versionCode = getVersionCode(versionMajor, versionMinor, versionPatch, versionBuild, versionInstant)

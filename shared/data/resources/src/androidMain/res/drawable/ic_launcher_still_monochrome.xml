@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed (monochrome) launcher icon: only the alpha channel matters, the launcher tints it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1280"
+    android:viewportHeight="1280">
+    <group android:translateX="128" android:translateY="128">
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M512,232m-56,0a56,56 0,1 1,112 0a56,56 0,1 1,-112 0" />
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M-400,560L-10,560L238,402L352,474L512,300L668,452L770,396L1034,560L1424,560Z" />
+        <path android:fillColor="#80FFFFFF"
+            android:pathData="M-400,574L-10,574L238,718L352,646L512,820L668,668L770,724L1034,574L1424,574Z" />
+    </group>
+</vector>

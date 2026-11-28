@@ -94,7 +94,8 @@ struct CollectionToolbarContentView: View {
     let collectionNamePaddingTop: CGFloat
     let navigationIcon: MenuItem?
     let collectionTitle: StyledText
-    let collectionActionButtonViewState: CollectionActionButtonViewState
+    /// Nil when the header has no action button (FreeLaunch: no "Download All").
+    let collectionActionButtonViewState: CollectionActionButtonViewState?
     let btnBackTopPadding: CGFloat
     let minToolbarHeight: CGFloat
     let maxToolbarHeight: CGFloat
@@ -126,7 +127,7 @@ struct CollectionToolbarContentView: View {
         
         ZStack(alignment: .top) {
             Rectangle()
-                .fill(containerColor ?? .black)
+                .fill(SS.Palette.bg)
                 .frame(height: headerHeight)
 
             if let navigationIcon {
@@ -162,14 +163,20 @@ struct CollectionToolbarContentView: View {
                 Spacer()
             }
             .padding(.top, profileImagePaddingTop)
-            ZStack {
-                StyledTextView(text: collectionTitle, theme: theme)
-            }
+            // Serif title keeps its original top position. No "N PHOTOS" line (owner: no photo counts).
+            Text(collectionTitle.string)
+                .font(SS.Typo.display(30))
+                .foregroundStyle(SS.Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, SSBrowse.sideMargin)
+                .accessibilityAddTraits(.isHeader)
             .opacity(alpha)
             .padding(.top, collectionNamePaddingTop)
             
             // Entitlement buttons
-            if !(collectionActionButtonViewState.buttonViewState.menuItem is MenuItem.MenuItemProgressButton) {
+            if let collectionActionButtonViewState,
+               !(collectionActionButtonViewState.buttonViewState.menuItem is MenuItem.MenuItemProgressButton) {
                 EntitlementButtonContainerView(
                     render: render,
                     theme: theme,
@@ -214,3 +221,4 @@ struct CollectionToolbarContentView: View {
         return height + render.windowFrame.statusBarHeight.toCGFloat() + messageBarHeight
     }
 }
+

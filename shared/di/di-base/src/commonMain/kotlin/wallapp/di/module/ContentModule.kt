@@ -43,6 +43,7 @@ import wallapp.data.folder.FolderRepository
 import wallapp.data.folder.FolderRepositoryNetwork
 import wallapp.data.folder.FolderStateRepository
 import wallapp.data.folder.FolderStateRepositoryDefault
+import wallapp.data.category.CatalogCategoryRepository
 import wallapp.data.following.FollowingRepository
 import wallapp.data.following.FollowingRepositoryDefault
 import wallapp.data.model.ModelRepository
@@ -83,6 +84,8 @@ import wallapp.purchase.PurchaseUiManager
 import wallapp.purchase.PurchaseUiManagerDefault
 import wallapp.remoteapi.RemoteEndpointsSpecRepository
 import wallapp.remoteapi.RemoteEndpointsSpecRepositoryDefault
+import wallapp.remotecontent.RemoteServerContentCache
+import wallapp.remoteconfig.data.RemoteConfigEntry
 import wallapp.remoteendpoint.RemoteApiEndpointRepository
 import wallapp.remoteendpoint.RemoteApiEndpointRepositoryConfig
 import wallapp.remoteendpoint.RemoteApiEndpointRepositoryConfigDefault
@@ -117,7 +120,7 @@ val ContentModule: Module = module {
     single<AccountDataRepositoryController> { get<AccountDataRepositoryCombined>() }
     single<AccountDataRepositoryPreferences> { AccountDataRepositoryPreferences(get(), get(), get(NamedScope.CoroutineScopeIo)) }
 //    single<ActiveWallpaperDownloadManager> { ActiveWallpaperDownloadManagerPreset(get(), get(NamedScope.CoroutineScopeMain)) }
-    single<ActiveWallpaperDownloadManager> { ActiveWallpaperDownloadManagerDefault(get(), get()) }
+    single<ActiveWallpaperDownloadManager> { ActiveWallpaperDownloadManagerDefault(get(), get(), get(NamedScope.CoroutineScopeMain)) }
     single<ArtistRepository> { ArtistRepositoryNetwork(get(), get(), get(NamedScope.CoroutineScopeMain)) }
     single<ArtistStateRepository> { ArtistStateRepositoryDefault(get(), get(), get(), get()) }
     single<BillingSubscriptionExpiredHandler> { BillingSubscriptionExpiredHandlerDefault(get(), get(), get(), get(NamedScope.CoroutineScopeIo)) }
@@ -125,7 +128,8 @@ val ContentModule: Module = module {
     single<ContentCategoryFactory> { ContentCategoryFactory(get()) }
     single<ContentColorManager> { ContentColorManagerDefault(get(), get(NamedScope.CoroutineScopeMain)) }
     single<ContentMediaRepository> { ContentMediaRepositoryDefault(get(), get(), get()) }
-    single<ContentRepository> { ContentRepositoryDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(NamedScope.LazyPurchasableRepository), get(NamedScope.CoroutineScopeMain), get(NamedScope.CoroutineScopeIo)) }
+    single<ContentRepository> { ContentRepositoryDefault(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(NamedScope.LazyPurchasableRepository), get(NamedScope.CoroutineScopeMain), get(NamedScope.CoroutineScopeIo)) }
+    single<CatalogCategoryRepository> { CatalogCategoryRepository(get(), get(), get()) }
     single<ContentStateMapper> { ContentStateMapperDefault(get(), get()) }
     single<DeepLinkManager> { Factory.deepLinkManager(this) }
     single<DeepLinkManagerDefault> { DeepLinkManagerDefault(get(), get(), get(), get(NamedScope.CoroutineScopeIo)) }
@@ -163,7 +167,17 @@ val ContentModule: Module = module {
     single<RemoteApiEndpointRepository> { Factory.remoteApiEndpointRepository(this) }
     single<RemoteApiEndpointRepositoryDefault> { RemoteApiEndpointRepositoryDefault(get(), get(), get(), get(), get(), get(NamedScope.CoroutineScopeIo)) }
     single<RemoteApiEndpointRepositoryConfig> { RemoteApiEndpointRepositoryConfigDefault(get()) }
-    single<RemoteEndpointsRepositoryNetwork> { RemoteEndpointsRepositoryRemoteConfig(catalogVersion = get(NamedScope.CatalogVersion), config = get()) }
+    single<RemoteEndpointsRepositoryNetwork> {
+        RemoteEndpointsRepositoryRemoteConfig(
+            catalogVersion = get(NamedScope.CatalogVersion),
+            config = get(),
+            builtInDefaultVersions = setOf(RemoteConfigEntry.CatalogVersion.default, RemoteConfigEntry.CatalogVersionStaging.default),
+            endpointsInUse = get<RemoteServerContentCache>().endPoints,
+            // Fresh installs: Remote Config's version arrived 1.1-1.6 s after launch (simulator,
+            // 2026-11-15); wait up to 4 s instead of first downloading the built-in default catalog.
+            firstRunRemoteConfigWaitMillis = 4_000,
+        )
+    }
     single<RemoteEndpointsRepositoryPreset> { RemoteEndpointsRepositoryPresetDefault() }
     single<RemoteEndpointsSpecRepository> { Factory.remoteEndpointsSpecRepository(this) }
     single<RemoteEndpointsSpecRepositoryDefault> { RemoteEndpointsSpecRepositoryDefault() }

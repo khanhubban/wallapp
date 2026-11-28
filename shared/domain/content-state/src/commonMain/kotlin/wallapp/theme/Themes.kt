@@ -36,19 +36,20 @@ object Themes {
 
     const val DarkSurfaceVariantAlpha = .97f
 
+    // stillscenes.app "night sky" colours.
     val Dark = Theme(
         isDark = true,
         themeColors = ThemeColors(
-            background = Colors.BlackMatte,
-            surface = Colors.BlackMatteAlt,
-            surfaceVariant = Colors.BlackMatteAlt.copy(alpha = DarkSurfaceVariantAlpha),
-            onSurfaceVariant = Colors.Gray,
-            primary = Colors.White,
-            onPrimary = ColorOptional(Colors.Black),
-            secondary = Colors.Accent,
-            onSecondary = ColorOptional(Colors.White),
-            tertiary = ColorOptional(Colors.Gray),
-            onTertiary = ColorOptional(Colors.Black),
+            background = Colors.NightBg,
+            surface = Colors.NightRaised,
+            surfaceVariant = Colors.NightRaised.copy(alpha = DarkSurfaceVariantAlpha),
+            onSurfaceVariant = Colors.Ink2,
+            primary = Colors.Ink,
+            onPrimary = ColorOptional(Colors.NightBg),
+            secondary = Colors.Sky,
+            onSecondary = ColorOptional(Colors.NightBg),
+            tertiary = ColorOptional(Colors.Ink3),
+            onTertiary = ColorOptional(Colors.NightBg),
             scrim = ColorOptional(Colors.ScrimDarkTheme),
             outline = Colors.OutlineDarkTheme,
         ),
@@ -56,9 +57,9 @@ object Themes {
 
     val DarkAlt = Dark.copy(
         themeColors = Dark.themeColors.copy(
-            background = Colors.BlackMatte,
-            surface = Colors.Black,
-            surfaceVariant = Colors.Black.copy(alpha = DarkSurfaceVariantAlpha),
+            background = Colors.NightBg,
+            surface = Colors.NightSheet,
+            surfaceVariant = Colors.NightSheet.copy(alpha = DarkSurfaceVariantAlpha),
         ),
     )
 

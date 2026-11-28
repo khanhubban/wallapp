@@ -1,6 +1,9 @@
 //
 //  WallpaperFeedPreviewCell.swift
-//  WallApp
+//  StillScenes
+//
+//  Photo tile: rounded 12 pt image, no footer, small glass heart top-right.
+//  The title is not drawn (it moves to the viewer) but is kept for VoiceOver.
 //
 
 import UIKit
@@ -66,12 +69,6 @@ class WallpaperFeedPreviewCell: UICollectionViewCell {
         self.setup()
     }
     
-    override func draw(_ rect: CGRect) {
-        if let shapeSpec = wallpaperPreview.viewSpec.shapeSpec {
-            self.applyShape(shapeSpec: shapeSpec)
-        }
-    }
-  
     func setup() {
         let onClick = wallpaperPreview.onClick
         
@@ -100,86 +97,84 @@ class FeedContentView: UIView {
     var theme: Theme
     var render: RenderIos
     var imageView: CustomImageView!
-    var footerView: WallpaperFooterView?
+    var heartView: TileHeartView!
     var plusIndicator: PlusIndicatorViewState?
     var indicator: UICollectionPlusIndicatorView?
-    
+
+    /// Side of the glass heart circle and its inset from the tile's top-right corner.
+    static let heartSize: CGFloat = 32
+    static let heartInset: CGFloat = 8
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
+
     init(title: StyledText?, imageViewState: ImageViewState, favoriteViewState: FavoriteViewState, scrimImage: ImageUI?, viewSpec: WallpaperPreviewViewSpec, theme: Theme, render: RenderIos, plusIndicator: PlusIndicatorViewState?) {
         self.title = title
         self.imageViewState = imageViewState
         self.favoriteViewState = favoriteViewState
-        
         self.scrimImage = scrimImage
         self.viewSpec = viewSpec
         self.theme = theme
         self.render = render
         self.plusIndicator = plusIndicator
         super.init(frame: .zero)
-        
-        let width = viewSpec.width.toCGFloat()
-        
-        
-        self.imageView = CustomImageView(theme: theme, imageViewState: self.imageViewState, imageHashDecoder: render.imageHashDecoder)
-        
-        self.addSubview(imageView)
-        
-        self.imageView.translatesAutoresizingMaskIntoConstraints = false
-        
+
+        backgroundColor = UIColor.ss.raised
+        layer.cornerRadius = SS.Radius.tile
+        layer.cornerCurve = .continuous
+        layer.masksToBounds = true
+
+        imageView = CustomImageView(theme: theme, imageViewState: imageViewState, imageHashDecoder: render.imageHashDecoder)
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.isAccessibilityElement = true
+        imageView.accessibilityTraits = [.image, .button]
+        addSubview(imageView)
         NSLayoutConstraint.activate([
-            imageView.topAnchor.constraint(equalTo: self.topAnchor),
-            imageView.bottomAnchor.constraint(equalTo: self.bottomAnchor),
-            imageView.trailingAnchor.constraint(equalTo: self.trailingAnchor),
-            imageView.leadingAnchor.constraint(equalTo: self.leadingAnchor)
+            imageView.topAnchor.constraint(equalTo: topAnchor),
+            imageView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            imageView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            imageView.leadingAnchor.constraint(equalTo: leadingAnchor)
         ])
-        
-        if let wallpaperViewSpec = viewSpec as? WallpaperPreviewViewSpec.WithFooter {
-            let footerHeight = wallpaperViewSpec.footerHeight.toCGFloat()
-            let footerView = WallpaperFooterView(title: title, favoriteViewState: favoriteViewState, footerContentPadding: wallpaperViewSpec.footerContentPadding.toPadding(), scrimImage: scrimImage, width: width, height: footerHeight, theme: theme)
-            self.footerView = footerView
-            footerView.translatesAutoresizingMaskIntoConstraints = false
-            self.addSubview(footerView)
-            NSLayoutConstraint.activate([
-                footerView.bottomAnchor.constraint(equalTo: self.bottomAnchor),
-                footerView.trailingAnchor.constraint(equalTo: self.trailingAnchor),
-                footerView.leadingAnchor.constraint(equalTo: self.leadingAnchor),
-                footerView.heightAnchor.constraint(equalToConstant: footerHeight)
-            ])
-        }
-        
+
+        heartView = TileHeartView(theme: theme, favoriteViewState: favoriteViewState, size: Self.heartSize)
+        heartView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(heartView)
+        NSLayoutConstraint.activate([
+            heartView.topAnchor.constraint(equalTo: topAnchor, constant: Self.heartInset),
+            heartView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.heartInset),
+            heartView.widthAnchor.constraint(equalToConstant: Self.heartSize),
+            heartView.heightAnchor.constraint(equalToConstant: Self.heartSize)
+        ])
+
         if let plusIndicator = self.plusIndicator {
-            self.indicator = UICollectionPlusIndicatorView(theme: theme, plusIndicator: plusIndicator, render: render)
-            guard let indicator = self.indicator else { return }
-            self.addSubview(indicator)
+            let indicator = UICollectionPlusIndicatorView(theme: theme, plusIndicator: plusIndicator, render: render)
+            self.indicator = indicator
             indicator.translatesAutoresizingMaskIntoConstraints = false
             indicator.backgroundColor = .clear
             indicator.setContentHuggingPriority(UILayoutPriority(rawValue: 999), for: .horizontal)
-            self.addSubview(indicator)
-            NSLayoutConstraint.activate([
-                indicator.bottomAnchor.constraint(equalTo: footerView?.topAnchor ?? self.bottomAnchor),
-                indicator.trailingAnchor.constraint(equalTo: self.trailingAnchor)
-            ])
             indicator.clipsToBounds = true
+            addSubview(indicator)
+            NSLayoutConstraint.activate([
+                indicator.bottomAnchor.constraint(equalTo: bottomAnchor),
+                indicator.trailingAnchor.constraint(equalTo: trailingAnchor)
+            ])
         }
     }
-    
+
     //MARK: Setup Method
     func setup() {
         imageView.theme = theme
         imageView.imageViewState = self.imageViewState
         imageView.setup()
-        
-        if let footerViewSpec = viewSpec as? WallpaperPreviewViewSpec.WithFooter {
-            footerView?.title = title
-            footerView?.favoriteViewState = favoriteViewState
-            footerView?.footerContentPadding = footerViewSpec.footerContentPadding.toPadding()
-            footerView?.scrimImage = scrimImage
-            footerView?.setup()
-        }
-        
+        imageView.accessibilityLabel = title?.string
+
+        heartView.update(theme: theme, favoriteViewState: favoriteViewState)
+
+        // Hero source for the grow-into-viewer transition. The id is the wallpaper id
+        // string (FavoriteViewState.id == Wallpaper.id.name).
+        HeroRegistry.shared.registerSource(id: favoriteViewState.id, view: imageView.imgPreview)
+
         if let plusIndicator = self.plusIndicator {
             self.indicator?.update(theme: self.theme, plusIndicator: plusIndicator, render: self.render)
         }
@@ -187,106 +182,65 @@ class FeedContentView: UIView {
 }
 
 
-class WallpaperFooterView: UIView {
-    
-    //MARK: Variables
-    var title: StyledText?
-    var favoriteViewState: FavoriteViewState
-    var contentColor = Color.white
-    var footerContentPadding: PaddingAll
-    var scrimImage: ImageUI?
-    var width: CGFloat
-    var height: CGFloat
-    var theme: Theme
-    
-    var vwStack: UIStackView!
-    var backGroundImage: CustomImageView!
-    var textView: StyledLabel?
-    var isInitialized = false
-    var styledLabel: StyledLabel?
-    var favButton: UIFavoriteAnimatedButton?
-    
-    private let horizontalStackView: UIStackView = {
-        let stackView = UIStackView()
-        stackView.axis = .horizontal
-        stackView.alignment = .center
-        stackView.distribution = .fill
-        return stackView
-    }()
-    
+/// Small glass circle (blur + white 12 % + hairline) holding the animated heart.
+class TileHeartView: UIView {
+
+    private let blurView = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+    private let tintView = UIView()
+    private var favButton: UIFavoriteAnimatedButton
+    private let size: CGFloat
+
+    init(theme: Theme, favoriteViewState: FavoriteViewState, size: CGFloat) {
+        self.size = size
+        self.favButton = UIFavoriteAnimatedButton(theme: theme, viewState: favoriteViewState, contentColor: Color.white)
+        super.init(frame: .zero)
+
+        layer.cornerRadius = size / 2
+        layer.masksToBounds = true
+        layer.borderWidth = 1
+        layer.borderColor = UIColor.ss.hairline.cgColor
+
+        for view in [blurView, tintView] as [UIView] {
+            view.isUserInteractionEnabled = false
+            view.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(view)
+            NSLayoutConstraint.activate([
+                view.topAnchor.constraint(equalTo: topAnchor),
+                view.bottomAnchor.constraint(equalTo: bottomAnchor),
+                view.leadingAnchor.constraint(equalTo: leadingAnchor),
+                view.trailingAnchor.constraint(equalTo: trailingAnchor)
+            ])
+        }
+        tintView.backgroundColor = UIColor.ss.glass
+
+        favButton.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(favButton)
+        NSLayoutConstraint.activate([
+            favButton.centerXAnchor.constraint(equalTo: centerXAnchor),
+            favButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            favButton.widthAnchor.constraint(equalToConstant: size),
+            favButton.heightAnchor.constraint(equalToConstant: size)
+        ])
+
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+    }
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
-    
-    init(title: StyledText?, favoriteViewState: FavoriteViewState, footerContentPadding: PaddingAll, scrimImage: ImageUI?, width: CGFloat, height: CGFloat, theme: Theme) {
-        self.title = title
-        self.favoriteViewState = favoriteViewState
-        self.footerContentPadding = footerContentPadding
-        self.scrimImage = scrimImage
-        self.width = width
-        self.height = height
-        self.theme = theme
-        super.init(frame: .zero)
-        
-        if let scrimImage {
-            self.backGroundImage = CustomImageView(theme: theme, image: scrimImage, width: Float(width), height: Float(height))
-            self.backGroundImage.clipsToBounds = true
-            self.backGroundImage.translatesAutoresizingMaskIntoConstraints = false
-            self.addSubview(backGroundImage)
-            
-            NSLayoutConstraint.activate([
-                backGroundImage.bottomAnchor.constraint(equalTo: self.bottomAnchor),
-                backGroundImage.trailingAnchor.constraint(equalTo: self.trailingAnchor),
-                backGroundImage.leadingAnchor.constraint(equalTo: self.leadingAnchor),
-                backGroundImage.topAnchor.constraint(equalTo: self.topAnchor)
-            ])
-            
-            self.backGroundImage.setup()
-        }
-        
-        let defaultFooterPadding: CGFloat = 8
-        
-        self.horizontalStackView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(horizontalStackView)
-        NSLayoutConstraint.activate([
-            horizontalStackView.bottomAnchor.constraint(equalTo: self.bottomAnchor),
-            horizontalStackView.trailingAnchor.constraint(equalTo: self.trailingAnchor, constant: -defaultFooterPadding),
-            horizontalStackView.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: footerContentPadding[.leading] ?? defaultFooterPadding),
-            horizontalStackView.topAnchor.constraint(equalTo: self.topAnchor)
-        ])
-        
-        if let title = title {
-            self.styledLabel = StyledLabel(text: title, theme: theme, colorOverride: contentColor)
-            horizontalStackView.addArrangedSubview(self.styledLabel!)
-        }
-        
-        self.favButton = UIFavoriteAnimatedButton(theme: theme, viewState: favoriteViewState, contentColor: contentColor)
-        self.favButton!.setContentHuggingPriority(UILayoutPriority(rawValue: 999), for: .horizontal)
-        self.favButton!.translatesAutoresizingMaskIntoConstraints = false
-        let width = favoriteViewState.viewSpec.size.toCGFloat()
-        let height = favoriteViewState.viewSpec.size.toCGFloat()
-        self.favButton!.widthAnchor.constraint(equalToConstant: width).isActive = true
-        self.favButton!.heightAnchor.constraint(equalToConstant: height).isActive = true
-        horizontalStackView.addArrangedSubview(self.favButton!)
+
+    func update(theme: Theme, favoriteViewState: FavoriteViewState) {
+        favButton.theme = theme
+        favButton.viewState = favoriteViewState
+        favButton.contentColor = Color.white
+        favButton.setup()
+        accessibilityLabel = favoriteViewState.favoriteContentDescription
+        accessibilityValue = favoriteViewState.isFavorite ? "On" : "Off"
     }
-    
-    
-    override func layoutSubviews() {
-        if let textView = self.textView {
-            textView.adjust()
-        }
-    }
-    
-    func setup() {
-        self.styledLabel?.updateWith(
-            text: title,
-            theme: theme,
-            colorOverride: contentColor
-        )
-       
-        self.favButton?.theme = self.theme
-        self.favButton?.viewState = self.favoriteViewState
-        self.favButton?.contentColor = self.contentColor
-        self.favButton?.setup()
+
+    override func accessibilityActivate() -> Bool {
+        favButton.viewState.onClick.invoke()
+        return true
     }
 }

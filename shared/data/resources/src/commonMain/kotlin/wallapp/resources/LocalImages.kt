@@ -79,4 +79,9 @@ object LocalImages {
     val WaterfallGradientWhite get() = Resource.from(LocalImageAssetDefault.WaterfallGradientWhite)
     val WaterfallGradientWhiteVertical get() = Resource.from(LocalImageAssetDefault.WaterfallGradientWhiteVertical)
     val WifiOff get() = Resource.from(LocalImageAssetDefault.WifiOff)
+
+    // Bundled welcome photos, see [WelcomePhotos].
+    val Welcome1 get() = Resource.from(LocalImageAssetDefault.Welcome1)
+    val Welcome2 get() = Resource.from(LocalImageAssetDefault.Welcome2)
+    val Welcome3 get() = Resource.from(LocalImageAssetDefault.Welcome3)
 }

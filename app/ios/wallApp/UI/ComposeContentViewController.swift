@@ -40,8 +40,12 @@ class ComposeContentViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        
+        // Full-screen covers (e.g. "Allow access to Photos") slide up before their Compose content
+        // has drawn; the app theme's background (white) flashed for that moment.
+        view.backgroundColor = UIColor.ss.bg
+
         addChild(composeViewController)
+        composeViewController.view.backgroundColor = UIColor.ss.bg
         composeViewController.view.frame = self.view.bounds
         self.view.addSubview(composeViewController.view)
         composeViewController.didMove(toParent: self)

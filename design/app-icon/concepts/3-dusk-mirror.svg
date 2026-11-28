@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a3d"/><stop offset="0.5" stop-color="#d9796a"/><stop offset="0.5" stop-color="#b25f58"/><stop offset="1" stop-color="#1a1530"/></linearGradient>
+    <clipPath id="top"><rect width="1024" height="512"/></clipPath>
+    <clipPath id="bot"><rect y="512" width="1024" height="512"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <circle cx="512" cy="512" r="190" fill="#ffd9a8" clip-path="url(#top)"/>
+  <g clip-path="url(#bot)" fill="#ffd9a8" opacity="0.55">
+    <rect x="322" y="530" width="380" height="16" rx="8"/>
+    <rect x="350" y="566" width="324" height="14" rx="7"/>
+    <rect x="384" y="600" width="256" height="12" rx="6"/>
+    <rect x="424" y="632" width="176" height="10" rx="5"/>
+    <rect x="466" y="662" width="92" height="8" rx="4"/>
+  </g>
+  <rect y="508" width="1024" height="8" fill="#ffe6c4"/>
+</svg>

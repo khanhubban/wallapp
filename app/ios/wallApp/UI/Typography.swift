@@ -103,9 +103,10 @@ extension Text {
                 .kerning(-0.1)
             
         case .headline:
+            // StillScenes redesign: section headings use the serif display face.
             return self
-                .font(.custom("Montserrat-Bold", size: 24))
-                .fontWeight(.bold)
+                .font(SS.Typo.display(26))
+                .fontWeight(.regular)
                 .kerning(0)
             
         case .display:
@@ -207,7 +208,8 @@ extension UILabel {
             break
             
         case .headline:
-            let nwFont = UIFont(name: "Montserrat-Bold", size: 24)?.withWeight(.bold)
+            // StillScenes redesign: section headings use the serif display face.
+            let nwFont: UIFont? = SS.Typo.uiDisplay(26)
             self.font = nwFont
             self.attributedText = NSAttributedString(string: self.text ?? "", attributes: [NSAttributedString.Key.font: nwFont as Any])
             break
@@ -338,9 +340,10 @@ extension TextField {
                 .kerning(-0.1)
             
         case .headline:
+            // StillScenes redesign: section headings use the serif display face.
             return self
-                .font(.custom("Montserrat-Bold", size: 24))
-                .fontWeight(.bold)
+                .font(SS.Typo.display(26))
+                .fontWeight(.regular)
                 .kerning(0)
             
         case .display:
@@ -349,5 +352,38 @@ extension TextField {
                 .fontWeight(.bold)
                 .kerning(0)
         }
+    }
+}
+
+//MARK: StillScenes redesign (Stage 0) — serif display helpers, see UI/Design/SSTheme.swift
+extension Text {
+    /// Serif (New York) display heading, e.g. page titles. Size in points.
+    func ssDisplay(_ size: CGFloat) -> Text {
+        self.font(SS.Typo.display(size))
+    }
+
+    /// Italic serif, for the emphasised half of a title.
+    func ssDisplayItalic(_ size: CGFloat) -> Text {
+        self.font(SS.Typo.displayItalic(size))
+    }
+}
+
+extension UILabel {
+    /// Serif (New York) display style for UIKit headings.
+    func applySSDisplay(size: CGFloat, color: UIColor = UIColor.ss.ink, italic: Bool = false) {
+        self.font = SS.Typo.uiDisplay(size, italic: italic)
+        self.textColor = color
+    }
+
+    /// Kicker style for UIKit: 11 pt semibold, uppercase, 0.14 em tracking, accent colour.
+    func applySSKicker(_ text: String, color: UIColor = UIColor.ss.sky) {
+        self.attributedText = NSAttributedString(
+            string: text.uppercased(),
+            attributes: [
+                .font: SS.Typo.uiKicker,
+                .kern: SS.Typo.kickerTracking,
+                .foregroundColor: color,
+            ]
+        )
     }
 }

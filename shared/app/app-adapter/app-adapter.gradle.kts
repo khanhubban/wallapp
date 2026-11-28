@@ -40,7 +40,6 @@ kotlin {
                 implementation(project(":shared:data:account"))
                 implementation(project(":shared:data:account-data"))
                 implementation(project(":shared:data:account-signin"))
-                implementation(project(":shared:data:ads-admob"))
                 implementation(project(":shared:data:ads-api"))
                 implementation(project(":shared:data:ads-internal"))
                 implementation(project(":shared:data:billing:api"))
@@ -107,7 +106,6 @@ kotlin {
                 implementation(libs.gms.play.services.auth)
 
                 implementation(project(":shared:data:billing:revenuecat"))
-                implementation(project(":shared:data:privacymessaging-google"))
 
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.window)

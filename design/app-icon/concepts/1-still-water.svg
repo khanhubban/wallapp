@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c1430"/><stop offset="0.5" stop-color="#3b4f7d"/><stop offset="0.56" stop-color="#e9b98a"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9ab7f"/><stop offset="0.08" stop-color="#34466f"/><stop offset="1" stop-color="#0a1129"/></linearGradient>
+    <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2240"/><stop offset="1" stop-color="#0e1530"/></linearGradient>
+    <linearGradient id="peakR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1530" stop-opacity="0.85"/><stop offset="1" stop-color="#1a2240" stop-opacity="0.55"/></linearGradient>
+  </defs>
+  <rect width="1024" height="560" fill="url(#sky)"/>
+  <rect y="560" width="1024" height="464" fill="url(#water)"/>
+  <circle cx="512" cy="250" r="54" fill="#f6ecd8" opacity="0.95"/>
+  <path d="M0 560 L250 400 L360 470 L512 300 L660 450 L760 395 L1024 560 Z" fill="url(#peak)"/>
+  <path d="M0 560 L250 720 L360 650 L512 820 L660 670 L760 725 L1024 560 Z" fill="url(#peakR)"/>
+  <circle cx="512" cy="870" r="54" fill="#f6ecd8" opacity="0.28"/>
+  <rect y="558" width="1024" height="4" fill="#f3d2ad" opacity="0.8"/>
+</svg>

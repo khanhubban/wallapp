@@ -1,5 +1,7 @@
 package wallapp.search
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
@@ -266,7 +268,9 @@ class SearchQueryManagerDefault(
             data
                 .filterNotNull()
                 .collect { data ->
-                    val results = search(searchArguments, data)
+                    // Fuzzy matching over the whole catalog (~3,000 photos) takes long enough to
+                    // freeze typing and scrolling on a phone, so it runs off the main thread.
+                    val results = withContext(Dispatchers.Default) { search(searchArguments, data) }
                     emit(results)
                 }
         }

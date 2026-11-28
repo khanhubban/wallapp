@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>809386236419-9s0tuj6dft86cpu3072falreivuql6gg.apps.googleusercontent.com</string>
+	<string>809386236419-o7cj0o9alj296tp40m0se2tjjte5fko9.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.809386236419-9s0tuj6dft86cpu3072falreivuql6gg</string>
+	<string>com.googleusercontent.apps.809386236419-o7cj0o9alj296tp40m0se2tjjte5fko9</string>
 	<key>ANDROID_CLIENT_ID</key>
 	<string>809386236419-n72vsdrn2h53k3i7tm75hpdjureebd60.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
@@ -15,7 +15,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.development.Wallapp</string>
+	<string>app.stillscenes.dev</string>
 	<key>PROJECT_ID</key>
 	<string>stillscenes-prod</string>
 	<key>STORAGE_BUCKET</key>
@@ -31,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:809386236419:ios:83732fe29e68936bc54c36</string>
+	<string>1:809386236419:ios:0ab954fa1bbc7923c54c36</string>
 </dict>
 </plist>

@@ -8,10 +8,6 @@ import WallApp
 
 class InteropFactoryIos: InteropFactory {
     
-    func createAdUnitIds() -> AdUnitIds {
-        return AdUnitIdsIos()
-    }
- 
     func createBaseCache() -> BaseCache {
         return BaseCacheIos.shared
     }
@@ -32,10 +28,6 @@ class InteropFactoryIos: InteropFactory {
         return CurrentScreenCoordinatorDefault()
     }
     
-    func createPrivacyMessagingManagerDelegate() -> PrivacyMessagingManagerDelegateIos {
-        return PrivacyMessagingManagerDelegate.shared
-    }
-    
     func createImagePrefetcherEx() -> ImagePrefetcherEx {
         return ImagePrefetcherKingfisher()
     }
@@ -54,10 +46,6 @@ class InteropFactoryIos: InteropFactory {
     
     func createRevenueCatUserManager() -> RevenueCatUserManager {
         return RevenueCatUserManagerIos()
-    }
-    
-    func createRewardAdCoordinator() -> any RewardAdCoordinator {
-        return RewardAdCoordinatorDefault.shared
     }
     
     func createSystemPhotoPicker() -> SystemPhotoPicker {

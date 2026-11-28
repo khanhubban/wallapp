@@ -23,6 +23,15 @@ struct IndexView: View {
     
     @StateObject var navBarScrollOffsetController = ScrollOffsetController(scrollScaler: 1.5)
     
+    /// The For You view model is IndexViewModel's (it lives as long as the app; IndexViewModel reads
+    /// its view state too). The Home tab's controller is rebuilt whenever the tab switches between
+    /// onboarding and the feed, so it must not own the view model: a per-controller store owner
+    /// clears it when the old controller goes away, which cancels its scope for good. That left
+    /// For You on the loading mark for the rest of the first session after "Pick what you love".
+    private static let homeViewModelOwner = SharedViewModelStoreOwner<ViewModel>(
+        InteropModulesIos.shared.appViewModelFactory.createHomeViewModel()
+    )
+
     private var interopModules = InteropModulesIos.shared
     private var systemTheme: SystemThemeIos { return interopModules.systemTheme }
     private var indexViewModel: IndexViewModel {
@@ -35,11 +44,12 @@ struct IndexView: View {
     }
     
     var body: some View {
-        let systemNavBarHeight = render.windowFrame.navigationBarHeight.toCGFloat() / 2
+        let tabBarBottomMargin = IndexNavigationTabBarView.bottomMargin(render: render)
         let overlayViewStateData = overlayViewState as? SearchInputViewState.Data
         ZStack {
             if let viewState = viewState as? IndexViewState.Success {
-                let navTabContainerHeight = viewState.navigationBar.viewSpec.navBarItemsHeight.toCGFloat() + systemNavBarHeight
+                // Distance the floating bar slides down to hide (capsule + gap + shadow).
+                let navTabContainerHeight = NavigationTabBarView.barHeight + tabBarBottomMargin + 24
                 let _ = navBarScrollOffsetController.update(maxOffset: navTabContainerHeight)
                 UIKitTabView(
                     currentTab: $currentTab,
@@ -47,12 +57,15 @@ struct IndexView: View {
                         if viewState.currentScreenViewState is HomeOnboardingViewState {
                             return HomeOnboardingViewController(theme: theme, render: render, navBarOffsetController: navBarScrollOffsetController)
                         } else if viewState.currentScreenViewState is HomeViewState {
-                            let vc = UIHostingController(rootView: AppRootView(screenArgument: ScreenArgument.HomeScreenArgument()))
-                            vc.view.backgroundColor = theme.themeColors.background.uiColor
+                            let vc = UIHostingController(rootView: AppRootView(
+                                screenArgument: ScreenArgument.HomeScreenArgument(),
+                                viewModelStoreOwner: IndexView.homeViewModelOwner
+                            ))
+                            vc.view.backgroundColor = UIColor.ss.bg
                             return vc
                         } else {
                             let vc = UIHostingController(rootView: LoadingView(theme: theme, render: render))
-                            vc.view.backgroundColor = theme.themeColors.background.uiColor
+                            vc.view.backgroundColor = UIColor.ss.bg
                             return vc
                         }
                     },
@@ -65,7 +78,7 @@ struct IndexView: View {
                                     viewModel: indexViewModel.searchResultsViewModel
                                 )
                             )
-                            vc.view.backgroundColor = theme.themeColors.background.uiColor
+                            vc.view.backgroundColor = UIColor.ss.bg
                             return vc
                         } else {
                             return ExploreViewController(theme: theme, render: render, navBarOffsetController: navBarScrollOffsetController)
@@ -79,7 +92,7 @@ struct IndexView: View {
                                 navBarOffsetController: navBarScrollOffsetController
                             )
                         )
-                        vc.view.backgroundColor = theme.themeColors.background.uiColor
+                        vc.view.backgroundColor = UIColor.ss.bg
                         return vc
                     },
                     viewState: viewState,
@@ -87,12 +100,11 @@ struct IndexView: View {
                 )
                 .if (overlayViewStateData != nil) {
                     $0.overlay(
-                        SearchInputView(
+                        SSSearchPage(
                             render: render,
-                            theme: theme,
                             viewState: overlayViewStateData!,
-                            isShowSheet: $showSearchOverlay,
-                            onSheetToggled: { visible in
+                            isShown: $showSearchOverlay,
+                            onShownChanged: { visible in
                                 if visible {
                                     navBarScrollOffsetController.setToHide()
                                 } else {
@@ -100,19 +112,25 @@ struct IndexView: View {
                                     viewState.onOverlayDismissed()
                                 }
                             },
-                            sheetVisibilityProgress: { progress in
+                            visibilityProgress: { progress in
                                 viewState.onOverlayVisibilityProgress(KotlinFloat(value: progress))
                             }
                         )
                     )
                 }
+                // "Pick what you love" owns the bottom of the screen (its Continue button);
+                // the tab bar appears once onboarding is finished.
+                let isOnboarding = viewState.currentScreenViewState is HomeOnboardingViewState
                 IndexNavigationTabBarView(
                     viewState: viewState.navigationBar,
-                    systemNavigationBarHeight: systemNavBarHeight,
+                    bottomMargin: tabBarBottomMargin,
                     theme: theme
                 )
                 .offset(y: -navBarScrollOffsetController.offset)
                 .animation(.spring(duration: 0.2), value: navBarScrollOffsetController.offset)
+                .opacity(isOnboarding ? 0 : 1)
+                .allowsHitTesting(!isOnboarding)
+                .animation(.easeInOut(duration: 0.25), value: isOnboarding)
             }
         }
         .ignoresSafeArea(.all, edges: .all)
@@ -155,27 +173,31 @@ struct IndexView: View {
     }
 }
 
+/// Floating glass capsule, inset 6 % from each side, sitting just above the home indicator.
+/// Content scrolls underneath it (the feeds end with a bottom spacer sized for the bar).
 struct IndexNavigationTabBarView: View {
-    
+
     let viewState: NavigationBarViewState
-    let systemNavigationBarHeight: CGFloat
+    let bottomMargin: CGFloat
     let theme: Theme
-    
+
+    /// Gap between the capsule and the bottom edge of the screen.
+    static func bottomMargin(render: RenderIos) -> CGFloat {
+        max(render.windowFrame.navigationBarHeight.toCGFloat(), 16)
+    }
+
     var body: some View {
-        let edgePadding = viewState.viewSpec.edgePadding.toCGFloat() * 2
-        VStack(spacing: 0) {
-            Spacer()
-            
-            HStack(spacing: 0) {
-                Spacer().frame(width: edgePadding)
-                NavigationTabBarView(navigationBarItems: viewState.items,
-                                     navigationBarItemHeight: viewState.viewSpec.navBarItemsHeight.toCGFloat(),
-                                     theme: theme)
-                Spacer().frame(width: edgePadding)
-            }.background(viewState.containerColor?.color.toColor())
-            
-            viewState.containerColor?.color.toColor()
-                .frame(height: systemNavigationBarHeight)
+        GeometryReader { geometry in
+            VStack(spacing: 0) {
+                Spacer()
+                NavigationTabBarView(
+                    navigationBarItems: viewState.items,
+                    navigationBarItemHeight: NavigationTabBarView.barHeight,
+                    theme: theme
+                )
+                .padding(.horizontal, geometry.size.width * 0.06)
+                .padding(.bottom, bottomMargin)
+            }
         }
     }
 }
@@ -211,7 +233,7 @@ struct UIKitTabView: UIViewControllerRepresentable {
         coordinator.lastKnownHomeSubScreen = getSubScreen(for: viewState)
         let homeNavVC = UINavigationController(rootViewController: homeVC)
         homeNavVC.isNavigationBarHidden = true
-        homeVC.tabBarItem = UITabBarItem(title: "Home", image: UIImage(systemName: "house"), tag: 0)
+        homeVC.tabBarItem = UITabBarItem(title: "For You", image: UIImage(systemName: "house"), tag: 0)
 
         let exploreVC = exploreViewController()
         let exploreNavVC = UINavigationController(rootViewController: exploreVC)
@@ -221,7 +243,7 @@ struct UIKitTabView: UIViewControllerRepresentable {
         let profileVC = profileView()
         let profileNavVC = UINavigationController(rootViewController: profileVC)
         profileNavVC.isNavigationBarHidden = true
-        profileVC.tabBarItem = UITabBarItem(title: "Profile", image: UIImage(systemName: "person"), tag: 2)
+        profileVC.tabBarItem = UITabBarItem(title: "Account", image: UIImage(systemName: "person"), tag: 2)
         
         tabBarController.viewControllers = [homeNavVC, exploreNavVC, profileNavVC]
         tabBarController.selectedIndex = currentTab.rawValue
@@ -256,9 +278,23 @@ struct UIKitTabView: UIViewControllerRepresentable {
                 }
             }
         }
-        uiViewController.selectedIndex = currentTab.rawValue
+        let newIndex = currentTab.rawValue
+        if uiViewController.selectedIndex != newIndex {
+            // Every tab switch is the same quick cross-fade (the floating tab bar is a SwiftUI
+            // sibling of this controller, so it stays put).
+            UIView.transition(
+                with: uiViewController.view,
+                duration: Self.tabFadeDuration,
+                options: [.transitionCrossDissolve, .allowUserInteraction]
+            ) {
+                uiViewController.selectedIndex = newIndex
+            }
+        }
         uiViewController.tabBar.isHidden = true
     }
+
+    /// Length of the cross-fade between tabs.
+    private static let tabFadeDuration: TimeInterval = 0.2
     
     private func getSubScreen(for viewState: IndexViewState.Success) -> HomeSubScreen {
         if viewState.currentScreenViewState is HomeViewState {

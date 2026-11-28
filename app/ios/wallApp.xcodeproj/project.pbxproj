@@ -7,6 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		07CD53C23FAB570D95EC72A0 /* WallpaperInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49FBFD0608E015F53B4D5E55 /* WallpaperInfoSheet.swift */; };
+		1208DF00752BF0093D2FCB63 /* source_serif_italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9CBA3CCB3775CFB1DF59C284 /* source_serif_italic.ttf */; };
+		151A03ED0BA619489D6C44DE /* source_serif_italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9CBA3CCB3775CFB1DF59C284 /* source_serif_italic.ttf */; };
+		165BE11A152ADF76F0A00AEB /* HeroRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A274F22155E21090229D20 /* HeroRegistry.swift */; };
+		18ABB5A1FD174B8FEDE51032 /* HeroTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DC5DD92A7CC7B5FCC8CA93 /* HeroTransition.swift */; };
+		1E3751F0469247AD544411A6 /* HowToSetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B39B738CD9DAB1F1BB9CBBF4 /* HowToSetSheet.swift */; };
+		20E0520156029C3FFD437B2A /* welcome_2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = ADCAF03E6A85231ED53D9FCF /* welcome_2.jpg */; };
+		230E6E2D698C17EC1CC25AC7 /* source_serif_regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9C55916858D1EB06ABD1B4E7 /* source_serif_regular.ttf */; };
+		23F82989DA89A6C2108A451E /* HowToSetSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B39B738CD9DAB1F1BB9CBBF4 /* HowToSetSheet.swift */; };
+		2F565B6C08E60C74FE5451D2 /* HeroRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A274F22155E21090229D20 /* HeroRegistry.swift */; };
+		342442C10A5B4B476BEE92DF /* EmptyFavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 452EDC0084CAE53554F393EF /* EmptyFavoritesView.swift */; };
+		370C9075CB5F844AFF695C4D /* SSTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669AA224C21488C5C1E94E10 /* SSTheme.swift */; };
+		3950C5752D31A317247F0724 /* SSTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669AA224C21488C5C1E94E10 /* SSTheme.swift */; };
+		424EABD117EB0182A63EC915 /* PresetAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A7F8E7EBE969CCA75F7D36 /* PresetAdView.swift */; };
 		463904972CF5B6E800430530 /* WallpaperSingleActionScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 463904962CF5B6E800430530 /* WallpaperSingleActionScreenView.swift */; };
 		463904982CF5B6E800430530 /* CollectionActionScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 463904952CF5B6E800430530 /* CollectionActionScreenView.swift */; };
 		463904992CF5B6E800430530 /* WallpaperSingleActionScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 463904962CF5B6E800430530 /* WallpaperSingleActionScreenView.swift */; };
@@ -43,7 +57,20 @@
 		46CC992D2CF882F4009AFC2D /* BottomSheetHostingController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CC992B2CF882F4009AFC2D /* BottomSheetHostingController.swift */; };
 		46DECF462C5A65CD0003B5B9 /* heart_small.json in Resources */ = {isa = PBXBuildFile; fileRef = 46DECF452C5A65CD0003B5B9 /* heart_small.json */; };
 		46DECF472C5A65CD0003B5B9 /* heart_small.json in Resources */ = {isa = PBXBuildFile; fileRef = 46DECF452C5A65CD0003B5B9 /* heart_small.json */; };
+		4C83DD4D3EA508BBFD7B4CC6 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F6E5E8E61AFB9A762827BFA0 /* PrivacyInfo.xcprivacy */; };
+		54846ECD725FF6E00295447E /* HeroTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DC5DD92A7CC7B5FCC8CA93 /* HeroTransition.swift */; };
+		6B5E654A2CB908858307676E /* SSComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D998C29EE81A1031F0FAA1 /* SSComponents.swift */; };
+		6D4FE6ED273C0DA81699AEEB /* LaunchMarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC4FF58B9F56DC2D0B3FA67 /* LaunchMarkView.swift */; };
+		70597198DCC60ABB617A7B1A /* welcome_2.jpg in Resources */ = {isa = PBXBuildFile; fileRef = ADCAF03E6A85231ED53D9FCF /* welcome_2.jpg */; };
+		73CFCDA0BD920C5AE166FACA /* SavedToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A73C5D3BB0E4C5064C85898 /* SavedToast.swift */; };
+		73ECB75B19C400644AA72A07 /* EmptyFavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 452EDC0084CAE53554F393EF /* EmptyFavoritesView.swift */; };
+		77B40083563457E7C1A6EA85 /* HeroTransitionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12521DE4144776D2A8BCA3B4 /* HeroTransitionTests.swift */; };
+		7E55B00967747C955551C89B /* HeroRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A274F22155E21090229D20 /* HeroRegistry.swift */; };
+		811C73346119815F104C1CD8 /* source_serif_regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9C55916858D1EB06ABD1B4E7 /* source_serif_regular.ttf */; };
+		81326CB5A2329641354831F2 /* SSComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D998C29EE81A1031F0FAA1 /* SSComponents.swift */; };
 		819B41982E448C7FFEFCF6D9 /* Pods_wallApp_dev.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 905A36339E34AF7C857ABEC7 /* Pods_wallApp_dev.framework */; };
+		924A3D191C016B693B575D4C /* WallpaperInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49FBFD0608E015F53B4D5E55 /* WallpaperInfoSheet.swift */; };
+		9B85B5EB228C3CE7395B2392 /* HeroRegistryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99ACACC1F9AA77245181062A /* HeroRegistryTests.swift */; };
 		9D343EC42CB2E8CE00B2B041 /* ic_ad_free.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D343EC32CB2E8CE00B2B041 /* ic_ad_free.png */; };
 		9D343EC52CB2E8CE00B2B041 /* ic_ad_free.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D343EC32CB2E8CE00B2B041 /* ic_ad_free.png */; };
 		9D343ECE2CB43CE100B2B041 /* ic_check_orange.png in Resources */ = {isa = PBXBuildFile; fileRef = 9D343ECC2CB43CE100B2B041 /* ic_check_orange.png */; };
@@ -67,26 +94,6 @@
 		9D4C41962CE436AD00CB950F /* AppleSignInHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C418D2CE436AD00CB950F /* AppleSignInHelper.swift */; };
 		9D4C41972CE436AD00CB950F /* GoogleAuthCoordinatorForIosDefault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C418E2CE436AD00CB950F /* GoogleAuthCoordinatorForIosDefault.swift */; };
 		9D4C41982CE436AD00CB950F /* GoogleSignInHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C418F2CE436AD00CB950F /* GoogleSignInHelper.swift */; };
-		9D4C41A52CE436B500CB950F /* NativeAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41992CE436B500CB950F /* NativeAdView.swift */; };
-		9D4C41A62CE436B500CB950F /* AdTrackingTransparencyInitializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C419D2CE436B500CB950F /* AdTrackingTransparencyInitializer.swift */; };
-		9D4C41A72CE436B500CB950F /* AdUnitIdsIos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C419E2CE436B500CB950F /* AdUnitIdsIos.swift */; };
-		9D4C41A82CE436B500CB950F /* GoogleAdInitializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C419F2CE436B500CB950F /* GoogleAdInitializer.swift */; };
-		9D4C41A92CE436B500CB950F /* NativeAdsCacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41A02CE436B500CB950F /* NativeAdsCacheManager.swift */; };
-		9D4C41AA2CE436B500CB950F /* PresetAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41A12CE436B500CB950F /* PresetAdView.swift */; };
-		9D4C41AB2CE436B500CB950F /* PrivacyMessagingManagerDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41A22CE436B500CB950F /* PrivacyMessagingManagerDelegate.swift */; };
-		9D4C41AC2CE436B500CB950F /* RewardAdCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41A32CE436B500CB950F /* RewardAdCoordinator.swift */; };
-		9D4C41AD2CE436B500CB950F /* NativeAdViewNarrow.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9D4C419A2CE436B500CB950F /* NativeAdViewNarrow.xib */; };
-		9D4C41AE2CE436B500CB950F /* NativeAdViewWide.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9D4C419B2CE436B500CB950F /* NativeAdViewWide.xib */; };
-		9D4C41AF2CE436B500CB950F /* NativeAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41992CE436B500CB950F /* NativeAdView.swift */; };
-		9D4C41B02CE436B500CB950F /* AdTrackingTransparencyInitializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C419D2CE436B500CB950F /* AdTrackingTransparencyInitializer.swift */; };
-		9D4C41B12CE436B500CB950F /* AdUnitIdsIos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C419E2CE436B500CB950F /* AdUnitIdsIos.swift */; };
-		9D4C41B22CE436B500CB950F /* GoogleAdInitializer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C419F2CE436B500CB950F /* GoogleAdInitializer.swift */; };
-		9D4C41B32CE436B500CB950F /* NativeAdsCacheManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41A02CE436B500CB950F /* NativeAdsCacheManager.swift */; };
-		9D4C41B42CE436B500CB950F /* PresetAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41A12CE436B500CB950F /* PresetAdView.swift */; };
-		9D4C41B52CE436B500CB950F /* PrivacyMessagingManagerDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41A22CE436B500CB950F /* PrivacyMessagingManagerDelegate.swift */; };
-		9D4C41B62CE436B500CB950F /* RewardAdCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41A32CE436B500CB950F /* RewardAdCoordinator.swift */; };
-		9D4C41B72CE436B500CB950F /* NativeAdViewNarrow.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9D4C419A2CE436B500CB950F /* NativeAdViewNarrow.xib */; };
-		9D4C41B82CE436B500CB950F /* NativeAdViewWide.xib in Resources */ = {isa = PBXBuildFile; fileRef = 9D4C419B2CE436B500CB950F /* NativeAdViewWide.xib */; };
 		9D4C41BD2CE436B800CB950F /* CurrentScreenProviderIos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41B92CE436B800CB950F /* CurrentScreenProviderIos.swift */; };
 		9D4C41BE2CE436B800CB950F /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41BA2CE436B800CB950F /* Router.swift */; };
 		9D4C41BF2CE436B800CB950F /* UIControllerManagerIos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41BB2CE436B800CB950F /* UIControllerManagerIos.swift */; };
@@ -111,7 +118,6 @@
 		9D4C42682CE436C000CB950F /* CollectionWallpaperFeedPreviewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41D92CE436C000CB950F /* CollectionWallpaperFeedPreviewCell.swift */; };
 		9D4C42692CE436C000CB950F /* ExploreHighlightsHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DA2CE436C000CB950F /* ExploreHighlightsHeaderView.swift */; };
 		9D4C426A2CE436C000CB950F /* HighlightCarouselPageViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DB2CE436C000CB950F /* HighlightCarouselPageViewCell.swift */; };
-		9D4C426B2CE436C000CB950F /* NativeAdCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DC2CE436C000CB950F /* NativeAdCollectionViewCell.swift */; };
 		9D4C426C2CE436C000CB950F /* PresetAdViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DD2CE436C000CB950F /* PresetAdViewCell.swift */; };
 		9D4C426D2CE436C000CB950F /* ProfileCuratorCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DE2CE436C000CB950F /* ProfileCuratorCell.swift */; };
 		9D4C426E2CE436C000CB950F /* SpacerViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DF2CE436C000CB950F /* SpacerViewCell.swift */; };
@@ -241,7 +247,6 @@
 		9D4C42EA2CE436C000CB950F /* CollectionWallpaperFeedPreviewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41D92CE436C000CB950F /* CollectionWallpaperFeedPreviewCell.swift */; };
 		9D4C42EB2CE436C000CB950F /* ExploreHighlightsHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DA2CE436C000CB950F /* ExploreHighlightsHeaderView.swift */; };
 		9D4C42EC2CE436C000CB950F /* HighlightCarouselPageViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DB2CE436C000CB950F /* HighlightCarouselPageViewCell.swift */; };
-		9D4C42ED2CE436C000CB950F /* NativeAdCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DC2CE436C000CB950F /* NativeAdCollectionViewCell.swift */; };
 		9D4C42EE2CE436C000CB950F /* PresetAdViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DD2CE436C000CB950F /* PresetAdViewCell.swift */; };
 		9D4C42EF2CE436C000CB950F /* ProfileCuratorCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DE2CE436C000CB950F /* ProfileCuratorCell.swift */; };
 		9D4C42F02CE436C000CB950F /* SpacerViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4C41DF2CE436C000CB950F /* SpacerViewCell.swift */; };
@@ -597,6 +602,7 @@
 		9DA237BB2B62F510006EFD58 /* montserrat_medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9DA237BA2B62F510006EFD58 /* montserrat_medium.ttf */; };
 		9DBCA5672C9B3CD900F82261 /* photos_app_icon_apple.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DBCA5662C9B3CD900F82261 /* photos_app_icon_apple.png */; };
 		9DBCA5682C9B3CD900F82261 /* photos_app_icon_apple.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DBCA5662C9B3CD900F82261 /* photos_app_icon_apple.png */; };
+		9DD347677CA620BE9D4AD15E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F6E5E8E61AFB9A762827BFA0 /* PrivacyInfo.xcprivacy */; };
 		9DE05D0A2B6A2C2600205704 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DE05D092B6A2C2600205704 /* AppDelegate.swift */; };
 		9DE2C4F12B849152005F23CF /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9DE2C4F02B849152005F23CF /* StoreKit.framework */; };
 		9DEEC8122C2A6DDF004E47FE /* app_icon_citrus.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DEEC80E2C2A6DDF004E47FE /* app_icon_citrus.png */; };
@@ -624,8 +630,20 @@
 		9DFD07222CA6BC4500FE2DB3 /* ic_ai_enhanced.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DFD071E2CA6BC4500FE2DB3 /* ic_ai_enhanced.png */; };
 		9DFD07232CA6BC4500FE2DB3 /* ic_ai_enhanced_circle_outline.png in Resources */ = {isa = PBXBuildFile; fileRef = 9DFD071F2CA6BC4500FE2DB3 /* ic_ai_enhanced_circle_outline.png */; };
 		9DFE4E9C2ADE43D500FF4202 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DFE4E9B2ADE43D500FF4202 /* ContentView.swift */; };
+		A72B5074C77D41509F6872F4 /* LockPreviewOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C655351038171C0190F66546 /* LockPreviewOverlay.swift */; };
+		A9B72737A98BACAFBF8921F8 /* welcome_1.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B0F84134290BAD98D1EDBBC1 /* welcome_1.jpg */; };
+		AB405DAE399F994455C55B33 /* welcome_3.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2325BF5FDB04B21FEBC5A03E /* welcome_3.jpg */; };
+		B444AC306D297EC29C790612 /* SavedToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A73C5D3BB0E4C5064C85898 /* SavedToast.swift */; };
+		BD0278C355857599B12F78DD /* ScreenTourUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E41EDDB80816BBDFD26A6E5A /* ScreenTourUITests.swift */; };
+		C54C04DCD374C079119ECC96 /* PresetAdView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21A7F8E7EBE969CCA75F7D36 /* PresetAdView.swift */; };
+		C6E09E470F4D35262D2532D9 /* welcome_3.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2325BF5FDB04B21FEBC5A03E /* welcome_3.jpg */; };
+		D28922DE0EFCB3F42D435718 /* LaunchMarkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DC4FF58B9F56DC2D0B3FA67 /* LaunchMarkView.swift */; };
 		D420CD75B7AFD54FAA55778A /* Pods_wallAppTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2260013AF4C12170BC12FEBB /* Pods_wallAppTests.framework */; };
+		D8062FB302DDAEDA023E402D /* welcome_1.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B0F84134290BAD98D1EDBBC1 /* welcome_1.jpg */; };
+		E8B78FDA8C2C4D87EE6E354F /* SSTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 669AA224C21488C5C1E94E10 /* SSTheme.swift */; };
+		EEDCF4031F9CC2866A738148 /* LockPreviewOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = C655351038171C0190F66546 /* LockPreviewOverlay.swift */; };
 		F4A5802750F5BDA0E6BFDB11 /* Pods_wallApp_wallAppUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10E9FD9E8CBDB8377AABCBB /* Pods_wallApp_wallAppUITests.framework */; };
+		FA182B9946D014EFBDE0746F /* HeroTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5DC5DD92A7CC7B5FCC8CA93 /* HeroTransition.swift */; };
 		FC06A94AF6D2DFF66AA12289 /* Pods_wallApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C50362FE335679B06039600D /* Pods_wallApp.framework */; };
 /* End PBXBuildFile section */
 
@@ -648,7 +666,12 @@
 
 /* Begin PBXFileReference section */
 		087D52134222EA160B7D30F2 /* Pods-wallApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp.release.xcconfig"; path = "Target Support Files/Pods-wallApp/Pods-wallApp.release.xcconfig"; sourceTree = "<group>"; };
+		12521DE4144776D2A8BCA3B4 /* HeroTransitionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeroTransitionTests.swift; sourceTree = "<group>"; };
+		1A73C5D3BB0E4C5064C85898 /* SavedToast.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SavedToast.swift; sourceTree = "<group>"; };
+		21A7F8E7EBE969CCA75F7D36 /* PresetAdView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PresetAdView.swift; sourceTree = "<group>"; };
 		2260013AF4C12170BC12FEBB /* Pods_wallAppTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_wallAppTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		2325BF5FDB04B21FEBC5A03E /* welcome_3.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = welcome_3.jpg; path = ../../../../shared/data/resources/src/commonMain/composeResources/drawable/welcome_3.jpg; sourceTree = "<group>"; };
+		452EDC0084CAE53554F393EF /* EmptyFavoritesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EmptyFavoritesView.swift; sourceTree = "<group>"; };
 		463904952CF5B6E800430530 /* CollectionActionScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionActionScreenView.swift; sourceTree = "<group>"; };
 		463904962CF5B6E800430530 /* WallpaperSingleActionScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WallpaperSingleActionScreenView.swift; sourceTree = "<group>"; };
 		466109552BF2464500B4AB72 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -671,11 +694,19 @@
 		46DECF452C5A65CD0003B5B9 /* heart_small.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; name = heart_small.json; path = ../../../../shared/data/resources/src/androidMain/res/raw/heart_small.json; sourceTree = "<group>"; };
 		46F752AC2B55980800D0084F /* Products.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Products.storekit; sourceTree = "<group>"; };
 		47DE82C4EB0BA380D7BC2A43 /* Pods-wallApp-dev.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp-dev.release.xcconfig"; path = "Target Support Files/Pods-wallApp-dev/Pods-wallApp-dev.release.xcconfig"; sourceTree = "<group>"; };
+		49FBFD0608E015F53B4D5E55 /* WallpaperInfoSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WallpaperInfoSheet.swift; sourceTree = "<group>"; };
+		51D998C29EE81A1031F0FAA1 /* SSComponents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SSComponents.swift; sourceTree = "<group>"; };
 		5658AA4D98B516D7E1082660 /* Pods-wallApp-wallAppUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp-wallAppUITests.debug.xcconfig"; path = "Target Support Files/Pods-wallApp-wallAppUITests/Pods-wallApp-wallAppUITests.debug.xcconfig"; sourceTree = "<group>"; };
 		5D5EEFD62C10AAC100FA1283 /* AppTrackingTransparency.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppTrackingTransparency.framework; path = System/Library/Frameworks/AppTrackingTransparency.framework; sourceTree = SDKROOT; };
 		5D5EEFD82C10ADA500FA1283 /* AdSupport.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdSupport.framework; path = System/Library/Frameworks/AdSupport.framework; sourceTree = SDKROOT; };
 		6498180E58AE80B8F1574B0B /* Pods-wallAppTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallAppTests.release.xcconfig"; path = "Target Support Files/Pods-wallAppTests/Pods-wallAppTests.release.xcconfig"; sourceTree = "<group>"; };
+		669AA224C21488C5C1E94E10 /* SSTheme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SSTheme.swift; sourceTree = "<group>"; };
+		83A274F22155E21090229D20 /* HeroRegistry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeroRegistry.swift; sourceTree = "<group>"; };
+		8DC4FF58B9F56DC2D0B3FA67 /* LaunchMarkView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LaunchMarkView.swift; sourceTree = "<group>"; };
 		905A36339E34AF7C857ABEC7 /* Pods_wallApp_dev.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_wallApp_dev.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		99ACACC1F9AA77245181062A /* HeroRegistryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeroRegistryTests.swift; sourceTree = "<group>"; };
+		9C55916858D1EB06ABD1B4E7 /* source_serif_regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = source_serif_regular.ttf; path = ../../../../shared/data/resources/src/commonMain/resources/font/source_serif_regular.ttf; sourceTree = "<group>"; };
+		9CBA3CCB3775CFB1DF59C284 /* source_serif_italic.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = source_serif_italic.ttf; path = ../../../../shared/data/resources/src/commonMain/resources/font/source_serif_italic.ttf; sourceTree = "<group>"; };
 		9D23E31D2B3136D50034E135 /* wallApp.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = wallApp.entitlements; sourceTree = "<group>"; };
 		9D343EC32CB2E8CE00B2B041 /* ic_ad_free.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = ic_ad_free.png; path = ../../../../shared/data/resources/src/commonMain/composeResources/drawable/ic_ad_free.png; sourceTree = "<group>"; };
 		9D343ECC2CB43CE100B2B041 /* ic_check_orange.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = ic_check_orange.png; path = ../../../../shared/data/resources/src/commonMain/composeResources/drawable/ic_check_orange.png; sourceTree = "<group>"; };
@@ -689,16 +720,6 @@
 		9D4C418D2CE436AD00CB950F /* AppleSignInHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSignInHelper.swift; sourceTree = "<group>"; };
 		9D4C418E2CE436AD00CB950F /* GoogleAuthCoordinatorForIosDefault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAuthCoordinatorForIosDefault.swift; sourceTree = "<group>"; };
 		9D4C418F2CE436AD00CB950F /* GoogleSignInHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleSignInHelper.swift; sourceTree = "<group>"; };
-		9D4C41992CE436B500CB950F /* NativeAdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdView.swift; sourceTree = "<group>"; };
-		9D4C419A2CE436B500CB950F /* NativeAdViewNarrow.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = NativeAdViewNarrow.xib; sourceTree = "<group>"; };
-		9D4C419B2CE436B500CB950F /* NativeAdViewWide.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = NativeAdViewWide.xib; sourceTree = "<group>"; };
-		9D4C419D2CE436B500CB950F /* AdTrackingTransparencyInitializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdTrackingTransparencyInitializer.swift; sourceTree = "<group>"; };
-		9D4C419E2CE436B500CB950F /* AdUnitIdsIos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdUnitIdsIos.swift; sourceTree = "<group>"; };
-		9D4C419F2CE436B500CB950F /* GoogleAdInitializer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAdInitializer.swift; sourceTree = "<group>"; };
-		9D4C41A02CE436B500CB950F /* NativeAdsCacheManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdsCacheManager.swift; sourceTree = "<group>"; };
-		9D4C41A12CE436B500CB950F /* PresetAdView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetAdView.swift; sourceTree = "<group>"; };
-		9D4C41A22CE436B500CB950F /* PrivacyMessagingManagerDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyMessagingManagerDelegate.swift; sourceTree = "<group>"; };
-		9D4C41A32CE436B500CB950F /* RewardAdCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardAdCoordinator.swift; sourceTree = "<group>"; };
 		9D4C41B92CE436B800CB950F /* CurrentScreenProviderIos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrentScreenProviderIos.swift; sourceTree = "<group>"; };
 		9D4C41BA2CE436B800CB950F /* Router.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
 		9D4C41BB2CE436B800CB950F /* UIControllerManagerIos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIControllerManagerIos.swift; sourceTree = "<group>"; };
@@ -718,7 +739,6 @@
 		9D4C41D92CE436C000CB950F /* CollectionWallpaperFeedPreviewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionWallpaperFeedPreviewCell.swift; sourceTree = "<group>"; };
 		9D4C41DA2CE436C000CB950F /* ExploreHighlightsHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreHighlightsHeaderView.swift; sourceTree = "<group>"; };
 		9D4C41DB2CE436C000CB950F /* HighlightCarouselPageViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightCarouselPageViewCell.swift; sourceTree = "<group>"; };
-		9D4C41DC2CE436C000CB950F /* NativeAdCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAdCollectionViewCell.swift; sourceTree = "<group>"; };
 		9D4C41DD2CE436C000CB950F /* PresetAdViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresetAdViewCell.swift; sourceTree = "<group>"; };
 		9D4C41DE2CE436C000CB950F /* ProfileCuratorCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileCuratorCell.swift; sourceTree = "<group>"; };
 		9D4C41DF2CE436C000CB950F /* SpacerViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpacerViewCell.swift; sourceTree = "<group>"; };
@@ -980,12 +1000,19 @@
 		9DFD071E2CA6BC4500FE2DB3 /* ic_ai_enhanced.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = ic_ai_enhanced.png; path = ../../../../shared/data/resources/src/commonMain/composeResources/drawable/ic_ai_enhanced.png; sourceTree = "<group>"; };
 		9DFD071F2CA6BC4500FE2DB3 /* ic_ai_enhanced_circle_outline.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = ic_ai_enhanced_circle_outline.png; path = ../../../../shared/data/resources/src/commonMain/composeResources/drawable/ic_ai_enhanced_circle_outline.png; sourceTree = "<group>"; };
 		9DFE4E9B2ADE43D500FF4202 /* ContentView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		ADCAF03E6A85231ED53D9FCF /* welcome_2.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = welcome_2.jpg; path = ../../../../shared/data/resources/src/commonMain/composeResources/drawable/welcome_2.jpg; sourceTree = "<group>"; };
+		B0F84134290BAD98D1EDBBC1 /* welcome_1.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = welcome_1.jpg; path = ../../../../shared/data/resources/src/commonMain/composeResources/drawable/welcome_1.jpg; sourceTree = "<group>"; };
 		B10E9FD9E8CBDB8377AABCBB /* Pods_wallApp_wallAppUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_wallApp_wallAppUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		B39B738CD9DAB1F1BB9CBBF4 /* HowToSetSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HowToSetSheet.swift; sourceTree = "<group>"; };
 		C50362FE335679B06039600D /* Pods_wallApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_wallApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		C5DC5DD92A7CC7B5FCC8CA93 /* HeroTransition.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HeroTransition.swift; sourceTree = "<group>"; };
+		C655351038171C0190F66546 /* LockPreviewOverlay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LockPreviewOverlay.swift; sourceTree = "<group>"; };
 		E0F5E2CEBC5C32A83CAEA653 /* Pods-wallAppTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallAppTests.debug.xcconfig"; path = "Target Support Files/Pods-wallAppTests/Pods-wallAppTests.debug.xcconfig"; sourceTree = "<group>"; };
+		E41EDDB80816BBDFD26A6E5A /* ScreenTourUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenTourUITests.swift; sourceTree = "<group>"; };
 		ED58C118F1D59C4097654199 /* Pods-wallApp-dev.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp-dev.debug.xcconfig"; path = "Target Support Files/Pods-wallApp-dev/Pods-wallApp-dev.debug.xcconfig"; sourceTree = "<group>"; };
 		ED78DD64E603E70A7AE33B0B /* Pods-wallApp-wallAppUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp-wallAppUITests.release.xcconfig"; path = "Target Support Files/Pods-wallApp-wallAppUITests/Pods-wallApp-wallAppUITests.release.xcconfig"; sourceTree = "<group>"; };
 		F6D20EFEEBEF45C2D514A9EF /* Pods-wallApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-wallApp.debug.xcconfig"; path = "Target Support Files/Pods-wallApp/Pods-wallApp.debug.xcconfig"; sourceTree = "<group>"; };
+		F6E5E8E61AFB9A762827BFA0 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1078,12 +1105,32 @@
 			path = LottieAnimations;
 			sourceTree = "<group>";
 		};
+		9A5E0E11A1F6FFCB546CC695 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				669AA224C21488C5C1E94E10 /* SSTheme.swift */,
+				51D998C29EE81A1031F0FAA1 /* SSComponents.swift */,
+				83A274F22155E21090229D20 /* HeroRegistry.swift */,
+				8DC4FF58B9F56DC2D0B3FA67 /* LaunchMarkView.swift */,
+				452EDC0084CAE53554F393EF /* EmptyFavoritesView.swift */,
+				1A73C5D3BB0E4C5064C85898 /* SavedToast.swift */,
+				B39B738CD9DAB1F1BB9CBBF4 /* HowToSetSheet.swift */,
+				C655351038171C0190F66546 /* LockPreviewOverlay.swift */,
+				49FBFD0608E015F53B4D5E55 /* WallpaperInfoSheet.swift */,
+				C5DC5DD92A7CC7B5FCC8CA93 /* HeroTransition.swift */,
+			);
+			name = Design;
+			path = Design;
+			sourceTree = "<group>";
+		};
 		9D4372672AD8DEBE003D7ED4 /* fonts */ = {
 			isa = PBXGroup;
 			children = (
 				9D43726C2AD8DF85003D7ED4 /* montserrat_bold.ttf */,
 				9DA237BA2B62F510006EFD58 /* montserrat_medium.ttf */,
 				9D4372692AD8DF85003D7ED4 /* montserrat_semi_bold.ttf */,
+				9C55916858D1EB06ABD1B4E7 /* source_serif_regular.ttf */,
+				9CBA3CCB3775CFB1DF59C284 /* source_serif_italic.ttf */,
 			);
 			path = fonts;
 			sourceTree = "<group>";
@@ -1110,31 +1157,6 @@
 				9D4C418F2CE436AD00CB950F /* GoogleSignInHelper.swift */,
 			);
 			path = Account;
-			sourceTree = "<group>";
-		};
-		9D4C419C2CE436B500CB950F /* NativeAds */ = {
-			isa = PBXGroup;
-			children = (
-				9D4C41992CE436B500CB950F /* NativeAdView.swift */,
-				9D4C419A2CE436B500CB950F /* NativeAdViewNarrow.xib */,
-				9D4C419B2CE436B500CB950F /* NativeAdViewWide.xib */,
-			);
-			path = NativeAds;
-			sourceTree = "<group>";
-		};
-		9D4C41A42CE436B500CB950F /* Ads */ = {
-			isa = PBXGroup;
-			children = (
-				9D4C419C2CE436B500CB950F /* NativeAds */,
-				9D4C419D2CE436B500CB950F /* AdTrackingTransparencyInitializer.swift */,
-				9D4C419E2CE436B500CB950F /* AdUnitIdsIos.swift */,
-				9D4C419F2CE436B500CB950F /* GoogleAdInitializer.swift */,
-				9D4C41A02CE436B500CB950F /* NativeAdsCacheManager.swift */,
-				9D4C41A12CE436B500CB950F /* PresetAdView.swift */,
-				9D4C41A22CE436B500CB950F /* PrivacyMessagingManagerDelegate.swift */,
-				9D4C41A32CE436B500CB950F /* RewardAdCoordinator.swift */,
-			);
-			path = Ads;
 			sourceTree = "<group>";
 		};
 		9D4C41BC2CE436B800CB950F /* Navigation */ = {
@@ -1201,7 +1223,6 @@
 				9D4C41D92CE436C000CB950F /* CollectionWallpaperFeedPreviewCell.swift */,
 				9D4C41DA2CE436C000CB950F /* ExploreHighlightsHeaderView.swift */,
 				9D4C41DB2CE436C000CB950F /* HighlightCarouselPageViewCell.swift */,
-				9D4C41DC2CE436C000CB950F /* NativeAdCollectionViewCell.swift */,
 				9D4C41DD2CE436C000CB950F /* PresetAdViewCell.swift */,
 				9D4C41DE2CE436C000CB950F /* ProfileCuratorCell.swift */,
 				9D4C41DF2CE436C000CB950F /* SpacerViewCell.swift */,
@@ -1397,6 +1418,7 @@
 				9D4C42512CE436C000CB950F /* TransparentBlurView.swift */,
 				9D4C42522CE436C000CB950F /* VideoPlayerVIew.swift */,
 				9D4C42532CE436C000CB950F /* ViewRenderer.swift */,
+				21A7F8E7EBE969CCA75F7D36 /* PresetAdView.swift */,
 			);
 			path = Widget;
 			sourceTree = "<group>";
@@ -1419,6 +1441,7 @@
 				9D4C425A2CE436C000CB950F /* UIKitFactoryIosDefault.swift */,
 				9D4C425B2CE436C000CB950F /* UIViewControllerExt.swift */,
 				9D4C42542CE436C000CB950F /* Widget */,
+				9A5E0E11A1F6FFCB546CC695 /* Design */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -1622,7 +1645,6 @@
 			isa = PBXGroup;
 			children = (
 				9D4C41902CE436AD00CB950F /* Account */,
-				9D4C41A42CE436B500CB950F /* Ads */,
 				9DE05D092B6A2C2600205704 /* AppDelegate.swift */,
 				9D57DDAC2A0B0F7400680ABD /* Assets.xcassets */,
 				9D4C44192CE436DA00CB950F /* Billing */,
@@ -1648,6 +1670,7 @@
 				9D4C41C82CE436BD00CB950F /* SystemPhoto */,
 				9D4C425C2CE436C000CB950F /* UI */,
 				9D4C43652CE436C200CB950F /* Util */,
+				F6E5E8E61AFB9A762827BFA0 /* PrivacyInfo.xcprivacy */,
 			);
 			path = wallApp;
 			sourceTree = "<group>";
@@ -1664,6 +1687,8 @@
 			isa = PBXGroup;
 			children = (
 				9D57DDB92A0B0F7400680ABD /* wallAppTests.swift */,
+				99ACACC1F9AA77245181062A /* HeroRegistryTests.swift */,
+				12521DE4144776D2A8BCA3B4 /* HeroTransitionTests.swift */,
 			);
 			path = wallAppTests;
 			sourceTree = "<group>";
@@ -1673,6 +1698,7 @@
 			children = (
 				9D57DDC32A0B0F7400680ABD /* wallAppUITests.swift */,
 				9D57DDC52A0B0F7400680ABD /* wallAppUITestsLaunchTests.swift */,
+				E41EDDB80816BBDFD26A6E5A /* ScreenTourUITests.swift */,
 			);
 			path = wallAppUITests;
 			sourceTree = "<group>";
@@ -1769,6 +1795,9 @@
 				9D7FA30A2C1977E4004B51CB /* waterfall_gradient_black_vertical.png */,
 				9D7FA3132C1977E4004B51CB /* waterfall_gradient_white.png */,
 				9D7FA2FF2C1977E3004B51CB /* waterfall_gradient_white_vertical.png */,
+				B0F84134290BAD98D1EDBBC1 /* welcome_1.jpg */,
+				ADCAF03E6A85231ED53D9FCF /* welcome_2.jpg */,
+				2325BF5FDB04B21FEBC5A03E /* welcome_3.jpg */,
 			);
 			path = Resource;
 			sourceTree = "<group>";
@@ -1803,7 +1832,6 @@
 				9D57DDA32A0B0F7300680ABD /* Resources */,
 				9D89FA6B2ADF7FE500C4FD40 /* Upload Crashlytics Symbols */,
 				094702453566113D193894C2 /* [CP] Embed Pods Frameworks */,
-				13E9F86329B833D44BA73A1D /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -1842,7 +1870,6 @@
 				9D57DDBC2A0B0F7400680ABD /* Frameworks */,
 				9D57DDBD2A0B0F7400680ABD /* Resources */,
 				BE1FD94DA848FAF2CEC54C08 /* [CP] Embed Pods Frameworks */,
-				003F74678F51FE6BDA392341 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -1866,7 +1893,6 @@
 				9D8B30472BBD5D7100980B2A /* Resources */,
 				9D8B30572BBD5D7100980B2A /* Upload Crashlytics Symbols */,
 				9A0D3A5F317962FD20E613F9 /* [CP] Embed Pods Frameworks */,
-				2993EF23B6523D85EE940703 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -1985,8 +2011,6 @@
 				9D7FA3782C1977E4004B51CB /* ic_info.png in Resources */,
 				9D7FA3442C1977E4004B51CB /* ic_home_selected.png in Resources */,
 				9DEEC8122C2A6DDF004E47FE /* app_icon_citrus.png in Resources */,
-				9D4C41AD2CE436B500CB950F /* NativeAdViewNarrow.xib in Resources */,
-				9D4C41AE2CE436B500CB950F /* NativeAdViewWide.xib in Resources */,
 				9D4372752AD8DF85003D7ED4 /* montserrat_bold.ttf in Resources */,
 				9DA237BB2B62F510006EFD58 /* montserrat_medium.ttf in Resources */,
 				9D7FA3682C1977E4004B51CB /* ic_explore_unselected.png in Resources */,
@@ -2019,6 +2043,12 @@
 				9DF1D49A2E6681BD00851872 /* ic_plus_on_background.png in Resources */,
 				9DF1D49B2E6681BD00851872 /* ic_plus_circle_outline.png in Resources */,
 				9DEEC8152C2A6DDF004E47FE /* app_icon_ivory.png in Resources */,
+				9DD347677CA620BE9D4AD15E /* PrivacyInfo.xcprivacy in Resources */,
+				230E6E2D698C17EC1CC25AC7 /* source_serif_regular.ttf in Resources */,
+				1208DF00752BF0093D2FCB63 /* source_serif_italic.ttf in Resources */,
+				D8062FB302DDAEDA023E402D /* welcome_1.jpg in Resources */,
+				70597198DCC60ABB617A7B1A /* welcome_2.jpg in Resources */,
+				C6E09E470F4D35262D2532D9 /* welcome_3.jpg in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2084,8 +2114,6 @@
 				9D8B304F2BBD5D7100980B2A /* Assets.xcassets in Resources */,
 				9D7FA3612C1977E4004B51CB /* ic_account_selected.png in Resources */,
 				9D5566ED2CB73361004CC55C /* app_icon_preview_plus_standard_dark.png in Resources */,
-				9D4C41B72CE436B500CB950F /* NativeAdViewNarrow.xib in Resources */,
-				9D4C41B82CE436B500CB950F /* NativeAdViewWide.xib in Resources */,
 				9D5566EE2CB73361004CC55C /* app_icon_preview_plus_standard_light.png in Resources */,
 				9D5566EF2CB73361004CC55C /* app_icon_preview_plus_unlimited_dark.png in Resources */,
 				9D5566F02CB73361004CC55C /* app_icon_preview_plus_unlimited_light.png in Resources */,
@@ -2136,29 +2164,18 @@
 				9DFD07202CA6BC4500FE2DB3 /* ic_ai_enhanced.png in Resources */,
 				9DFD07212CA6BC4500FE2DB3 /* ic_ai_enhanced_circle_outline.png in Resources */,
 				9DEEC8292C2B5553004E47FE /* app_icon_celebration_dev.png in Resources */,
+				4C83DD4D3EA508BBFD7B4CC6 /* PrivacyInfo.xcprivacy in Resources */,
+				811C73346119815F104C1CD8 /* source_serif_regular.ttf in Resources */,
+				151A03ED0BA619489D6C44DE /* source_serif_italic.ttf in Resources */,
+				A9B72737A98BACAFBF8921F8 /* welcome_1.jpg in Resources */,
+				20E0520156029C3FFD437B2A /* welcome_2.jpg in Resources */,
+				AB405DAE399F994455C55B33 /* welcome_3.jpg in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		003F74678F51FE6BDA392341 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-wallApp-wallAppUITests/Pods-wallApp-wallAppUITests-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-wallApp-wallAppUITests/Pods-wallApp-wallAppUITests-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-wallApp-wallAppUITests/Pods-wallApp-wallAppUITests-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
 		094702453566113D193894C2 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -2174,40 +2191,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-wallApp/Pods-wallApp-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		13E9F86329B833D44BA73A1D /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-wallApp/Pods-wallApp-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-wallApp/Pods-wallApp-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-wallApp/Pods-wallApp-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		2993EF23B6523D85EE940703 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-wallApp-dev/Pods-wallApp-dev-resources-${CONFIGURATION}-input-files.xcfilelist",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputFileListPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-wallApp-dev/Pods-wallApp-dev-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-wallApp-dev/Pods-wallApp-dev-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 		466109512BF22F3400B4AB72 /* GoogleServices-Info File Script */ = {
@@ -2459,14 +2442,6 @@
 			files = (
 				9DE05D0A2B6A2C2600205704 /* AppDelegate.swift in Sources */,
 				9DFE4E9C2ADE43D500FF4202 /* ContentView.swift in Sources */,
-				9D4C41A52CE436B500CB950F /* NativeAdView.swift in Sources */,
-				9D4C41A62CE436B500CB950F /* AdTrackingTransparencyInitializer.swift in Sources */,
-				9D4C41A72CE436B500CB950F /* AdUnitIdsIos.swift in Sources */,
-				9D4C41A82CE436B500CB950F /* GoogleAdInitializer.swift in Sources */,
-				9D4C41A92CE436B500CB950F /* NativeAdsCacheManager.swift in Sources */,
-				9D4C41AA2CE436B500CB950F /* PresetAdView.swift in Sources */,
-				9D4C41AB2CE436B500CB950F /* PrivacyMessagingManagerDelegate.swift in Sources */,
-				9D4C41AC2CE436B500CB950F /* RewardAdCoordinator.swift in Sources */,
 				9D4C41C92CE436BD00CB950F /* SystemPhotoPickerIos.swift in Sources */,
 				9D4C425D2CE436C000CB950F /* AnimationUINavigationControllerDelegate.swift in Sources */,
 				9D4C425E2CE436C000CB950F /* AppRootView.swift in Sources */,
@@ -2483,7 +2458,6 @@
 				9D4C42682CE436C000CB950F /* CollectionWallpaperFeedPreviewCell.swift in Sources */,
 				9D4C42692CE436C000CB950F /* ExploreHighlightsHeaderView.swift in Sources */,
 				9D4C426A2CE436C000CB950F /* HighlightCarouselPageViewCell.swift in Sources */,
-				9D4C426B2CE436C000CB950F /* NativeAdCollectionViewCell.swift in Sources */,
 				9D4C426C2CE436C000CB950F /* PresetAdViewCell.swift in Sources */,
 				9D4C426D2CE436C000CB950F /* ProfileCuratorCell.swift in Sources */,
 				9D4C426E2CE436C000CB950F /* SpacerViewCell.swift in Sources */,
@@ -2668,6 +2642,17 @@
 				9D4C41BE2CE436B800CB950F /* Router.swift in Sources */,
 				9D4C41BF2CE436B800CB950F /* UIControllerManagerIos.swift in Sources */,
 				9D4C41C52CE436BB00CB950F /* NetworkStateNativeIos.swift in Sources */,
+				C54C04DCD374C079119ECC96 /* PresetAdView.swift in Sources */,
+				370C9075CB5F844AFF695C4D /* SSTheme.swift in Sources */,
+				6B5E654A2CB908858307676E /* SSComponents.swift in Sources */,
+				165BE11A152ADF76F0A00AEB /* HeroRegistry.swift in Sources */,
+				D28922DE0EFCB3F42D435718 /* LaunchMarkView.swift in Sources */,
+				342442C10A5B4B476BEE92DF /* EmptyFavoritesView.swift in Sources */,
+				73CFCDA0BD920C5AE166FACA /* SavedToast.swift in Sources */,
+				1E3751F0469247AD544411A6 /* HowToSetSheet.swift in Sources */,
+				EEDCF4031F9CC2866A738148 /* LockPreviewOverlay.swift in Sources */,
+				07CD53C23FAB570D95EC72A0 /* WallpaperInfoSheet.swift in Sources */,
+				FA182B9946D014EFBDE0746F /* HeroTransition.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2676,6 +2661,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				9D57DDBA2A0B0F7400680ABD /* wallAppTests.swift in Sources */,
+				9B85B5EB228C3CE7395B2392 /* HeroRegistryTests.swift in Sources */,
+				77B40083563457E7C1A6EA85 /* HeroTransitionTests.swift in Sources */,
+				E8B78FDA8C2C4D87EE6E354F /* SSTheme.swift in Sources */,
+				2F565B6C08E60C74FE5451D2 /* HeroRegistry.swift in Sources */,
+				18ABB5A1FD174B8FEDE51032 /* HeroTransition.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2685,6 +2675,7 @@
 			files = (
 				9D57DDC42A0B0F7400680ABD /* wallAppUITests.swift in Sources */,
 				9D57DDC62A0B0F7400680ABD /* wallAppUITestsLaunchTests.swift in Sources */,
+				BD0278C355857599B12F78DD /* ScreenTourUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2694,14 +2685,6 @@
 			files = (
 				9D8B2FFC2BBD5D7100980B2A /* AppDelegate.swift in Sources */,
 				9D8B30312BBD5D7100980B2A /* ContentView.swift in Sources */,
-				9D4C41AF2CE436B500CB950F /* NativeAdView.swift in Sources */,
-				9D4C41B02CE436B500CB950F /* AdTrackingTransparencyInitializer.swift in Sources */,
-				9D4C41B12CE436B500CB950F /* AdUnitIdsIos.swift in Sources */,
-				9D4C41B22CE436B500CB950F /* GoogleAdInitializer.swift in Sources */,
-				9D4C41B32CE436B500CB950F /* NativeAdsCacheManager.swift in Sources */,
-				9D4C41B42CE436B500CB950F /* PresetAdView.swift in Sources */,
-				9D4C41B52CE436B500CB950F /* PrivacyMessagingManagerDelegate.swift in Sources */,
-				9D4C41B62CE436B500CB950F /* RewardAdCoordinator.swift in Sources */,
 				9D4C41CA2CE436BD00CB950F /* SystemPhotoPickerIos.swift in Sources */,
 				9D4C42DF2CE436C000CB950F /* AnimationUINavigationControllerDelegate.swift in Sources */,
 				9D4C42E02CE436C000CB950F /* AppRootView.swift in Sources */,
@@ -2718,7 +2701,6 @@
 				9D4C42EA2CE436C000CB950F /* CollectionWallpaperFeedPreviewCell.swift in Sources */,
 				9D4C42EB2CE436C000CB950F /* ExploreHighlightsHeaderView.swift in Sources */,
 				9D4C42EC2CE436C000CB950F /* HighlightCarouselPageViewCell.swift in Sources */,
-				9D4C42ED2CE436C000CB950F /* NativeAdCollectionViewCell.swift in Sources */,
 				9D4C42EE2CE436C000CB950F /* PresetAdViewCell.swift in Sources */,
 				9D4C42EF2CE436C000CB950F /* ProfileCuratorCell.swift in Sources */,
 				9D4C42F02CE436C000CB950F /* SpacerViewCell.swift in Sources */,
@@ -2903,6 +2885,17 @@
 				9D4C41C12CE436B800CB950F /* Router.swift in Sources */,
 				9D4C41C22CE436B800CB950F /* UIControllerManagerIos.swift in Sources */,
 				9D4C41C62CE436BB00CB950F /* NetworkStateNativeIos.swift in Sources */,
+				424EABD117EB0182A63EC915 /* PresetAdView.swift in Sources */,
+				3950C5752D31A317247F0724 /* SSTheme.swift in Sources */,
+				81326CB5A2329641354831F2 /* SSComponents.swift in Sources */,
+				7E55B00967747C955551C89B /* HeroRegistry.swift in Sources */,
+				6D4FE6ED273C0DA81699AEEB /* LaunchMarkView.swift in Sources */,
+				73ECB75B19C400644AA72A07 /* EmptyFavoritesView.swift in Sources */,
+				B444AC306D297EC29C790612 /* SavedToast.swift in Sources */,
+				23F82989DA89A6C2108A451E /* HowToSetSheet.swift in Sources */,
+				A72B5074C77D41509F6872F4 /* LockPreviewOverlay.swift in Sources */,
+				924A3D191C016B693B575D4C /* WallpaperInfoSheet.swift in Sources */,
+				54846ECD725FF6E00295447E /* HeroTransition.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -3063,11 +3056,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = wallApp/wallApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"wallApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FJ2SN4S3GL;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -3075,12 +3068,12 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp/Info-Prod.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "($CFBundleDisplayName)";
+				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
+				INFOPLIST_KEY_CFBundleName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "($NSUserTrackingUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3091,13 +3084,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.4;
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
 					WallApp,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.Wallapp;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -3118,10 +3111,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = wallApp/wallApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"wallApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FJ2SN4S3GL;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -3129,12 +3122,12 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp/Info-Prod.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "($CFBundleDisplayName)";
+				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
+				INFOPLIST_KEY_CFBundleName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "($NSUserTrackingUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3145,13 +3138,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.4;
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
 					WallApp,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.Wallapp;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -3170,12 +3163,12 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.wallapp.wallAppTests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -3190,12 +3183,12 @@
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.wallapp.wallAppTests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -3209,11 +3202,11 @@
 			baseConfigurationReference = 5658AA4D98B516D7E1082660 /* Pods-wallApp-wallAppUITests.debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.wallapp.wallAppUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -3227,11 +3220,11 @@
 			baseConfigurationReference = ED78DD64E603E70A7AE33B0B /* Pods-wallApp-wallAppUITests.release.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.wallapp.wallAppUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
@@ -3248,11 +3241,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = wallApp/wallApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_ASSET_PATHS = "\"wallApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FJ2SN4S3GL;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -3260,12 +3253,12 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp-dev/Info-Dev.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "($CFBundleDisplayName)";
+				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
+				INFOPLIST_KEY_CFBundleName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "($NSUserTrackingUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3276,13 +3269,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.4;
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
 					WallApp,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.development.Wallapp;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -3299,10 +3292,10 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = wallApp/wallApp.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
-				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"wallApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = FJ2SN4S3GL;
 				ENABLE_PREVIEWS = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(SRCROOT)/../../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -3310,12 +3303,12 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "wallApp-dev/Info-Dev.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "($CFBundleDisplayName)";
+				INFOPLIST_KEY_CFBundleDisplayName = StillScenes;
+				INFOPLIST_KEY_CFBundleName = StillScenes;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.graphics-design";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "";
-				INFOPLIST_KEY_NSUserTrackingUsageDescription = "($NSUserTrackingUsageDescription)";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "StillScenes saves wallpapers you download to your Photos so you can set them as your wallpaper.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "StillScenes needs access to your Photos to save wallpapers and to let you pick a photo.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -3326,13 +3319,13 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3.4;
+				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
 					WallApp,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.development.Wallapp;
+				PRODUCT_BUNDLE_IDENTIFIER = app.stillscenes.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;

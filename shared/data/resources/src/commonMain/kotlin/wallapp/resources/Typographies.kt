@@ -4,15 +4,30 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
 import wallapp.resources.font.FontFamily.MontserratFontFamily
+import wallapp.resources.font.FontFamily.SourceSerifFontFamily
+import wallapp.system.platform.PlatformFeature
 
 
 object Typographies {
+
+    /**
+     * Font for display/headline slots: the bundled serif where [PlatformFeature.SerifHeadings]
+     * (iOS), otherwise [fallback] (Montserrat), so Android and desktop are unchanged.
+     */
+    @Composable
+    fun headingFontFamily(fallback: FontFamily): FontFamily =
+        if (PlatformFeature.SerifHeadings) SourceSerifFontFamily() else fallback
+
+    private val serifWeight = FontWeight.Normal
 
     @Composable
     fun Montserrat(): Typography {
         val defaultTypography = Typography()
         val fontFamily = MontserratFontFamily()
+        val headingFamily = headingFontFamily(fontFamily)
+        val serif = PlatformFeature.SerifHeadings
 
         // Use an obviously excessive size to identify if a non-supported typography is being
         // used.
@@ -76,11 +91,11 @@ object Typographies {
              * [wallapp.font.TextStyle.Headline]:
              */
             titleLarge = defaultTypography.titleLarge.copy(
-                fontFamily = fontFamily,
-                fontWeight = FontWeight.Bold,
+                fontFamily = headingFamily,
+                fontWeight = if (serif) serifWeight else FontWeight.Bold,
                 fontSize = 24.sp,
                 lineHeight = 28.sp,
-                letterSpacing = 0.sp,
+                letterSpacing = if (serif) (-0.3).sp else 0.sp,
             ),
 
             /**
@@ -100,11 +115,11 @@ object Typographies {
              * [wallapp.font.TextStyle.Display]:
              */
             headlineLarge = defaultTypography.headlineLarge.copy(
-                fontFamily = fontFamily,
-                fontWeight = FontWeight.Bold,
+                fontFamily = headingFamily,
+                fontWeight = if (serif) serifWeight else FontWeight.Bold,
                 fontSize = 32.sp,
                 lineHeight = 36.sp,
-                letterSpacing = (-0.2).sp,
+                letterSpacing = if (serif) (-0.6).sp else (-0.2).sp,
             ),
 
             displaySmall = fontStyleInvalid,
@@ -118,6 +133,8 @@ object Typographies {
     fun Montserrat3rdParty() : Typography {
         val defaultTypography = Typography()
         val fontFamily = MontserratFontFamily()
+        val headingFamily = headingFontFamily(fontFamily)
+        val serif = PlatformFeature.SerifHeadings
 
         // Use an obviously excessive size to identify if a non-supported typography is being
         // used.
@@ -199,11 +216,11 @@ object Typographies {
              * [wallapp.font.TextStyle.Headline]:
              */
             titleLarge = defaultTypography.titleLarge.copy(
-                fontFamily = fontFamily,
-                fontWeight = FontWeight.Bold,
+                fontFamily = headingFamily,
+                fontWeight = if (serif) serifWeight else FontWeight.Bold,
                 fontSize = 24.sp,
                 lineHeight = 28.sp,
-                letterSpacing = 0.sp,
+                letterSpacing = if (serif) (-0.3).sp else 0.sp,
             ),
 
             /**
@@ -223,16 +240,16 @@ object Typographies {
              * [wallapp.font.TextStyle.Display]:
              */
             headlineLarge = defaultTypography.headlineLarge.copy(
-                fontFamily = fontFamily,
-                fontWeight = FontWeight.Bold,
+                fontFamily = headingFamily,
+                fontWeight = if (serif) serifWeight else FontWeight.Bold,
                 fontSize = 32.sp,
                 lineHeight = 36.sp,
-                letterSpacing = (-0.2).sp,
+                letterSpacing = if (serif) (-0.6).sp else (-0.2).sp,
             ),
 
             displaySmall = defaultTypography.displaySmall.copy(
-                fontFamily = fontFamily,
-                fontWeight = FontWeight.Bold,
+                fontFamily = headingFamily,
+                fontWeight = if (serif) serifWeight else FontWeight.Bold,
                 fontSize = 24.sp,
                 lineHeight = 32.sp,
                 letterSpacing = (-0.2).sp,

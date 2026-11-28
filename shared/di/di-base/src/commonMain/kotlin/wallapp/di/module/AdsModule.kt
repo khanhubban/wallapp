@@ -13,7 +13,6 @@ import wallapp.ads.AdSourceInitializerNoOp
 import wallapp.ads.AdUnitIds
 import wallapp.ads.initializerstate.AdInitializerState
 import wallapp.ads.initializerstate.AdInitializerStateDefault
-import wallapp.ads.initializerstate.AdInitializerStateForceAds
 import wallapp.ads.initializerstate.AdInitializerStateNoAds
 import wallapp.ads.inline.InlineAdArbitrator
 import wallapp.ads.inline.InlineAdArbitratorDefault
@@ -51,7 +50,7 @@ import wallapp.di.getLazy
 
 @Suppress("RemoveExplicitTypeArguments")
 val AdsModule: Module = module {
-    single<AdInitializerState> { AdInitializerStateForceAds() }
+    single<AdInitializerState> { AdInitializerStateNoAds() }
     single<AdInitializerStateDefault> { AdInitializerStateDefault(get(), get(), get()) }
     single<AdInitializerStateNoAds> { AdInitializerStateNoAds() }
     single<AdSourceInitializer> { Factory.adSourceInitializer(this) }

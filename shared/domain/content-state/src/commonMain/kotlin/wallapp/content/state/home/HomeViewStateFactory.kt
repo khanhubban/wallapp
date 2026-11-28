@@ -8,9 +8,11 @@ import wallapp.content.prefetch.ContentPrefetcher
 import wallapp.content.state.collection.CollectionPreviewViewSpec
 import wallapp.content.state.wallpaper.arbitrateWallpaperPreviewShowPlusButton
 import wallapp.data.artist.ArtistState
+import wallapp.data.category.CatalogCategories
 import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.HomeContentResult
 import wallapp.data.content.ContentResult.HomePagedContentResult
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.home.HomeContentType
 import wallapp.graphics.Color
 import wallapp.image.Image
@@ -143,16 +145,18 @@ class HomeViewStateFactory(
             selectedContentColorToken = ColorToken.ThemeOnBackground,
         )
 
+        val visibleTabs = visibleHomeTabs(
+            suggested = suggestedTab,
+            liked = likedTab,
+            library = purchasedTab,
+        )
         val tabs = TabsViewState.Indicator(
             viewSpec = viewSpecFactory.tabsIndicatorViewSpec(),
-            tabs = listOf(
-                suggestedTab,
-                likedTab,
-                purchasedTab,
-            ),
+            tabs = visibleTabs,
             indicatorColorToken = indicatorColorToken,
             containerColorToken = tabsContainerColor,
-            initialIndex = initialTabIndex,
+            // A pager position saved while the Library tab existed may now be out of range.
+            initialIndex = initialTabIndex.coerceIn(0, visibleTabs.lastIndex),
         )
 
         val homeTopBar = createHomeTopBar(
@@ -162,6 +166,7 @@ class HomeViewStateFactory(
             eventHandler = viewEventFactory.createProfileImage(hasAccount),
             tabs = tabs,
             containerColor = topBarContainerColor,
+            picksKicker = CatalogCategories.forYouKicker(homePagedContentResult.pickedCategoryTitles),
         )
 
         return HomeViewState.Data(
@@ -218,6 +223,7 @@ class HomeViewStateFactory(
         eventHandler: ViewEventHandler?,
         tabs: TabsViewState,
         containerColor: Color,
+        picksKicker: String?,
     ): HomeTopBarViewState {
         val profileImageViewState = viewStateFactory.createAccountProfileImageViewState(
             profileImage = profileImage,
@@ -230,6 +236,7 @@ class HomeViewStateFactory(
             containerColor = containerColor,
             profileImage = profileImageViewState,
             tabs = tabs,
+            picksKicker = picksKicker,
         )
     }
 
@@ -240,11 +247,13 @@ class HomeViewStateFactory(
         artists: List<ArtistState>? = null,
     ): List<View> {
         if (wallpapers != null) {
+            val pagerIds = wallpapers.map { it.id }
             addAll(
                 wallpapers.map { wallpaper ->
                     viewFactory.createWallpaperFeedPreview(
                         wallpaper = wallpaper,
                         showPlusButton = wallpaper.arbitrateWallpaperPreviewShowPlusButton(),
+                        pagerIds = pagerIds,
                     )
                 }
             )
@@ -538,4 +547,17 @@ class HomeViewStateFactory(
         }
         return feedViewSpec to formattedViews
     }
+}
+
+/** The home tabs in display order. */
+internal fun <T> visibleHomeTabs(
+    suggested: T,
+    liked: T,
+    library: T,
+    freeLaunch: Boolean = FreeLaunch.ENABLED,
+): List<T> = if (freeLaunch) {
+    // FreeLaunch: no Library (purchases) tab - nothing can be bought yet.
+    listOf(suggested, liked)
+} else {
+    listOf(suggested, liked, library)
 }

@@ -32,4 +32,27 @@ object FontFamily {
                 style = FontStyle.Normal,
             ),
         )
+
+    /**
+     * Source Serif 4 Display (SIL OFL 1.1, licence in shared/data/resources/licenses/).
+     * Used for display/headline text on Compose-drawn iOS screens, see
+     * [wallapp.system.platform.PlatformFeature.SerifHeadings]. Use
+     * `SpanStyle(fontStyle = FontStyle.Italic)` for the italic half of a title.
+     */
+    @Composable
+    fun SourceSerifFontFamily(): FontFamily =
+        FontFamily(
+            font(
+                fontName = "Source Serif 4 Display",
+                resourceId = "source_serif_regular",
+                weight = FontWeight.Normal,
+                style = FontStyle.Normal,
+            ),
+            font(
+                fontName = "Source Serif 4 Display",
+                resourceId = "source_serif_italic",
+                weight = FontWeight.Normal,
+                style = FontStyle.Italic,
+            ),
+        )
 }

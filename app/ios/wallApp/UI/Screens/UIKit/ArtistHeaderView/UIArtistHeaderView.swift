@@ -110,12 +110,13 @@ class UIArtistHeaderView: UIView {
     func updateTheme() {
         profileImage?.theme = self.theme
         self.name?.updateWith(text: self.viewState.name, theme: self.theme)
+        styleName()
         if self.socialView.arrangedSubviews.count == self.viewState.socialLinks?.socialLinks.count {
             self.socialView.arrangedSubviews.enumerated().forEach { details in
                 updateMenuItemWith(theme: self.theme, menuItem: self.viewState.socialLinks!.socialLinks[details.offset], menuItemView: details.element)
             }
         }
-        self.backgroundColor = viewState.containerColorOverride.toColor(themeColors: self.theme.themeColors)?.uiColor()
+        self.backgroundColor = UIColor.ss.bg
     }
     
     private func updateContentBasedOn(offset: CGFloat) {
@@ -157,6 +158,7 @@ class UIArtistHeaderView: UIView {
         let text = viewState.name
         self.name = StyledLabel(text: text, theme: self.theme)
         guard let lblName = self.name else { return }
+        styleName()
         self.addSubview(lblName)
         
         self.profileImage = UIProfileImageView(render: render, theme: theme, viewState: viewState.profileImage, imageSize: Float(profileImageSizeMax))
@@ -200,13 +202,20 @@ class UIArtistHeaderView: UIView {
             ])
         }
         
-        self.backgroundColor = viewState.containerColorOverride.toColor(themeColors: self.theme.themeColors)?.uiColor()
+        self.backgroundColor = UIColor.ss.bg
     }
     
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
+    /// StillScenes: serif artist name in primary ink.
+    private func styleName() {
+        name?.font = SS.Typo.uiDisplay(28)
+        name?.textColor = UIColor.ss.ink
+        name?.accessibilityTraits = .header
+    }
+
     func update(render: RenderIos, theme: Theme, viewState: ArtistToolbarViewState, viewSpec: ArtistViewSpec, tabs: TabsViewState.Indicator) {
         self.viewState = viewState
         self.theme = theme
@@ -214,7 +223,7 @@ class UIArtistHeaderView: UIView {
         self.viewSpec = viewSpec
         self.tabs = tabs
         self.tabBarView?.update(tabsState: self.tabs, render: self.render, theme: self.theme)
-        self.backgroundColor = viewState.containerColorOverride.toColor(themeColors: self.theme.themeColors)?.uiColor()
+        self.backgroundColor = UIColor.ss.bg
         self.profileImage?.updateProfileViewState(viewState: viewState.profileImage)
     }
     

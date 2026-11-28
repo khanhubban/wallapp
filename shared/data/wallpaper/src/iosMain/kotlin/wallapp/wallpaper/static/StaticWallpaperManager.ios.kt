@@ -41,11 +41,12 @@ class StaticWallpaperManagerIos(
         wallpaperRemix: WallpaperRemix,
     ) {
         coroutineScopeIo.launch {
-            wallpaperSaverManager.saveWallpaper(
+            val outcome = wallpaperSaverManager.saveWallpaper(
                 wallpaperDownloadState = wallpaperDownloadState,
                 wallpaperRemix = wallpaperRemix,
                 photoAlbumName = photoAlbumName,
             )
+            wallpaperDownloadManager.reportSaveOutcome(outcome)
         }
     }
 

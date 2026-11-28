@@ -14,10 +14,11 @@ import wallapp.ad.reward.internal.RewardAdInternalNavigatorCompat
 import wallapp.ad.reward.internal.RewardAdInternalPlaybackManagerDefault
 import wallapp.ads.AdSourceInitializer
 import wallapp.ads.AdUnitIds
+import wallapp.ads.AdUnitIdsDefault
 import wallapp.ads.inline.support.InlineAdConfigFactories
 import wallapp.ads.inline.support.InlineAdItemFactories
 import wallapp.ads.reward.RewardAdPlaybackManager
-import wallapp.ads.reward.RewardAdPlaybackManagerIos
+import wallapp.ads.reward.RewardAdPlaybackManagerNoOp
 import wallapp.ads.reward.internal.RewardAdInternalNavigator
 import wallapp.ads.reward.internal.RewardAdInternalPlaybackManager
 import wallapp.appconfig.AppPlatformConfig
@@ -95,7 +96,7 @@ import wallapp.pixel.alert.AlertManagerIos
 import wallapp.pixel.view.UIKitFactory
 import wallapp.preferences.PreferenceDefinitions
 import wallapp.privacymessaging.PrivacyMessagingManager
-import wallapp.privacymessaging.PrivacyMessagingManagerIos
+import wallapp.privacymessaging.PrivacyMessagingManagerNoOp
 import wallapp.process.bridge.ProcessBridge
 import wallapp.process.bridge.ProcessBridgeMock
 import wallapp.process.bus.ProcessBusAlt
@@ -165,11 +166,11 @@ object FactoryIos : FactoryCommon() {
     }
 
     override fun adUnitIds(scope: Scope): AdUnitIds {
-        return InteropFactory().createAdUnitIds()
+        return AdUnitIdsDefault
     }
 
     fun applicationId(scope: Scope): String {
-        return "com.wallapp.example"
+        return platform.Foundation.NSBundle.mainBundle.bundleIdentifier ?: "app.stillscenes"
     }
 
     override fun appNavigator(scope: Scope): AppNavigator {
@@ -383,7 +384,7 @@ object FactoryIos : FactoryCommon() {
     }
 
     override fun privacyMessagingManager(scope: Scope): PrivacyMessagingManager {
-        return PrivacyMessagingManagerIos(InteropFactory().createPrivacyMessagingManagerDelegate())
+        return PrivacyMessagingManagerNoOp
     }
 
     override fun remoteConfig(scope: Scope): RemoteConfig {
@@ -453,12 +454,10 @@ object FactoryIos : FactoryCommon() {
     }
 
     override fun rewardAdPlaybackManager(scope: Scope): RewardAdPlaybackManager {
-        return rewardAdPlaybackManagerDefault(scope) ?: rewardAdPlaybackManagerAdMob(scope)
+        return rewardAdPlaybackManagerDefault(scope) ?: RewardAdPlaybackManagerNoOp
     }
 
-    override fun rewardAdPlaybackManagerAdMob(scope: Scope): RewardAdPlaybackManager {
-        return RewardAdPlaybackManagerIos(InteropFactory().createRewardAdCoordinator())
-    }
+    override fun rewardAdPlaybackManagerAdMob(scope: Scope): RewardAdPlaybackManager? = null
 
     override fun systemWallpaperManager(scope: Scope): SystemWallpaperManager {
         return SystemWallpaperManagerNoOp

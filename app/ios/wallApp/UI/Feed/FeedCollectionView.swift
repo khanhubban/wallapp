@@ -27,7 +27,6 @@ class FeedCollectionView: UICollectionViewController {
     
     private var previousScrollToTopCounter = 0
     
-    var nativeAdsCacheManager: NativeAdsCacheManager!
     
     private var paddingHeaderViewState: PaddingHeaderViewState?
     
@@ -41,9 +40,11 @@ class FeedCollectionView: UICollectionViewController {
         scrollOffsetControllers: [ScrollOffsetController] = [],
         viewsVisibleListener: ViewsVisibleListener? = nil,
         highlightCarouselViewState: HighlightCarouselViewState? = nil,
-        paddingHeaderViewState: PaddingHeaderViewState? = nil
+        paddingHeaderViewState: PaddingHeaderViewState? = nil,
+        reservesExploreHeader: Bool = false
     ) {
         super.init(collectionViewLayout: layout)
+        self.reservesExploreHeader = reservesExploreHeader
         self.feedViews = feedViews
         self.render = render
         self.theme = theme
@@ -51,7 +52,6 @@ class FeedCollectionView: UICollectionViewController {
         self.feedScrollPositionUpdate = feedScrollPositionUpdate
         self.scrollOffsetControllers = scrollOffsetControllers
         self.viewsVisibleListener = viewsVisibleListener
-        self.nativeAdsCacheManager = NativeAdsCacheManager()
         self.highlightCarouselViewState = highlightCarouselViewState
         self.paddingHeaderViewState = paddingHeaderViewState
         if let layout = collectionViewLayout as? StaggeredGridLayout {
@@ -72,8 +72,10 @@ class FeedCollectionView: UICollectionViewController {
         
         if let layout = collectionViewLayout as? StaggeredGridLayout {
             layout.delegate = self
-            if let highlightCarouselViewState {
-                layout.headerHeight = highlightCarouselViewState.carouselViewSpec.height.toCGFloat()
+            if highlightCarouselViewState != nil || reservesExploreHeader {
+                // Explore reserves its header from the first frame, even before the "This week"
+                // picks load, so the grid never jumps down when they arrive.
+                layout.headerHeight = exploreHeaderHeight(highlightCarouselViewState)
                 layout.headerType = .highlights
             } else if let paddingHeaderViewState {
                 layout.headerHeight = paddingHeaderViewState.height
@@ -88,10 +90,10 @@ class FeedCollectionView: UICollectionViewController {
         collectionView?.register(CollectionWallpaperFeedPreviewCell.self, forCellWithReuseIdentifier: "CollectionWallpaperFeedPreviewCell")
         collectionView?.register(SpacerViewCell.self, forCellWithReuseIdentifier: "SpacerViewCell")
         collectionView?.register(CarouselViewCell.self, forCellWithReuseIdentifier: "CarouselViewCell")
-        collectionView?.register(NativeAdCollectionViewCell.self, forCellWithReuseIdentifier: "NativeAdCollectionViewCell")
         collectionView?.register(PresetAdViewCell.self, forCellWithReuseIdentifier: "PresetAdViewCell")
         collectionView?.register(ArtistPreviewCell.self, forCellWithReuseIdentifier: "ArtistPreviewCell")
         collectionView?.register(ProfileCuratorCell.self, forCellWithReuseIdentifier: "ProfileCuratorCell")
+        collectionView?.register(EmptyFavoritesCell.self, forCellWithReuseIdentifier: EmptyFavoritesCell.identifier)
         
         if let paddingHeaderViewState {
             collectionView?.register(PaddingHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: PaddingHeaderView.identifier)
@@ -108,12 +110,9 @@ class FeedCollectionView: UICollectionViewController {
         
         collectionView?.showsHorizontalScrollIndicator = false
         collectionView?.showsVerticalScrollIndicator = false
-        collectionView?.prefetchDataSource = self
         collectionView.contentInsetAdjustmentBehavior = .never
         
         configureDataSource()
-        
-        nativeAdsCacheManager.prefetchAds(for: feedViews)
     }
     
     func updateContentEdgeInset(top: CGFloat = 0, bottom: CGFloat = 0) {
@@ -125,6 +124,17 @@ class FeedCollectionView: UICollectionViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         
+        // The safe-area inset is often 0 on the first pass, so re-measure Explore's header once
+        // the view is in a window.
+        if let layout = collectionViewLayout as? StaggeredGridLayout,
+           layout.headerType == .highlights, collectionView.bounds.width > 0 {
+            let height = exploreHeaderHeight(highlightCarouselViewState)
+            if layout.headerHeight != height {
+                layout.headerHeight = height
+                layout.clearCache()
+                collectionView.collectionViewLayout.invalidateLayout()
+            }
+        }
         if collectionView.bounds != previousBounds && collectionView.bounds.width > 0 && collectionView.bounds.height > 0 {
             collectionView.collectionViewLayout.invalidateLayout()
             previousBounds = collectionView.bounds
@@ -180,8 +190,8 @@ class FeedCollectionView: UICollectionViewController {
             }
             
             if let state = viewState as? FeedAdViewState {
-                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "NativeAdCollectionViewCell", for: indexPath) as? NativeAdCollectionViewCell
-                cell?.configureCell(render: self.render, theme: self.theme, fallbackAdViewState: state.fallbackAdViewState, nativeAdsCacheManager: self.nativeAdsCacheManager, index: indexPath.item)
+                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "PresetAdViewCell", for: indexPath) as? PresetAdViewCell
+                cell?.configureCell(render: self.render, theme: self.theme, adViewState: state.fallbackAdViewState)
                 return cell
             }
             
@@ -199,6 +209,12 @@ class FeedCollectionView: UICollectionViewController {
                 return cell
             }
             
+            if let state = viewState as? NoDataViewState, EmptyFavoritesCell.isFavoritesEmptyState(state) {
+                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: EmptyFavoritesCell.identifier, for: indexPath) as? EmptyFavoritesCell
+                cell?.configure()
+                return cell
+            }
+
             if let viewState = viewState as? ProfileCuratorViewState {
                 let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "ProfileCuratorCell", for: indexPath) as? ProfileCuratorCell
                 cell?.configureCell(render: self.render, theme: self.theme, viewState: viewState)
@@ -222,6 +238,7 @@ class FeedCollectionView: UICollectionViewController {
             dataSource.supplementaryViewProvider = { collectionView, kind, indexPath in
                 let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: ExploreHighlightsHeaderView.identifier, for: indexPath) as? ExploreHighlightsHeaderView
                 header?.configureCell(render: self.render, theme: self.theme, highlightCarouselViewState: self.highlightCarouselViewState)
+                header?.onSearch = { [weak self] in self?.exploreSearchAction?() }
                 return header
             }
         }
@@ -239,9 +256,10 @@ class FeedCollectionView: UICollectionViewController {
         
         (collectionViewLayout as? StaggeredGridLayout)?.clearCache()
         
-        if let highlightCarouselViewState, let layout = collectionViewLayout as? StaggeredGridLayout {
+        if highlightCarouselViewState != nil || reservesExploreHeader, let layout = collectionViewLayout as? StaggeredGridLayout {
             getHeaderView()?.configureCell(render: render, theme: theme, highlightCarouselViewState: highlightCarouselViewState)
-            layout.headerHeight = highlightCarouselViewState.carouselViewSpec.height.toCGFloat()
+            layout.headerHeight = exploreHeaderHeight(highlightCarouselViewState)
+            layout.headerType = .highlights
         }
         
         // Create a new snapshot
@@ -251,8 +269,6 @@ class FeedCollectionView: UICollectionViewController {
         
         // Apply the snapshot to the data source to update the UI
         dataSource.apply(snapshot, animatingDifferences: false)
-        
-        nativeAdsCacheManager.prefetchAds(for: feedViews)
     }
     
     private func updateThemeChanges() {
@@ -271,10 +287,7 @@ class FeedCollectionView: UICollectionViewController {
         for scrollOffsetController in scrollOffsetControllers {
             scrollOffsetController.onScroll(offset: contentOffsetY, upperBound: scrollView.maxContentOffset.y)
         }
-        // pass contentOffsetY to headerView
-        if let headerView = getHeaderView() {
-            headerView.updateContentBasedOnOffsetY(contentOffsetY)
-        }
+        onScrollOffset?(contentOffsetY)
         
         guard let viewsVisibleListener = viewsVisibleListener else { return }
         if (scrollView.panGestureRecognizer.translation(in: scrollView.superview).y > 0) {
@@ -358,6 +371,22 @@ class FeedCollectionView: UICollectionViewController {
         }
     }
     
+    /// Explore's search field lives in the header; FeedGridViewController supplies the action.
+    var exploreSearchAction: (() -> Void)?
+    /// Raw vertical offset on every scroll (Explore fades its status-bar backdrop with it).
+    var onScrollOffset: ((CGFloat) -> Void)?
+
+    /// True on Explore: the header (title, search, "This week") exists before the picks load.
+    private var reservesExploreHeader = false
+
+    /// [state] nil means the picks are still loading: keep room for the cards so nothing moves.
+    private func exploreHeaderHeight(_ state: HighlightCarouselViewState?) -> CGFloat {
+        let width = view.bounds.width > 0 ? view.bounds.width : UIScreen.main.bounds.width
+        let windowTop = view.window?.safeAreaInsets.top ?? 0
+        let top = max(windowTop, render.windowFrame.statusBarHeight.toCGFloat())
+        return ExploreHighlightsHeaderView.height(width: width, topInset: top, hasCards: state.map { !$0.carouselViewState.pages.isEmpty } ?? true)
+    }
+
     private func getHeaderView() -> ExploreHighlightsHeaderView? {
         return collectionView.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: 0)) as? ExploreHighlightsHeaderView
     }
@@ -379,6 +408,11 @@ extension FeedCollectionView : StaggerGridLayoutDelegate {
             width = viewSpec.width.toCGFloat()
         } else if let viewState = view.viewState as? SpacerViewState {
             height = viewState.height?.toCGFloat() ?? 100
+            // Explore's leading spacer made room for the old floating search bar. The search field
+            // now sits in the header, so the grid starts right under "All wallpapers".
+            if indexPath.item == 0, (collectionViewLayout as? StaggeredGridLayout)?.headerType == .highlights {
+                height = 0
+            }
             width = viewState.width?.toCGFloat() ?? 0
         } else if let viewSpec = view.viewSpec as? AdViewSpec {
             height = viewSpec.height.toCGFloat()
@@ -391,6 +425,8 @@ extension FeedCollectionView : StaggerGridLayoutDelegate {
         } else if let viewSpec = view.viewSpec as? ArtistPreviewViewSpecOnboarding {
             height = viewSpec.height.toCGFloat()
             width = viewSpec.width.toCGFloat()
+        } else if let state = view.viewState as? NoDataViewState, EmptyFavoritesCell.isFavoritesEmptyState(state) {
+            height = EmptyFavoritesCell.height
         } else if view.viewState is NoDataViewState {
             height = 240
         }
@@ -430,17 +466,29 @@ extension FeedCollectionView : StaggerGridLayoutDelegate {
     
 }
 
-extension FeedCollectionView: UICollectionViewDataSourcePrefetching {
-    
-    func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
-        indexPaths.forEach { indexPath in
-            let view = feedViews[indexPath.item]
-            let index = indexPath.item
-            if view.viewState is FeedAdViewState {
-                Log.d("[NativeAds] collectionView(): Loading ad at index: \(index)")
-                nativeAdsCacheManager.prefetchAd(for: index)
+
+// MARK: - Empty Favourites
+
+/// Hosts `EmptyFavoritesView` wherever a feed shows the "no favourites" state
+/// (For You › Liked, profile favourites). Replaces the old big heart + "No favorites found".
+class EmptyFavoritesCell: UICollectionViewCell {
+    static let identifier = "EmptyFavoritesCell"
+    static let height: CGFloat = 260
+
+    static func isFavoritesEmptyState(_ state: NoDataViewState) -> Bool {
+        state.title.string == InteropModulesIos.shared.stringRepository.noFavoritesFoundTitle
+    }
+
+    func configure() {
+        let isSignedIn = InteropModulesIos.shared.accountManager.signedInUserId.value != nil
+        contentConfiguration = UIHostingConfiguration {
+            EmptyFavoritesView(showsSyncHint: !isSignedIn) {
+                // Sign-in choices (Apple / Google) live on the Account tab.
+                InteropModulesIos.shared.appViewModelFactory.createAppViewModel()
+                    .indexViewModel.setCurrentTab(indexTab: IndexTab.account)
             }
         }
+        .margins(.all, 0)
+        backgroundColor = .clear
     }
-    
 }

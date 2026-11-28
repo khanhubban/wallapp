@@ -3,11 +3,13 @@ package wallapp.wallpaper.saver
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import platform.Foundation.NSData
 import platform.Foundation.dataWithBytes
 import platform.UIKit.UIImage
+import platform.UIKit.UIImageJPEGRepresentation
 import wallapp.content.model.Id
 import wallapp.content.model.WallpaperRemix
 import wallapp.data.DataRepository
@@ -34,6 +36,8 @@ class WallpaperSaverManagerIos(
 
     companion object {
         val Log = Logger("WallpaperSaverManagerIos")
+        private const val UtiJpeg = "public.jpeg"
+        private const val JpegQuality = 0.95
     }
 
     private val systemMediaPermissionIsAuthorizedOrLimited: Boolean
@@ -48,46 +52,66 @@ class WallpaperSaverManagerIos(
         wallpaperDownloadState: WallpaperDownloadState.Success,
         wallpaperRemix: WallpaperRemix,
         photoAlbumName: String,
-    ) {
-        trySaveWallpaper(wallpaperDownloadState, photoAlbumName)
+    ): WallpaperSaveOutcome {
+        return trySaveWallpaper(wallpaperDownloadState, photoAlbumName)
     }
 
     private suspend fun trySaveWallpaper(
         downloadState: WallpaperDownloadState.Success,
         photoAlbumName: String,
-    ) {
+    ): WallpaperSaveOutcome {
         val id = downloadState.id
         if (id is Id.RemixId) {
             val systemPhotoStatus = wallpaperSystemPhotoStatusManager.getSystemPhotoStatus(id)
             if (systemPhotoStatus is SystemPhotoStatus.ExistsInPhotoLibrary) {
                 Log.i("trySaveWallpaper() - early exit, SystemPhotoStatus: $systemPhotoStatus, id: ${id.name.quote()}")
-                return
+                return WallpaperSaveOutcome.Saved(id)
             }
         }
 
-        saveImageToGallery(downloadState, photoAlbumName)
+        return saveImageToGallery(downloadState, photoAlbumName)
     }
 
-    private suspend fun saveImageToGallery(state: WallpaperDownloadState.Success, albumName: String) {
+    private suspend fun saveImageToGallery(state: WallpaperDownloadState.Success, albumName: String): WallpaperSaveOutcome {
         val dataHandle = state.dataHandle
         val id = state.id
 
         if (!systemMediaPermissionIsAuthorizedOrLimited) {
             Log.e("[SystemPermission] saveImageToAlbum($albumName) - permission not granted, permissionStatus: ${systemPermissionManager.systemMediaPermissionStatus.value}")
-            return
+            return WallpaperSaveOutcome.PermissionDenied(id)
         }
         val data = dataRepository.getDataBlob(dataHandle)?.byteArray
-        val image = data?.let { mapToImage(data) } ?: return
+        val photo = data?.let { mapToPhotoData(data) }
+            ?: return WallpaperSaveOutcome.Failed(id, "Could not decode the downloaded image")
 
+        val saveImageResult = CompletableDeferred<SaveImageResult>()
+        val callback = createImageSaverCallback(id)
+        val completingCallback: SaveImageCallback = { result ->
+            callback(result)
+            saveImageResult.complete(result)
+        }
         when (photoPermissionType) {
             PhotoPermissionTypeIos.AddToPhotos -> {
-                addImageToLibrary(image, createImageSaverCallback(id))
+                addImageToLibrary(photo, completingCallback)
             }
             PhotoPermissionTypeIos.FullPhotosLibrary -> {
-                saveImageToAlbum(image, albumName, createImageSaverCallback(id))
+                saveImageToAlbum(photo, albumName, completingCallback)
+            }
+        }
+
+        return when (val result = saveImageResult.await()) {
+            is SaveImageResult.Success -> WallpaperSaveOutcome.Saved(id)
+            is SaveImageResult.Error -> if (result.isPhotoAccessDenied) {
+                WallpaperSaveOutcome.PermissionDenied(id)
+            } else {
+                WallpaperSaveOutcome.Failed(id, result.message)
             }
         }
     }
+
+    // PHPhotosErrorAccessRestricted = 3310, PHPhotosErrorAccessUserDenied = 3311.
+    private val SaveImageResult.Error.isPhotoAccessDenied: Boolean
+        get() = error.domain == "PHPhotosErrorDomain" && (error.code == 3310L || error.code == 3311L)
 
     private fun createImageSaverCallback(id: Id): SaveImageCallback {
         return { result ->
@@ -119,11 +143,22 @@ class WallpaperSaverManagerIos(
         }
     }
 
+    /**
+     * Bytes Photos can store. JPEG downloads go in untouched; anything else (our CDN serves WebP,
+     * which Photos can't write) is decoded and re-encoded as JPEG. Null if the bytes don't decode.
+     */
     @OptIn(ExperimentalForeignApi::class)
-    private suspend fun mapToImage(data: ByteArray): UIImage? {
+    private fun mapToPhotoData(data: ByteArray): PhotoData? {
+        if (data.isEmpty()) return null
         val nsData = data.usePinned { pinned ->
             NSData.dataWithBytes(pinned.addressOf(0), data.size.toULong())
         }
-        return UIImage.imageWithData(nsData)
+        if (data.isJpeg()) return PhotoData(nsData, UtiJpeg)
+        val image = UIImage.imageWithData(nsData) ?: return null
+        val jpeg = UIImageJPEGRepresentation(image, JpegQuality) ?: return null
+        return PhotoData(jpeg, UtiJpeg)
     }
+
+    private fun ByteArray.isJpeg(): Boolean =
+        size > 3 && this[0] == 0xFF.toByte() && this[1] == 0xD8.toByte() && this[2] == 0xFF.toByte()
 }

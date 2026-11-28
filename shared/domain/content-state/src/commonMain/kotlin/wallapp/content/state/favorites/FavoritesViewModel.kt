@@ -51,6 +51,7 @@ class FavoritesViewModel(
                                 viewFactory.createWallpaperFeedPreview(
                                     wallpaper = it,
                                     showPlusButton = false,
+                                    pagerIds = favorites.map { favorite -> favorite.id },
                                 )
                             },
                             spacerStart = FeedSpacerTopToolbar,

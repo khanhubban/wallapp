@@ -1,5 +1,7 @@
 package wallapp.view
 
+import wallapp.data.entitlement.FreeLaunch
+import wallapp.log.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import wallapp.account.data.AccountDataRepository
@@ -114,6 +116,11 @@ class ViewEventFactoryDefault(
         subscriptionPlan: SubscriptionPlan?,
     ): ViewEventHandler {
         return ViewEventHandler.createOnClick {
+            // FreeLaunch: safety net - there is no paywall, so do nothing.
+            if (FreeLaunch.ENABLED) {
+                Log.d("FreeLaunch: ignoring navigateToPaywall")
+                return@createOnClick
+            }
             val arbitratedSubscriptionPlan = when (entitlementRepository.licenseState.value) {
                 LicenseStateType.AdFree -> SubscriptionPlan.PlusUnlimited
                 LicenseStateType.Plus -> SubscriptionPlan.PlusBasic

@@ -51,7 +51,7 @@ class CollectionViewModel(
     private val firstWallpaperId: WallpaperId?,
     contentRepository: ContentRepository,
     appHistoryManager: AppHistoryManager,
-    activeWallpaperDownloadManager: ActiveWallpaperDownloadManager,
+    private val activeWallpaperDownloadManager: ActiveWallpaperDownloadManager,
     private val backgroundWorkScheduler: BackgroundWorkScheduler,
     private val messageBarManager: MessageBarManager,
     private val viewStateFactory: ViewStateFactory,
@@ -107,6 +107,7 @@ class CollectionViewModel(
                 )
             },
             actionOnDenied = {
+                activeWallpaperDownloadManager.reportSavePermissionDenied(collection.id)
                 viewEventFactory.createNavigateToError(permissionSystemMediaDenied()).invoke()
             }
         )

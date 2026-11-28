@@ -94,6 +94,8 @@ import wallapp.search.model.SearchColor
 import wallapp.theme.ColorToken
 import wallapp.theme.Theme
 import kotlin.time.Duration
+import wallapp.content.model.Id.FolderId
+import wallapp.data.folder.Folder
 
 interface ViewStateFactory {
 
@@ -216,6 +218,18 @@ interface ViewStateFactory {
         followToggleExtraAction: (ArtistId) -> Unit,
     ): HomeOnboardingViewState
 
+    /**
+     * "Pick what you love" grid. [categories] in catalog order; [pickedIds] the current selection;
+     * [onToggle] flips one category; [onContinue] is only wired once [requiredCount] are picked.
+     */
+    fun createHomeOnboardingCategoriesViewState(
+        categories: List<Folder>,
+        pickedIds: Set<FolderId>,
+        requiredCount: Int,
+        onToggle: (FolderId) -> Unit,
+        onContinue: () -> Unit,
+    ): HomeOnboardingViewState
+
     fun createExploreFeedViewState(
         contentStateFeed: ContentStateFeed?,
         pagingViewEventSink: PagingViewEventSink,
@@ -330,6 +344,16 @@ interface ViewStateFactory {
         searchBarIconContainerColor: ColorToken,
         searchBarTransitionDisabled: Boolean = true,
     ): SearchBarViewState
+
+    /** Search page "Browse" tiles: one per catalog category; a tap opens that category. */
+    fun createSearchBrowseTiles(categories: List<wallapp.data.folder.Folder>): List<wallapp.content.state.home.CategoryTileViewState>
+
+    /** Search-as-you-type suggestions over the loaded catalog. */
+    fun createSearchSuggester(
+        metadata: List<wallapp.search.model.SearchRemixMetadata>,
+        collections: List<wallapp.data.collection.CollectionState>,
+        categories: List<wallapp.data.folder.Folder>,
+    ): wallapp.content.state.search.SearchSuggester
 
     fun createSearchInputViewState(
         eventSink: SearchViewEventSink,

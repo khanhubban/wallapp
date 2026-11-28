@@ -25,6 +25,7 @@ class ErrorViewStateMapper(
     private val viewSpecFactory: ViewSpecFactory,
     private val viewSpecArbitrator: ViewSpecArbitrator,
     private val viewEventFactory: ViewEventFactory,
+    private val buildConfig: wallapp.buildconfig.BuildConfig,
 ) {
     private val paddingDefault: Dp
         get() = viewSpecArbitrator.paddingDefault
@@ -213,7 +214,9 @@ class ErrorViewStateMapper(
         errorMessage: String?,
         onRetryViewEventHandler: ViewEventHandler,
     ): ErrorViewState {
-        val errorLabel = errorMessage?.let { TextStyleBody(strings.error(it)) }
+        // The raw provider error ("com.apple.AuthenticationServices.AuthorizationError error 1000")
+        // means nothing to people, so release builds hide it; debug builds keep it for diagnosis.
+        val errorLabel = errorMessage?.takeIf { buildConfig.debug }?.let { TextStyleBody(strings.error(it)) }
 
         return ErrorViewState.Data(
             viewSpec = viewSpecFactory.errorViewSpec,

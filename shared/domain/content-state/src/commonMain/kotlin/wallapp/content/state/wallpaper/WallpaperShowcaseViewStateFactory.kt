@@ -219,27 +219,30 @@ class WallpaperShowcaseViewStateFactory(
 
     private fun List<Wallpaper>?.map(
         wallpaperPreview: WallpaperPreviewViewState,
-    ): List<WallpaperPreviewViewState>? = this?.map { it.map(wallpaperPreview) }
+        pageCache: ViewerPageCache?,
+    ): List<WallpaperPreviewViewState>? = this?.map { it.map(wallpaperPreview, pageCache) }
 
     private fun Wallpaper.map(
         wallpaperPreview: WallpaperPreviewViewState,
+        pageCache: ViewerPageCache?,
     ): WallpaperPreviewViewState {
-        return viewStateMapper.mapWallpaperPreviewViewState(
-            wallpaper = this,
-            viewSpec = wallpaperPreview.viewSpec,
+        val page = pageCache?.get(this, wallpaperPreview.viewSpec)
+            ?: viewStateMapper.mapWallpaperPreviewViewState(
+                wallpaper = this,
+                viewSpec = wallpaperPreview.viewSpec,
+                onClick = wallpaperPreview.onClick,
+                onClickFavorite = wallpaperPreview.favorite.onClick,
+                onClickPlus = null,
+            ).also { pageCache?.put(this, wallpaperPreview.viewSpec, it) }
+        val title = wallpaperPreview.title
+        return page.copy(
             onClick = wallpaperPreview.onClick,
-            onClickFavorite = wallpaperPreview.favorite.onClick,
-            onClickPlus = null,
-        ).let {
-            val title = wallpaperPreview.title
-            it.copy(
-                title = title,
-                subtitle = if (it.title != title) it.title else null,
-                favorite = wallpaperPreview.favorite.copy(
-                    isFavorite = it.favorite.isFavorite,
-                ),
-            )
-        }
+            title = title,
+            subtitle = if (page.title != title) page.title else null,
+            favorite = wallpaperPreview.favorite.copy(
+                isFavorite = page.favorite.isFavorite,
+            ),
+        )
     }
 
     private fun createWallpaperDetail(
@@ -318,6 +321,7 @@ class WallpaperShowcaseViewStateFactory(
         followAnimStartedEventHandler: ViewEventHandler,
         controlButtonBackgroundColor: Color,
         controlButtonOnBackgroundColor: Color,
+        pageCache: ViewerPageCache? = null,
     ): WallpaperShowcaseViewState {
         val data = dataMap[selectedRemixId] ?: return WallpaperShowcaseViewState.Loading
         val wallpaper = data.wallpaper ?: return WallpaperShowcaseViewState.Loading
@@ -362,7 +366,7 @@ class WallpaperShowcaseViewStateFactory(
             onClickPlus = null,
         )
         val wallpaperPreviews: List<WallpaperPreviewViewState> =
-            collectionWallpapers?.map(wallpaperPreview)?.ifEmpty { null }
+            collectionWallpapers?.map(wallpaperPreview, pageCache)?.ifEmpty { null }
                 ?: listOf(wallpaperPreview)
 
         val views = mutableListOf<View>()
@@ -383,16 +387,12 @@ class WallpaperShowcaseViewStateFactory(
             )
         }
 
-        val detailCategories = if (isAiEnhanced) {
-            null
-        } else {
-            data.searchCategories
-                ?.takeIf { it.isNotEmpty() }
+        val detailCategories = wallpaperDetailCategoriesLabel(
+            isAiEnhanced = isAiEnhanced,
+            categoryLabels = data.searchCategories
                 ?.mapNotNull { searchCategorySpecFactory.find(it) }
-                ?.map { it.label }
-                ?.sorted()
-                ?.joinToString(", ") ?: "(to be classified)"
-        }
+                ?.map { it.label },
+        )
 
         val hdImageSize = wallpaperState.wallpaper.downloadMedia.hdImageSize
         val hdResolution = strings.resolutionFullRes(hdImageSize.width, hdImageSize.height)
@@ -560,5 +560,47 @@ class WallpaperShowcaseViewStateFactory(
                 eventHandler,
             )
         }
+    }
+}
+
+/**
+ * Text for the categories row of the wallpaper detail, or null when the row should be omitted
+ * (AI-enhanced, or not classified yet - no placeholder row is shown).
+ */
+fun wallpaperDetailCategoriesLabel(
+    isAiEnhanced: Boolean,
+    categoryLabels: List<String>?,
+): String? {
+    if (isAiEnhanced) return null
+    return categoryLabels
+        ?.takeIf { it.isNotEmpty() }
+        ?.sorted()
+        ?.joinToString(", ")
+}
+
+/**
+ * The viewer's pages built so far, one cache per open viewer. Building a page looks up its photo in
+ * the media map and formats its accessibility text; the viewer rebuilt every page of its collection
+ * (3,004 for the biggest) on each view-state update, several times per swipe, on the main thread.
+ *
+ * A page is reused while its photo and size are unchanged. Its favourite flag is the one from when
+ * it was first built; the viewer shows favourite changes made while it is open itself.
+ */
+class ViewerPageCache {
+    private class Entry(
+        val wallpaper: Wallpaper,
+        val viewSpec: WallpaperPreviewViewSpec,
+        val page: WallpaperPreviewViewState,
+    )
+
+    private val entries = HashMap<String, Entry>()
+
+    internal fun get(wallpaper: Wallpaper, viewSpec: WallpaperPreviewViewSpec): WallpaperPreviewViewState? {
+        val entry = entries[wallpaper.id.name] ?: return null
+        return entry.page.takeIf { entry.wallpaper == wallpaper && entry.viewSpec == viewSpec }
+    }
+
+    internal fun put(wallpaper: Wallpaper, viewSpec: WallpaperPreviewViewSpec, page: WallpaperPreviewViewState) {
+        entries[wallpaper.id.name] = Entry(wallpaper, viewSpec, page)
     }
 }

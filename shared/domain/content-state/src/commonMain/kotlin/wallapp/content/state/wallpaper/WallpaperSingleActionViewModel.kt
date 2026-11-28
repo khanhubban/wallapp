@@ -1,5 +1,6 @@
 package wallapp.content.state.wallpaper
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -236,7 +237,8 @@ class WallpaperSingleActionViewModel(
         return Triple(
             wallpaperActionButtonStateSd.buttonViewState,
             wallpaperActionButtonStateHd.buttonViewState,
-            if (!entitlementState.isSubscriberAny) {
+            // FreeLaunch: no "Go Ad-Free" upsell.
+            if (!FreeLaunch.ENABLED && !entitlementState.isSubscriberAny) {
                 menuItemFactory.createPlusAdFreeButton()
             } else {
                 null

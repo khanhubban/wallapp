@@ -3,6 +3,7 @@ package wallapp.content.state.home
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.home.HomeContentType
 import wallapp.resources.string.StringRepository
 import wallapp.util.combine
@@ -47,10 +48,15 @@ class HomeFilterManager(
             likedFilter,
             purchasedFilter,
         ) { liked, purchased ->
-            listOf(
-                liked,
-                purchased,
-            )
+            if (FreeLaunch.ENABLED) {
+                // FreeLaunch: no Library (purchases) filter - nothing can be bought yet.
+                listOf(liked)
+            } else {
+                listOf(
+                    liked,
+                    purchased,
+                )
+            }
         }
     }
 

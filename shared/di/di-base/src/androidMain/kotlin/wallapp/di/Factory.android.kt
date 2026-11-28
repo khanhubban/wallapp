@@ -21,20 +21,15 @@ import wallapp.ad.reward.RewardAdConfig
 import wallapp.ad.reward.RewardAdConfigDefault
 import wallapp.ad.reward.internal.RewardAdInternalPlaybackManagerDefault
 import wallapp.ads.AdSourceInitializer
-import wallapp.ads.AdSourceInitializerAdMob
-import wallapp.ads.AdSourceInitializerNoOp
 import wallapp.ads.AdUnitIds
-import wallapp.ads.AdUnitIdsAndroid
+import wallapp.ads.AdUnitIdsDefault
 import wallapp.ads.initializerstate.AdInitializerState
 import wallapp.ads.inline.InlineAdManager
-import wallapp.ads.inline.InlineAdManagerCached
-import wallapp.ads.inline.InlineAdManagerDefault
+import wallapp.ads.inline.InlineAdManagerNoOp
 import wallapp.ads.inline.support.InlineAdConfigFactories
-import wallapp.ads.inline.support.InlineAdConfigFactoryAdMob
 import wallapp.ads.inline.support.InlineAdItemFactories
-import wallapp.ads.inline.support.InlineAdItemFactoryAdMob
 import wallapp.ads.reward.RewardAdPlaybackManager
-import wallapp.ads.reward.RewardAdPlaybackManagerAdMobAndroid
+import wallapp.ads.reward.RewardAdPlaybackManagerNoOp
 import wallapp.ads.reward.internal.RewardAdInternalNavigator
 import wallapp.ads.reward.internal.RewardAdInternalNavigatorAndroid
 import wallapp.ads.reward.internal.RewardAdInternalPlaybackManager
@@ -131,7 +126,7 @@ import wallapp.preferences.PreferenceDefinitions
 import wallapp.preferences.SharedPreferencesMemory
 import wallapp.preferences.SharedPreferencesUpgrader
 import wallapp.privacymessaging.PrivacyMessagingManager
-import wallapp.privacymessaging.PrivacyMessagingManagerGoogleAndroid
+import wallapp.privacymessaging.PrivacyMessagingManagerNoOp
 import wallapp.process.PROCESS_BRIDGE_INTENT_ACTION_SERVICE_UPDATE_DATA_MAIN
 import wallapp.process.PROCESS_BRIDGE_INTENT_ACTION_SERVICE_UPDATE_DATA_WALLPAPER
 import wallapp.process.Process
@@ -276,20 +271,12 @@ object FactoryAndroid : FactoryCommon() {
 //        }
 //    }
 
+    // Free launch: no ads SDK is shipped, so ad loading is always a no-op.
     override fun adSourceInitializer(scope: Scope): AdSourceInitializer =
-        adSourceInitializer(scope.get(), scope.get(NamedScope.LazyAdSourceInitializerAdMob), scope.get(NamedScope.LazyAdSourceInitializerNoOp))
-    fun adSourceInitializer(
-        adInitializerState: AdInitializerState,
-        adMobInitializer: Lazy<AdSourceInitializerAdMob>,
-        noOpInitializer: Lazy<AdSourceInitializerNoOp>,
-    ): AdSourceInitializer = if (adInitializerState.initializeAds) {
-        adMobInitializer.get()
-    } else {
-        noOpInitializer.get()
-    }
+        scope.get<Lazy<AdSourceInitializer>>(NamedScope.LazyAdSourceInitializerNoOp).get()
 
     override fun adUnitIds(scope: Scope): AdUnitIds {
-        return AdUnitIdsAndroid(scope.get())
+        return AdUnitIdsDefault
     }
 
     override fun appNavigator(scope: Scope): AppNavigator {
@@ -457,21 +444,13 @@ object FactoryAndroid : FactoryCommon() {
     }
 
     override fun inlineAdItemFactories(scope: Scope): InlineAdItemFactories =
-        InlineAdItemFactories(
-            listOf(
-//                inlineAdItemFactoryInternal.get(),
-                scope.get<InlineAdItemFactoryAdMob>(),
-            )
-        )
+        InlineAdItemFactories(emptyList())
 
     override fun inlineAdConfigFactories(scope: Scope): InlineAdConfigFactories =
-        InlineAdConfigFactories(
-            listOf(scope.get<InlineAdConfigFactoryAdMob>())
-        )
+        InlineAdConfigFactories(emptyList())
 
     fun inlineAdManager(scope: Scope): InlineAdManager {
-        val defaultManager = scope.get<InlineAdManagerDefault>()
-        return InlineAdManagerCached(defaultManager)
+        return InlineAdManagerNoOp()
     }
 
     fun createBuildConfig(context: Context, debug: Boolean) =
@@ -643,7 +622,7 @@ object FactoryAndroid : FactoryCommon() {
     }
 
     override fun privacyMessagingManager(scope: Scope): PrivacyMessagingManager {
-        return scope.get<PrivacyMessagingManagerGoogleAndroid>()
+        return PrivacyMessagingManagerNoOp
     }
 
     override fun profileImageManager(scope: Scope): ProfileImageManager {
@@ -745,19 +724,10 @@ object FactoryAndroid : FactoryCommon() {
     }
 
     override fun rewardAdPlaybackManager(scope: Scope): RewardAdPlaybackManager {
-        return rewardAdPlaybackManagerDefault(scope) ?: rewardAdPlaybackManagerAdMob(scope)
+        return RewardAdPlaybackManagerNoOp
     }
 
-    override fun rewardAdPlaybackManagerAdMob(scope: Scope): RewardAdPlaybackManager {
-        val adUnitIds = scope.get<AdUnitIds>()
-        return RewardAdPlaybackManagerAdMobAndroid(
-            scope.get(),
-            scope.get(),
-            adUnitIds.rewardAdUnitId,
-            scope.get(NamedScope.LazyGlobalFullScreenAdShowCallbacks),
-            scope.get(),
-        )
-    }
+    override fun rewardAdPlaybackManagerAdMob(scope: Scope): RewardAdPlaybackManager? = null
 
     override fun systemPhotoPicker(scope: Scope): SystemPhotoPicker {
         return scope.get<SystemPhotoPickerAndroid>()

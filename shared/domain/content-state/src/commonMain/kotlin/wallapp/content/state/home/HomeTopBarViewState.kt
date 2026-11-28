@@ -14,4 +14,6 @@ class HomeTopBarViewState(
     val containerColor: Color,
     val profileImage: ProfileImageViewState,
     val tabs: TabsViewState,
+    /** "Your picks · Nature, Water" when For You is built from picked categories, else null. */
+    val picksKicker: String? = null,
 ) : ViewState

@@ -37,7 +37,6 @@ kotlin {
                 implementation(project(":shared:data:account-api"))
                 implementation(project(":shared:data:account-data"))
                 implementation(project(":shared:data:account-signin"))
-                implementation(project(":shared:data:ads-admob"))
                 implementation(project(":shared:data:ads-api"))
                 implementation(project(":shared:data:ads-internal"))
                 implementation(project(":shared:data:billing:api"))
@@ -52,7 +51,6 @@ kotlin {
                 implementation(project(":shared:data:mediamap"))
                 implementation(project(":shared:data:mediamap-network"))
                 implementation(project(":shared:data:privacymessaging-api"))
-                implementation(project(":shared:data:privacymessaging-google"))
                 implementation(project(":shared:data:profileimage-api"))
                 implementation(project(":shared:data:profileimage-impl"))
                 implementation(project(":shared:data:purchase"))
@@ -91,7 +89,6 @@ kotlin {
                 implementation(project(":shared:data:account-data-firebase"))
                 implementation(project(":shared:data:account-firebase"))
                 implementation(project(":shared:data:licensing-debug"))
-                implementation(project(":shared:data:privacymessaging-google"))
                 implementation(project(":shared:data:remoteconfig-firebase"))
             }
         }

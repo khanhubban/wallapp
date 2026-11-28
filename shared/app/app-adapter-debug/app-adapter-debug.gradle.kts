@@ -34,7 +34,6 @@ kotlin {
                 implementation(project(":shared:data:account"))
                 implementation(project(":shared:data:account-data"))
                 implementation(project(":shared:data:account-signin"))
-                implementation(project(":shared:data:ads-admob"))
                 implementation(project(":shared:data:ads-api"))
                 implementation(project(":shared:data:billing:api"))
                 implementation(project(":shared:data:billing:debug"))

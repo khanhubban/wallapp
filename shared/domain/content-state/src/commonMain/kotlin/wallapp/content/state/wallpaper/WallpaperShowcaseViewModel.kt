@@ -35,9 +35,12 @@ import wallapp.content.state.wallpaper.WallpaperShowcaseViewEvent.ShareWallpaper
 import wallapp.content.state.wallpaper.WallpaperShowcaseViewEvent.ToggleFollowArtist
 import wallapp.coroutine.collectIn
 import wallapp.data.artist.Artist
+import wallapp.data.artist.creditName
 import wallapp.data.content.ContentRepository
 import wallapp.data.content.ContentResult.WallpaperContentResult
+import wallapp.data.wallpaper.WallpaperState
 import wallapp.data.entitlement.EntitlementState
+import wallapp.data.entitlement.FreeLaunch
 import wallapp.data.entitlement.isSubscriberAny
 import wallapp.data.entitlement.isUnlockedHd
 import wallapp.data.following.FollowingRepository
@@ -51,6 +54,7 @@ import wallapp.pixel.screen.ScreenViewStateProvider
 import wallapp.pixel.view.ViewEvent
 import wallapp.pixel.view.ViewEventHandler
 import wallapp.resources.string.StringRepository
+import wallapp.resources.string.Strings
 import wallapp.screen.ScreenArgument
 import wallapp.screen.ScreenArgument.WallpaperShowcaseScreenArgument
 import wallapp.screen.ScreenSystemBarController
@@ -62,6 +66,7 @@ import wallapp.util.combine
 import wallapp.view.ViewSpecArbitrator
 import wallapp.view.ViewStateRefresher
 import wallapp.viewmodel.ViewModel
+import wallapp.wallpaper.actionbutton.WallpaperActionButtonManager
 import wallapp.wallpaper.actionbutton.WallpaperShowcaseActionButtonManager
 import wallapp.wallpaper.actionbutton.WallpaperShowcaseActionButtonState
 import wallapp.wallpaper.download.ActiveWallpaperDownloadManager
@@ -93,6 +98,7 @@ class WallpaperShowcaseViewModel(
     private val searchContentRepository: SearchContentRepository,
     private val bottomSheetViewStateProviderManager: BottomSheetViewStateProviderManager,
     private val appViewModelFactory: AppViewModelFactory,
+    wallpaperActionButtonManager: WallpaperActionButtonManager,
 ) : ViewModel(),
     ScreenSystemBarControllerHolder,
     ScreenViewStateProvider,
@@ -145,11 +151,11 @@ class WallpaperShowcaseViewModel(
             return
         }
 
-        val artist = artist
-        val shareText = if (artist != null) {
+        val artistName = artist?.creditName
+        val shareText = if (artistName != null) {
             strings.shareWallpaperCopy(
                 wallpaper.remix.collectionLabel,
-                artist.name,
+                artistName,
                 wallpaper.shareUrl,
             )
         } else {
@@ -208,7 +214,9 @@ class WallpaperShowcaseViewModel(
         if (!isUiReady || actionButton == null) {
             return WallpaperShowcaseViewState.Loading
         }
-        val selectedRemixId = data[initialRemixId]?.collectionState?.wallpapers?.map { it.id }?.getOrNull(selectedIndex) ?: initialRemixId
+        val pageIndex = viewerPageIndex(data, initialRemixId, selectedIndex)
+        val (selectedRemixId, pageData) = viewerPageData(data, initialRemixId, pageIndex)
+            ?: return WallpaperShowcaseViewState.Loading
 
         /**
          * Arbitrate this rather than use the value from [useLightTopControls]. This works around a
@@ -224,9 +232,9 @@ class WallpaperShowcaseViewModel(
         }
 
         return viewStateFactory.createViewState(
-            data,
+            data + (selectedRemixId to pageData),
             entitlementState,
-            selectedIndex,
+            pageIndex,
             selectedRemixId,
             actionButton,
             onPageChangedWallpaperPreview,
@@ -238,8 +246,17 @@ class WallpaperShowcaseViewModel(
             followAnimStartedEventHandler = followAnimStartedEventHandler,
             controlButtonBackgroundColor,
             controlButtonOnBackgroundColor,
-        )
+            pageCache = pageCache,
+        ).let { viewState ->
+            if (viewState is WallpaperShowcaseViewState.Success) {
+                viewState.copy(onSaveTap = saveTapEventHandler)
+            } else {
+                viewState
+            }
+        }
     }
+
+    private val pageCache = ViewerPageCache()
 
     private val onPageChangedWallpaperPreview: (Int) -> Unit = { index ->
 //        Log.d("onPageChangedWallpaperPreview: $index")
@@ -247,7 +264,11 @@ class WallpaperShowcaseViewModel(
     }
 
     private val data: StateFlow<Map<RemixId, WallpaperContentResult>> =
-        contentRepository.getAllWallpaperContents(remixId = initialRemixId, firstWallpaperId = argument.firstWallpaperId)
+        contentRepository.getAllWallpaperContents(
+            remixId = initialRemixId,
+            firstWallpaperId = argument.firstWallpaperId,
+            pagerIds = argument.pagerIds,
+        )
             .stateIn(initialValue = emptyMap())
 
     private val selectedIndex: MutableStateFlow<Int> = MutableStateFlow(-1)
@@ -320,6 +341,28 @@ class WallpaperShowcaseViewModel(
         }
     }
 
+    private val primaryAction = WallpaperShowcasePrimaryAction(
+        wallpaperActionButtonManager = wallpaperActionButtonManager,
+        openActionSheet = { navigateToBottomSheet(it) },
+    )
+
+    private val onPrimaryTap: (WallpaperId) -> Unit = { wallpaperId ->
+        primaryAction.onPrimaryTap(wallpaperId, selectedWallpaper.value)
+    }
+
+    /**
+     * The viewer's primary "Save". FreeLaunch: saves the wallpaper being viewed to Photos in one tap
+     * (results arrive on ActiveWallpaperDownloadManager.saveResults). Otherwise opens the action sheet.
+     */
+    fun onSaveTap() {
+        val wallpaper = selectedWallpaper.value ?: return
+        primaryAction.onPrimaryTap(wallpaper.id, wallpaper)
+    }
+
+    // FreeLaunch: exposed on the view state so the iOS viewer can call it.
+    private val saveTapEventHandler: ViewEventHandler? =
+        if (primaryAction.isDirectSave) ViewEventHandler.createOnClick { onSaveTap() } else null
+
     private val selectedWallpaperShowcaseActionButtonStateUnlocked: Flow<WallpaperShowcaseActionButtonState> =
         selectedWallpaper
             .filterNotNull()
@@ -329,7 +372,7 @@ class WallpaperShowcaseViewModel(
                         wallpaperId = it.id,
                         staticWallpaperSizeStandardResolution = StaticWallpaperSize.StandardResolution,
                         staticWallpaperSizeFullResolution = StaticWallpaperSize.FullResolution,
-                        navigateToBottomSheet = navigateToBottomSheet,
+                        navigateToBottomSheet = onPrimaryTap,
                     )
             }
             .stateIn(
@@ -377,15 +420,7 @@ class WallpaperShowcaseViewModel(
     ) { _, data, _, _, _ ->
         val collection = data.values.firstOrNull { it.collectionState != null }?.collectionState
 
-        if (collection != null) {
-            WallpaperHeroButtonMode.GetCollection(
-                label = strings.getCollection,
-            )
-        } else {
-            WallpaperHeroButtonMode.GetWallpaper(
-                label = strings.getWallpaper,
-            )
-        }
+        wallpaperHeroButtonMode(hasCollection = collection != null, strings = strings)
     }
 
     // The height is determined by the number of buttons on the sheet. This is a bit messy, but
@@ -530,3 +565,70 @@ class WallpaperShowcaseViewModel(
         }
     }
 }
+
+/**
+ * The viewer page to show: [selectedIndex] once the user has swiped, otherwise the opened photo's
+ * position in its collection (-1 for a single or until the opened photo has loaded).
+ *
+ * The opened photo's index used to be filled in one update later, so the first view state said
+ * "page 0". The iOS pager scrolls to the index of the first view state only, so in a big collection
+ * (3,004 photos) it stayed on the collection's first photo while the counter and title moved on to
+ * the tapped one: tapping tile N opened photo 1, or showed tile N's title over photo 1's image.
+ */
+internal fun viewerPageIndex(
+    data: Map<RemixId, WallpaperContentResult>,
+    initialRemixId: RemixId,
+    selectedIndex: Int,
+): Int {
+    if (selectedIndex >= 0) return selectedIndex
+    val wallpapers = data[initialRemixId]?.collectionState?.wallpapers ?: return selectedIndex
+    return wallpapers.indexOfFirst { it.id == initialRemixId }
+}
+
+/**
+ * The content for the viewer page at [selectedIndex], with the pager pinned to the collection the
+ * viewer was opened in ([initialRemixId]'s collection), or null until that photo has loaded.
+ *
+ * Each photo's own content carries ITS artist's collection, which can be a different collection
+ * (or order) than the one being paged, and photos further from the tapped one load later. Using a
+ * page's own content as-is swapped the pager's list under the user, and an unloaded page dropped
+ * the whole viewer back to its loading screen. An unloaded page shows its photo and title from the
+ * pinned collection until its own content (artist, categories) arrives.
+ */
+internal fun viewerPageData(
+    data: Map<RemixId, WallpaperContentResult>,
+    initialRemixId: RemixId,
+    selectedIndex: Int,
+): Pair<RemixId, WallpaperContentResult>? {
+    val initial = data[initialRemixId] ?: return null
+    val pagerCollection = initial.collectionState
+    val pageWallpaper = pagerCollection?.wallpapers?.getOrNull(selectedIndex)
+        ?: return initialRemixId to initial
+    val loaded = data[pageWallpaper.id]
+    val page = loaded?.copy(collectionState = pagerCollection)
+        ?: initial.copy(
+            wallpaperState = WallpaperState(wallpaper = pageWallpaper, entitlementState = null),
+            // Same artist as the opened photo: keep the credit; otherwise none until it loads.
+            artist = initial.artist?.takeIf { it.id == pageWallpaper.artistId },
+            artistFollowState = initial.artistFollowState?.takeIf { initial.artist?.id == pageWallpaper.artistId },
+            searchRemixMetadata = null,
+            searchCategories = null,
+            folderLinks = null,
+        )
+    return pageWallpaper.id to page
+}
+
+/** The primary (hero) action of the wallpaper viewer. */
+internal fun wallpaperHeroButtonMode(
+    hasCollection: Boolean,
+    strings: Strings,
+    freeLaunch: Boolean = FreeLaunch.ENABLED,
+): WallpaperHeroButtonMode =
+    if (freeLaunch) {
+        // FreeLaunch: no "Get Collection" - the primary action saves the wallpaper being viewed.
+        WallpaperHeroButtonMode.GetWallpaper(label = strings.save)
+    } else if (hasCollection) {
+        WallpaperHeroButtonMode.GetCollection(label = strings.getCollection)
+    } else {
+        WallpaperHeroButtonMode.GetWallpaper(label = strings.getWallpaper)
+    }

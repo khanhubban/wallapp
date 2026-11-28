@@ -1,5 +1,6 @@
 package wallapp.app
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -443,6 +444,11 @@ class AppViewModel(
         subscriptionExpired: Boolean,
         subscriptionPlan: SubscriptionPlan?,
     ) {
+        // FreeLaunch: safety net - there is no paywall, so do nothing.
+        if (FreeLaunch.ENABLED) {
+            Log.d("FreeLaunch: ignoring navigateToPaywall")
+            return
+        }
         val argument = if (remotePaywallManager.supportsDynamicPaywall.value) {
             PaywallScreenArgument.Arbitrated(
                 autoTriggerPurchase = autoTriggerPurchase,

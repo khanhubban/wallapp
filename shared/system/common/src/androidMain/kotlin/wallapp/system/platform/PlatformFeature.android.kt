@@ -34,6 +34,9 @@ actual object PlatformFeature {
     actual val SystemDarkTheme: Boolean
         get() = Build.VERSION.SDK_INT >= 29
 
+    actual val DarkOnly: Boolean
+        get() = false
+
     actual val SystemBottomSheetsSupported: Boolean
         get() = false
 
@@ -130,6 +133,9 @@ actual object PlatformFeature {
     actual val ShowFirstRunLogoSplash: Boolean
         get() = true
 
+    actual val SerifHeadings: Boolean
+        get() = false
+
     actual val CanShowPerformanceStats: Boolean
         get() = false
 
@@ -137,5 +143,11 @@ actual object PlatformFeature {
         get() = true
 
     actual val NativeManageSubscriptionSupported: Boolean
+        get() = false
+
+    actual val SaveResultToast: Boolean
+        get() = false
+
+    actual val CategoryOnboarding: Boolean
         get() = false
 }

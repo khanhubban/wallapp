@@ -1,5 +1,6 @@
 package wallapp.data.content
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +27,7 @@ import kotlinx.coroutines.launch
 import wallapp.content.model.Id
 import wallapp.content.model.Id.ArtistId
 import wallapp.content.model.Id.CollectionId
+import wallapp.content.model.Id.FolderId
 import wallapp.content.model.Id.RemixId
 import wallapp.content.model.Ids
 import wallapp.content.model.Wallpaper
@@ -49,6 +51,7 @@ import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.ArtistConnectionContentResult
 import wallapp.data.content.ContentResult.ArtistScreenContentResult
 import wallapp.data.content.ContentResult.ArtistsContentResult
+import wallapp.data.content.ContentResult.CategoriesContentResult
 import wallapp.data.content.ContentResult.CollectionScreenContentResult
 import wallapp.data.content.ContentResult.ConnectionsContentResult
 import wallapp.data.content.ContentResult.ConnectionsSummaryContentResult
@@ -66,6 +69,7 @@ import wallapp.data.favorite.FavoriteItemsRepository
 import wallapp.data.folder.FolderLink
 import wallapp.data.folder.FolderLinkRepository
 import wallapp.data.following.FollowState
+import wallapp.data.category.CatalogCategoryRepository
 import wallapp.data.following.FollowingRepository
 import wallapp.data.following.findById
 import wallapp.data.highlight.Highlights
@@ -106,6 +110,7 @@ class ContentRepositoryDefault(
     private val strings: StringRepository,
     private val randomManager: RandomManager,
     private val purchaseRecordRepository: PurchaseRecordRepository,
+    private val catalogCategoryRepository: CatalogCategoryRepository,
     private val purchasableRepositoryLazy: Lazy<PurchasableRepository>,
     @CoroutineScopeMain private val coroutineScopeMain: CoroutineScope,
     @CoroutineScopeIo private val coroutineScopeIo: CoroutineScope,
@@ -394,7 +399,8 @@ class ContentRepositoryDefault(
                 purchaseRecord = purchaseRecord,
                 isFree = collection.isFree,
             )
-            val showAdFreeCollectionLockedInfo = licenseState is LicenseStateType.AdFree
+            // FreeLaunch: never show the Plus/ad-free locked info (collections are unlocked anyway).
+            val showAdFreeCollectionLockedInfo = !FreeLaunch.ENABLED && licenseState is LicenseStateType.AdFree
                     && !connectionState.isUnlocked
 
             CollectionState(
@@ -542,6 +548,18 @@ class ContentRepositoryDefault(
     override val artistsContent: Flow<ArtistsContentResult>
         get() = artistStates.map { ArtistsContentResult(it) }
 
+    override val categoriesContent: Flow<CategoriesContentResult>
+        get() = combineFlow(
+            catalogCategoryRepository.categories,
+            catalogCategoryRepository.pickedIds,
+        ) { categories, pickedIds ->
+            CategoriesContentResult(categories, pickedIds)
+        }.distinctUntilChanged()
+
+    override suspend fun setPickedCategories(ids: Collection<FolderId>) {
+        catalogCategoryRepository.setPicked(ids)
+    }
+
     private val purchasedCollections: Flow<List<CollectionState>?> =
         combine(
             purchaseRecords,
@@ -630,26 +648,50 @@ class ContentRepositoryDefault(
     override fun getAllWallpaperContents(
         remixId: RemixId,
         firstWallpaperId: WallpaperId?,
+        pagerIds: List<WallpaperId>?,
     ): Flow<Map<RemixId, WallpaperContentResult>> {
-        return collectionStates.flatMapMerge { collections ->
-            val collection = collections.find { collection ->
-                collection.wallpapers.any { it.id == remixId }
-            }
-            collection?.wallpapers?.asFlow()?.flatMapMerge { wallpaper ->
-                getWallpaperContent(wallpaper.id).map { wallpaperContentResult ->
-                    wallpaperContentResult.copy(
-                        collectionState = mapCollectionState(
-                            wallpaperContentResult.collectionState,
-                            firstWallpaperId,
-                        )
-                    )
-                }
-            }
-                ?: getWallpaperContent(remixId)
-        }.scan(mapOf()) { acc, result ->
-            val wallpaperId = result.wallpaper?.id ?: return@scan acc
-            acc + (wallpaperId to result)
+        // The list the viewer was opened from (search results, For You, favourites), in its order.
+        // Null when the viewer pages the photo's own collection.
+        val pagerSource: Flow<List<WallpaperRemix>?> = if (pagerIds.isNullOrEmpty()) {
+            flowOf(null)
+        } else {
+            wallpaperRepository.getRemixes(pagerIds)
+                .filterNotNull()
+                .map { found -> orderedPagerSource(pagerIds, found, remixId) }
         }
+        return combineFlow(collectionStates, pagerSource) { collections, source -> collections to source }
+            .flatMapMerge { (collections, source) ->
+                val collection = collections.find { collection ->
+                    collection.wallpapers.any { it.id == remixId }
+                }
+                // A single has no collection, so it stays a one-page viewer.
+                val pagerWallpapers = if (collection != null) source ?: collection.wallpapers else null
+                // Each inner flow never completes and flatMapMerge only runs `concurrency` of them, so
+                // with the default (16) a photo further down a big collection never loaded and the
+                // viewer stayed on its loading screen. Start with the tapped photo and its neighbours.
+                pagerWallpapers
+                    ?.nearestFirst { it.id == remixId }
+                    ?.asFlow()
+                    ?.flatMapMerge(concurrency = ViewerWallpaperConcurrency) { wallpaper ->
+                        getWallpaperContent(wallpaper.id).map { wallpaperContentResult ->
+                            val mapped = mapCollectionState(
+                                wallpaperContentResult.collectionState,
+                                firstWallpaperId,
+                            )
+                            wallpaperContentResult.copy(
+                                collectionState = if (source != null) {
+                                    mapped?.copy(wallpapers = source)
+                                } else {
+                                    mapped
+                                }
+                            )
+                        }
+                    }
+                    ?: getWallpaperContent(remixId)
+            }.scan(mapOf()) { acc, result ->
+                val wallpaperId = result.wallpaper?.id ?: return@scan acc
+                acc + (wallpaperId to result)
+            }
     }
 
 //    fun getSpotlightContentEmit(
@@ -904,7 +946,8 @@ class ContentRepositoryDefault(
             homeContentFeedDefault,
             homeContentFeedLiked,
             homeContentPurchasedFeed,
-        ) { default, liked, purchased ->
+            catalogCategoryRepository.pickedCategories,
+        ) { default, liked, purchased, pickedCategories ->
             if (default.isEmpty && liked.isEmpty && purchased.isEmpty) {
                 null
             } else {
@@ -912,6 +955,7 @@ class ContentRepositoryDefault(
                     suggestedHomeContent = default,
                     likedHomeContent = liked,
                     purchasedHomeContent = purchased,
+                    pickedCategoryTitles = pickedCategories.map { it.title },
                 )
             }
         }
@@ -1008,6 +1052,7 @@ class ContentRepositoryDefault(
                 updatedFavorites: List<Wallpaper>?,
                 unlockedWallpapers: List<Wallpaper>?,
                 followingItems: List<Wallpaper>?,
+                pickedCategoryItems: List<Wallpaper>?,
             ): List<Wallpaper>? {
                 val favorites = mutableListOf<Wallpaper>()
                     .apply {
@@ -1032,6 +1077,9 @@ class ContentRepositoryDefault(
                         }
                         if (followingItems != null) {
                             addAll(followingItems)
+                        }
+                        if (pickedCategoryItems != null) {
+                            addAll(pickedCategoryItems)
                         }
                     }
                     .distinctBy { it.id }
@@ -1062,11 +1110,13 @@ class ContentRepositoryDefault(
                 suggestedWallpapers,
                 suggestedCollections,
                 recentFavoriteWallpaperItems,
-            ) { connectionsContent, followingHomeContentResult, fallbackWallpapers, fallbackCollections, _ ->
+                catalogCategoryRepository.pickedWallpapers,
+            ) { connectionsContent, followingHomeContentResult, fallbackWallpapers, fallbackCollections, _, pickedCategoryWallpapers ->
                 val wallpapers = getWallpapers(
                     updatedFavorites = connectionsContent.favorites,
                     unlockedWallpapers = connectionsContent.wallpapers,
                     followingItems = followingHomeContentResult?.wallpapers,
+                    pickedCategoryItems = pickedCategoryWallpapers,
                 )
                 val collections = getCollections(
                     connectionCollectionStates = connectionsContent.collectionStates,
@@ -1138,4 +1188,29 @@ class ContentRepositoryDefault(
 suspend fun ContentRepositoryDefault.suspendUntilNonEmpty() {
     artistStates.first { it?.isNotEmpty() == true }
     collectionStates.first { it.isNotEmpty() }
+}
+
+/**
+ * The photos of the list the viewer was opened from, in that list's order ([pagerIds]), or null when
+ * there is no such list or the tapped photo ([anchor]) is not in it (the viewer then pages its
+ * collection as before). [found] is not guaranteed to be in order or complete.
+ */
+internal fun orderedPagerSource(
+    pagerIds: List<WallpaperId>,
+    found: List<WallpaperRemix>,
+    anchor: RemixId,
+): List<WallpaperRemix>? {
+    val byId = found.associateBy { it.id }
+    val ordered = pagerIds.distinct().mapNotNull { byId[it] }
+    return ordered.takeIf { list -> list.any { it.id == anchor } }
+}
+
+/** How many photos of a collection the viewer keeps loaded at once (nearest to the tapped one). */
+internal const val ViewerWallpaperConcurrency = 64
+
+/** This list ordered by distance from the first item matching [isAnchor] (anchor first). */
+internal fun <T> List<T>.nearestFirst(isAnchor: (T) -> Boolean): List<T> {
+    val anchor = indexOfFirst(isAnchor)
+    if (anchor <= 0) return this
+    return indices.sortedWith(compareBy({ kotlin.math.abs(it - anchor) }, { it })).map { this[it] }
 }

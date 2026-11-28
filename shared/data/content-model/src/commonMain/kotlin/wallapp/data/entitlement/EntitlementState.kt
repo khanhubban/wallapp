@@ -39,7 +39,9 @@ val EntitlementState.isUnlockedHd: Boolean
             || this is EntitlementState.Purchased
 
 val EntitlementState.isUnlockedCollection: Boolean
-    get() = this is EntitlementState.SubscriberPlus
+    // FreeLaunch: collections are unlocked for everyone; billing returns in 1.1.
+    get() = FreeLaunch.ENABLED
+            || this is EntitlementState.SubscriberPlus
             || this is EntitlementState.Purchased
 
 val EntitlementState.isUnlockedSdOrHd: Boolean

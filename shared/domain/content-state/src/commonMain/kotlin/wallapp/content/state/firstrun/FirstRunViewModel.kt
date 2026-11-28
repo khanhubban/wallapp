@@ -1,5 +1,6 @@
 package wallapp.content.state.firstrun
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +31,19 @@ import wallapp.view.ViewStateFactory
 import wallapp.view.ViewStateMapper
 import wallapp.view.ViewStateRefresher
 import wallapp.viewmodel.ViewModel
+
+/**
+ * The welcome waits only for the UI to be ready, never for the carousel's "Just Added" sample.
+ * A catalog without an "f~justadded" folder (staging 20261115-02 has none) never produces that
+ * sample, so waiting for it left the app on its splash forever: on iOS before aa4b373, and on
+ * Android as a blank white screen (Loading draws nothing there). The carousel fills in when the
+ * sample arrives; an empty one draws no photos (see ImageCarouselBackground).
+ */
+@Suppress("UNUSED_PARAMETER")
+internal fun isFirstRunLoading(
+    isUiReady: Boolean,
+    showcaseWallpapers: List<Wallpaper>?,
+): Boolean = !isUiReady
 
 class FirstRunViewModel(
     appStateManager: AppStateManager,
@@ -100,13 +114,13 @@ class FirstRunViewModel(
         isSubscriber: Boolean,
         isShowSocialButton: Boolean,
     ): FirstRunViewState {
-        if (!isUiReady || showcaseWallpapers == null || showcaseWallpapers.isEmpty()) {
+        if (isFirstRunLoading(isUiReady, showcaseWallpapers)) {
             return FirstRunViewState.Loading
         }
 
         return viewStateFactory.createFirstRunViewState(
             currentScreenType = currentScreenType,
-            showcaseBackgroundImages = showcaseWallpapers.carouselImages,
+            showcaseBackgroundImages = showcaseWallpapers.orEmpty().carouselImages,
             currentShowcaseIndex = currentBackgroundIndex,
             googleSignInButtonViewState = signInViewModel.googleSignInButtonViewState,
             appleSignInButtonViewState = signInViewModel.appleSignInButtonViewState,
@@ -117,7 +131,8 @@ class FirstRunViewModel(
             showAcceptedTermsShimmer = showAcceptedTermsShimmer.value,
             continueEventHandler = createContinueViewEventHandler(),
             isShowSocialButton = isShowSocialButton,
-            showUpgradeButton = !isSubscriber,
+            // FreeLaunch: no "Join Plus" on the welcome screen.
+            showUpgradeButton = !FreeLaunch.ENABLED && !isSubscriber,
             skipOnClick = skipOnClick,
         )
     }

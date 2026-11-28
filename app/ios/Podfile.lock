@@ -1601,8 +1601,6 @@ PODS:
     - FirebaseCoreExtension (~> 11.0)
     - GoogleUtilities/Environment (~> 8.0)
     - GTMSessionFetcher/Core (~> 3.4)
-  - Google-Mobile-Ads-SDK (11.10.0):
-    - GoogleUserMessagingPlatform (>= 1.1)
   - GoogleDataTransport (10.1.0):
     - nanopb (~> 3.30910.0)
     - PromisesObjC (~> 2.4)
@@ -1611,7 +1609,6 @@ PODS:
     - AppCheckCore (~> 11.0)
     - GTMAppAuth (< 5.0, >= 4.1.1)
     - GTMSessionFetcher/Core (~> 3.3)
-  - GoogleUserMessagingPlatform (2.6.0)
   - GoogleUtilities/AppDelegateSwizzler (8.1.0):
     - GoogleUtilities/Environment
     - GoogleUtilities/Logger
@@ -1755,9 +1752,7 @@ DEPENDENCIES:
   - FirebaseMessaging (= 11.2.0)
   - FirebaseRemoteConfig (= 11.2.0)
   - FirebaseStorage (= 11.2.0)
-  - Google-Mobile-Ads-SDK (= 11.10.0)
   - GoogleSignIn (= 8.0.0)
-  - GoogleUserMessagingPlatform (= 2.6.0)
   - gRPC-Core (= 1.65.0)
   - Kingfisher (= 7.12.0)
   - lottie-ios (= 4.5.0)
@@ -1786,10 +1781,8 @@ SPEC REPOS:
     - FirebaseSessions
     - FirebaseSharedSwift
     - FirebaseStorage
-    - Google-Mobile-Ads-SDK
     - GoogleDataTransport
     - GoogleSignIn
-    - GoogleUserMessagingPlatform
     - GoogleUtilities
     - "gRPC-C++"
     - gRPC-Core
@@ -1826,10 +1819,8 @@ SPEC CHECKSUMS:
   FirebaseSessions: 655ff17f3cc1a635cbdc2d69b953878001f9e25b
   FirebaseSharedSwift: d2475748a2d2a36242ed13baa34b2acda846c925
   FirebaseStorage: 9353f926690b2329957860abfcbc8b4074fe45e8
-  Google-Mobile-Ads-SDK: 13e6e98edfd78ad8d8a791edb927658cc260a56f
   GoogleDataTransport: aae35b7ea0c09004c3797d53c8c41f66f219d6a7
   GoogleSignIn: ce8c89bb9b37fb624b92e7514cc67335d1e277e4
-  GoogleUserMessagingPlatform: 0c3a08353e53ce8c2feab7addd0b652cde522450
   GoogleUtilities: 00c88b9a86066ef77f0da2fab05f65d7768ed8e1
   "gRPC-C++": 33914a0f9d01a0f5745ee5e211013122b22bd373
   gRPC-Core: 8ee99ce01b577a74276aa074a0057885cf9d299f
@@ -1844,6 +1835,6 @@ SPEC CHECKSUMS:
   RecaptchaInterop: 7d1a4a01a6b2cb1610a47ef3f85f0c411434cb21
   RevenueCat: 7d876692c9a17db43bc31a9abbfc16d72d2e023c
 
-PODFILE CHECKSUM: 4498a23cfa41366cd543b560acd4be72f6cfc78e
+PODFILE CHECKSUM: ec44c0c5fc9b883b27decd846488ae7ff682c67b
 
 COCOAPODS: 1.16.2

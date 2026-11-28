@@ -1,7 +1,5 @@
 package wallapp.interop
 
-import wallapp.ads.AdUnitIds
-import wallapp.ads.reward.RewardAdCoordinator
 import wallapp.auth.google.GoogleAuthCoordinatorForIos
 import wallapp.billing.revenuecat.RevenueCatManager
 import wallapp.billing.revenuecat.RevenueCatUserManager
@@ -13,14 +11,12 @@ import wallapp.inappbrowser.InAppBrowserDelegate
 import wallapp.navigation.CurrentScreenCoordinatorIos
 import wallapp.network.NetworkStateNative
 import wallapp.pixel.view.UIKitFactory
-import wallapp.privacymessaging.PrivacyMessagingManagerDelegateIos
 import wallapp.system.photo.picker.SystemPhotoPicker
 import wallapp.system.ui.controller.UiControllerManager
 import wallapp.wallpaper.cache.BaseCache
 
 interface InteropFactory {
 
-    fun createAdUnitIds(): AdUnitIds
     fun createBaseCache(): BaseCache
     fun createBuildConfig(): BuildConfig
     fun createCurrentScreenCoordinator(): CurrentScreenCoordinatorIos
@@ -29,10 +25,8 @@ interface InteropFactory {
     fun createImagePrefetcherEx(): ImagePrefetcher
     fun createInAppBrowserDelegate(): InAppBrowserDelegate
     fun createNetworkStateNative(): NetworkStateNative
-    fun createPrivacyMessagingManagerDelegate(): PrivacyMessagingManagerDelegateIos
     fun createRevenueCatManager(): RevenueCatManager
     fun createRevenueCatUserManager(): RevenueCatUserManager
-    fun createRewardAdCoordinator(): RewardAdCoordinator
     fun createSystemPhotoPicker(): SystemPhotoPicker
     fun createUIKitFactory(): UIKitFactory
     fun createUiControllerManager(): UiControllerManager

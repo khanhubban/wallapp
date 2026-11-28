@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  StillScenes launcher icon, "Still water" (design/app-icon/icon.svg): background layer = dusk sky above,
+  still water below. The 1024 px artwork sits in the middle 80% of a 1280 viewport so nothing important
+  falls outside the adaptive-icon safe zone; the gradients clamp to fill the rest of the canvas.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1280"
+    android:viewportHeight="1280">
+    <!-- sky: artwork y 0..560 -> viewport 128..688 -->
+    <path android:pathData="M0,0H1280V688H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="128"
+                android:endX="0" android:endY="688">
+                <item android:offset="0.0" android:color="#0B1230" />
+                <item android:offset="0.45" android:color="#2C3C6B" />
+                <item android:offset="0.78" android:color="#9A7F93" />
+                <item android:offset="1.0" android:color="#F0C093" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- water: artwork y 560..1024 -> viewport 688..1152 -->
+    <path android:pathData="M0,688H1280V1280H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0" android:startY="688"
+                android:endX="0" android:endY="1152">
+                <item android:offset="0.0" android:color="#F0C093" />
+                <item android:offset="0.12" android:color="#9A7F93" />
+                <item android:offset="0.45" android:color="#2C3C6B" />
+                <item android:offset="1.0" android:color="#0B1230" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

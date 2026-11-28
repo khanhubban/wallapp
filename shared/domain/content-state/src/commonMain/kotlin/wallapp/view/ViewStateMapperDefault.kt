@@ -31,11 +31,13 @@ import wallapp.content.state.wallpaper.WallpaperArtistViewState
 import wallapp.content.state.wallpaper.WallpaperPreviewViewSpec
 import wallapp.content.state.wallpaper.WallpaperPreviewViewState
 import wallapp.data.artist.Artist
+import wallapp.data.artist.creditName
 import wallapp.data.artist.ArtistState
 import wallapp.data.collection.CollectionState
 import wallapp.data.content.media.ContentMediaRepository
 import wallapp.data.curator.Curator
 import wallapp.data.favorite.FavoriteItemsRepository
+import wallapp.data.folder.Folder
 import wallapp.data.folder.FolderState
 import wallapp.data.following.FollowState
 import wallapp.data.highlight.Highlight
@@ -161,6 +163,16 @@ class ViewStateMapperDefault(
         )
     }
 
+    override fun mapCategoryCoverImage(category: Folder): ImageViewState {
+        requireIsReady()
+
+        return contentMediaRepository.getImageViewState(
+            mediaHolder = category.profileImageMediaHolder,
+            sizedImage = SizedImage.WallpaperFeedSingle,
+            imageViewSpec = imageViewSpecFactory.artistSelectionBackgroundImageViewSpec,
+        )
+    }
+
     val previewFooterBackground: Image
         get() = imageRepository.contentFooterOverlay
 
@@ -237,7 +249,7 @@ class ViewStateMapperDefault(
         imageViewSpec: ImageViewSpec,
         onClick: ViewEventHandler,
     ) = ArtistPreviewViewState(
-        name = artist.name.resizableText(maxLines = 2),
+        name = artist.creditName.orEmpty().resizableText(maxLines = 2),
         backgroundImages = emptyList(),
         profileShadowImage = null,
         containerShapeSpec = null,
@@ -317,7 +329,7 @@ class ViewStateMapperDefault(
         }
 
         return ArtistPreviewViewState(
-            name = artistState.artist.name.resizableText(maxLines = 2),
+            name = artistState.artist.creditName.orEmpty().resizableText(maxLines = 2),
             profileImage = profileImage,
             profileShadowImage = profileShadowImage,
             backgroundImages = backgroundImages ?: emptyList(),
@@ -593,7 +605,8 @@ class ViewStateMapperDefault(
         animateFollowIndicator: Boolean,
         followAnimStartedEventHandler: ViewEventHandler,
     ) = WallpaperArtistViewState.Data(
-        name = TextStyleSubheadingActive(artist.name, textAlign = TextAlign.Start, maxLines = 2),
+        // HiddenCredit: empty name = no credit line (the iOS viewer hides an empty credit).
+        name = TextStyleSubheadingActive(artist.creditName.orEmpty(), textAlign = TextAlign.Start, maxLines = 2),
         nameEventHandler = navigateToArtistEventHandler,
         profileImage = mapProfileImage(
             profileImageMediaHolder = artist.profileImageMediaHolder,
@@ -797,7 +810,7 @@ class ViewStateMapperDefault(
 
         return CarouselPageViewState(
             view = View(
-                viewState = mapExhibit(highlight.collectionId, imageViewState, highlight.label),
+                viewState = mapExhibit(highlight.collectionId, imageViewState, highlight.label, additionalLabel = highlight.category.label),
                 viewSpec = MaxFeedWidthNoPaddingViewSpec
             ),
             onClick = viewEventFactory.createNavigateToScreen(highlight.collectionId),
@@ -814,7 +827,7 @@ class ViewStateMapperDefault(
         )
         return CarouselPageViewState(
             view = View(
-                viewState = mapExhibit(highlight.wallpaper.id, wallpaperPreview, highlight.label),
+                viewState = mapExhibit(highlight.wallpaper.id, wallpaperPreview, highlight.label, additionalLabel = highlight.wallpaper.label.takeIf { it != highlight.wallpaper.id.name }),
                 viewSpec = MaxFeedWidthNoPaddingViewSpec
             ),
             onClick = viewEventFactory.createNavigateToScreen(highlight.wallpaper.id),
@@ -858,7 +871,7 @@ class ViewStateMapperDefault(
 
         return CarouselPageViewState(
             view = View(
-                viewState = mapExhibit(artist.id, imageViewState, highlight.label, additionalLabel = artist.name),
+                viewState = mapExhibit(artist.id, imageViewState, highlight.label, additionalLabel = artist.creditName),
                 viewSpec = MaxFeedWidthNoPaddingViewSpec
             ),
             onClick = viewEventFactory.createNavigateToScreen(highlight.artist.id),

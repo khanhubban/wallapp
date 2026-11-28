@@ -1,34 +1,31 @@
 //
 //  NavBarItemView.swift
-//  WallApp
+//  StillScenes
+//
+//  One label in the floating tab bar: active = white semibold, inactive = secondary ink (readable over photos).
 //
 
 import WallApp
 import SwiftUI
 
 struct NavBarItemView: View {
-    
+
     let state: NavBarItemState
     let theme: Theme
-    
+
     var body: some View {
-        let contentColor = state.isSelected ? theme.themeColors.onSurface?.color.toColor() : theme.themeColors.onSurfaceVariant.toColor()
-        let image = state.isSelected ? state.selectedImage : state.unselectedImage
-        let imageSize = state.imageSize.toCGFloat()
-        VStack {
-            SwiftUIImage(theme: theme,
-                         image: image, 
-                         width: imageSize,
-                         height: imageSize,
-                         tintColor: contentColor)
-                .frame(width: imageSize, height: imageSize)
-            if let text = state.text {
-                StyledTextView(text: text, theme: theme, colorOverride: contentColor)
-                    .foregroundColor(contentColor)
+        let label = state.text?.string ?? ""
+        Text(label)
+            .font(.system(size: 13, weight: state.isSelected ? .semibold : .regular))
+            .foregroundStyle(state.isSelected ? SS.Palette.white : SS.Palette.ink2)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                state.onClick()
             }
-        }
-        .onTapGesture {
-            state.onClick()
-        }
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(state.isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }

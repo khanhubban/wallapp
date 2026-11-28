@@ -66,8 +66,14 @@ actual object PlatformFeature {
     actual val SupportModalSheetBehaviour: Boolean
         get() = true
 
+    actual val DarkOnly: Boolean
+        get() = true
+
     actual val ShowFirstRunLogoSplash: Boolean
         get() = false
+
+    actual val SerifHeadings: Boolean
+        get() = true
     actual val CanShowPerformanceStats: Boolean
         get() = true
 
@@ -75,5 +81,11 @@ actual object PlatformFeature {
         get() = false
 
     actual val NativeManageSubscriptionSupported: Boolean
+        get() = true
+
+    actual val SaveResultToast: Boolean
+        get() = true
+
+    actual val CategoryOnboarding: Boolean
         get() = true
 }

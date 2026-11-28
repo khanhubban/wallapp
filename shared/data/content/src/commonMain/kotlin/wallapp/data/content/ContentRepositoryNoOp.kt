@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flowOf
 import wallapp.content.model.Id
 import wallapp.content.model.Id.ArtistId
 import wallapp.content.model.Id.CollectionId
+import wallapp.content.model.Id.FolderId
 import wallapp.content.model.Id.RemixId
 import wallapp.content.model.WallpaperId
 import wallapp.content.model.WallpaperItem
@@ -19,6 +20,7 @@ import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.ArtistConnectionContentResult
 import wallapp.data.content.ContentResult.ArtistScreenContentResult
 import wallapp.data.content.ContentResult.ArtistsContentResult
+import wallapp.data.content.ContentResult.CategoriesContentResult
 import wallapp.data.content.ContentResult.CollectionScreenContentResult
 import wallapp.data.content.ContentResult.ConnectionsContentResult
 import wallapp.data.content.ContentResult.ConnectionsSummaryContentResult
@@ -80,6 +82,10 @@ class ContentRepositoryNoOp : ContentRepository {
 
     override val artistsContent: Flow<ArtistsContentResult> = MutableStateFlow(ArtistsContentResult(emptyList()))
 
+    override val categoriesContent: Flow<CategoriesContentResult> = MutableStateFlow(CategoriesContentResult(emptyList(), emptyList()))
+
+    override suspend fun setPickedCategories(ids: Collection<FolderId>) { }
+
     override fun getWallpaperConnections(wallpaperId: Id): Flow<WallpaperConnectionContentResult?> = MutableStateFlow(null)
 
     override val unlockedCollectionsContent: Flow<UnlockedCollectionsContentResult> =
@@ -98,7 +104,8 @@ class ContentRepositoryNoOp : ContentRepository {
 
     override fun getAllWallpaperContents(
         remixId: RemixId,
-        firstWallpaperId: WallpaperId?
+        firstWallpaperId: WallpaperId?,
+        pagerIds: List<WallpaperId>?,
     ): Flow<Map<RemixId, WallpaperContentResult>> = emptyFlow()
 
     override fun getUnlockWallpaperContent(remixId: RemixId): Flow<UnlockWallpaperContentResult?> =

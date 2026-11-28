@@ -1,6 +1,14 @@
 package wallapp.content.state.search
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import wallapp.search.content.SearchContentRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import wallapp.content.state.home.CategoryTileViewState
+import wallapp.data.content.ContentRepository
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filter
 import wallapp.app.AppStateManager
@@ -28,7 +36,23 @@ class SearchInputViewModel(
     private val appStateManager: AppStateManager,
     viewStateRefresher: ViewStateRefresher,
     private val themeManager: ThemeManager,
+    contentRepository: ContentRepository,
+    searchContentRepository: SearchContentRepository,
 ) : ViewModel(), ScreenViewStateProvider {
+
+    /** Search-as-you-type index, rebuilt when the catalog changes. */
+    private val suggester: Flow<SearchSuggester> = kotlinx.coroutines.flow.combine(
+        searchContentRepository.allSearchRemixMetadata,
+        contentRepository.collectionStates,
+        contentRepository.categoriesContent,
+    ) { metadata, collections, categories ->
+        viewStateFactory.createSearchSuggester(metadata, collections, categories.categories)
+    }.flowOn(kotlinx.coroutines.Dispatchers.Default)
+
+    /** "Browse" tiles for the search page: the catalog's categories (empty for older catalogs). */
+    private val browseTiles: Flow<List<CategoryTileViewState>> = contentRepository.categoriesContent
+        .map { viewStateFactory.createSearchBrowseTiles(it.categories) }
+        .distinctUntilChanged()
 
     private var resetSearchOnDismiss: Boolean = false
 
@@ -162,6 +186,7 @@ class SearchInputViewModel(
     }
 
     override val viewState: StateFlow<SearchInputViewState> =
+        kotlinx.coroutines.flow.combine(
         combine(
             appStateManager.isUiReady,
             searchSessionManager.searchQuery,
@@ -175,7 +200,11 @@ class SearchInputViewModel(
             overlayProgress,
         ) { isUiReady, query, searchQueryFocused, colors, contentTypeSpecs, categories, selectedFilters, _, _, _ ->
             createViewState(isUiReady, query, searchQueryFocused, colors, contentTypeSpecs, categories, selectedFilters)
-        }.stateIn(createViewState(isUiReady = false))
+        }
+        , browseTiles.onStart { emit(emptyList()) }, suggester.onStart { emit(SearchSuggester.Empty) }) { state, tiles, suggester ->
+            if (state is SearchInputViewState.Data) state.copy(browseTiles = tiles, suggester = suggester) else state
+        }
+.stateIn(createViewState(isUiReady = false))
 
     fun onSearchInputOverlayDismissed() {
         if (resetSearchOnDismiss) {

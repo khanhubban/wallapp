@@ -44,6 +44,8 @@ interface ViewFactory {
         showPlusButton: Boolean,
         showFooter: Boolean = true,
         firstWallpaperId: WallpaperId? = null,
+        /** Order of the list this tile sits in; the viewer pages through it (see ScreenArgument). */
+        pagerIds: List<WallpaperId>? = null,
     ): View
 
     fun createCollectionPreview(

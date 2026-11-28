@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- StillScenes launcher icon foreground: moon, mountain, and the mountain's mirror image in the water. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1280"
+    android:viewportHeight="1280">
+    <group android:translateX="128" android:translateY="128">
+        <!-- moon glow -->
+        <path android:pathData="M512,232m-110,0a110,110 0,1 1,220 0a110,110 0,1 1,-220 0">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="radial"
+                    android:centerX="512" android:centerY="232"
+                    android:gradientRadius="110">
+                    <item android:offset="0.0" android:color="#4DF7EEDB" />
+                    <item android:offset="0.5" android:color="#4DF7EEDB" />
+                    <item android:offset="1.0" android:color="#00F7EEDB" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- moon -->
+        <path android:fillColor="#F7EEDB"
+            android:pathData="M512,232m-56,0a56,56 0,1 1,112 0a56,56 0,1 1,-112 0" />
+        <!-- moon reflection -->
+        <path android:fillColor="#38F7EEDB"
+            android:pathData="M512,888m-56,0a56,56 0,1 1,112 0a56,56 0,1 1,-112 0" />
+        <!-- mountain (flat shoulders so the parallax edge never shows an end) -->
+        <path android:pathData="M-400,560L-10,560L238,402L352,474L512,300L668,452L770,396L1034,560L1424,560L1424,566L-400,566Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0" android:startY="300"
+                    android:endX="0" android:endY="560">
+                    <item android:offset="0.0" android:color="#1D2650" />
+                    <item android:offset="1.0" android:color="#0D1330" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- light catching the main ridge -->
+        <path android:pathData="M352,474L512,300L560,352"
+            android:strokeColor="#8CF3CFA6" android:strokeWidth="5" android:strokeLineJoin="round" />
+        <!-- mirror image -->
+        <path android:pathData="M-400,560L-10,560L238,718L352,646L512,820L668,668L770,724L1034,560L1424,560Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0" android:startY="560"
+                    android:endX="0" android:endY="820">
+                    <item android:offset="0.0" android:color="#E60D1330" />
+                    <item android:offset="1.0" android:color="#8C1D2650" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- shoreline -->
+        <path android:fillColor="#BFF6D6B0" android:pathData="M-400,557H1424V563H-400Z" />
+    </group>
+</vector>

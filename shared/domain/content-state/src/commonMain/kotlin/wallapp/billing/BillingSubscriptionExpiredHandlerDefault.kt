@@ -1,5 +1,6 @@
 package wallapp.billing
 
+import wallapp.data.entitlement.FreeLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import wallapp.app.AppStateManager
@@ -36,6 +37,8 @@ class BillingSubscriptionExpiredHandlerDefault(
         get() = devicePreferenceStorage.lastExpiredSubscriptionNotifyCount.value
 
     override fun handleSubscriptionExpiredAndShowError() {
+        // FreeLaunch: no paywall and no subscription-expired error.
+        if (FreeLaunch.ENABLED) return
         coroutineScopeIo.launch {
             val expiredSubsResult = billingManager.queryExpiredSubscriptions()
             Log.d("expiredSubs : $expiredSubsResult")

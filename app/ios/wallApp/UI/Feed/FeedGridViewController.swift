@@ -27,7 +27,8 @@ class FeedGridViewController: UIViewController {
     
     private var feedCollectionView: FeedCollectionView?
     private var toolbarView: UIView?
-    private var exploreStickyStatusBar: UIExploreStatusBarView?
+    private var exploreSearchState: ExploreHeaderViewState?
+    private var exploreStatusBackdrop: UIView?
     
     private var scrollToTopTask: Task<Void, Never>?
     
@@ -76,7 +77,7 @@ class FeedGridViewController: UIViewController {
     
     private func setupToolbar() {
         if let toolbarState = feedViewState.toolbar as? HomeOnboardingHeaderViewState {
-            let toolbarView = UIHomeOnboardingHeaderView(render: render, theme: theme, viewState: toolbarState)
+            let toolbarView = SSOnboardingHeaderView(render: render, viewState: toolbarState)
             view.addSubview(toolbarView)
             self.toolbarView = toolbarView
             
@@ -106,7 +107,8 @@ class FeedGridViewController: UIViewController {
             feedScrollPositionUpdate: feedViewState.feedState?.feedScrollPositionUpdateSink,
             scrollOffsetControllers: scrollOffsetControllers,
             viewsVisibleListener: feedViewState.viewsVisibleListener,
-            highlightCarouselViewState: highlightCarouselViewState
+            highlightCarouselViewState: highlightCarouselViewState,
+            reservesExploreHeader: feedViewState.toolbar is ExploreHeaderViewState
         )
         addChild(feedCollectionView)
         view.addSubview(feedCollectionView.view)
@@ -139,17 +141,14 @@ class FeedGridViewController: UIViewController {
     private func topPaddingIfNeeded() {
         let messageBarHeight = feedViewState.messageBarHeight.toCGFloat()
         if topPadding == 0 {
-            topPadding = toolbarView is UIExploreHeaderView ? 0 : messageBarHeight
+            topPadding = exploreSearchState != nil ? 0 : messageBarHeight
         }
     }
     
     func update(theme: Theme) {
         self.theme = theme
-        if let toolbarView = toolbarView as? UIHomeOnboardingHeaderView {
-            toolbarView.updateWith(theme: theme)
-        } else if let toolbarView = toolbarView as? UIExploreHeaderView {
-            toolbarView.updateWith(theme: theme)
-            exploreStickyStatusBar?.updateWith(theme: theme)
+        if toolbarView is SSOnboardingHeaderView {
+            // Dark-only header; nothing theme-dependent to refresh.
         }
         feedCollectionView?.theme = theme
         feedCollectionView?.updateFeedViewList(with: createFeedViews(), and: highlightCarouselViewState)
@@ -160,7 +159,7 @@ class FeedGridViewController: UIViewController {
     func update(viewState: FeedViewState, highlightCarouselViewState: HighlightCarouselViewState? = nil) {
         self.feedViewState = viewState
         self.highlightCarouselViewState = highlightCarouselViewState
-        topPadding = toolbarView is UIExploreHeaderView ? 0 : viewState.messageBarHeight.toCGFloat()
+        topPadding = exploreSearchState != nil ? 0 : viewState.messageBarHeight.toCGFloat()
         if let toolbarViewState = viewState.toolbar {
             updateToolbarState(toolbarViewState)
         }
@@ -188,54 +187,115 @@ class FeedGridViewController: UIViewController {
     
     private func updateToolbarState(_ toolbarState: ViewState) {
         if let toolbarState = toolbarState as? HomeOnboardingHeaderViewState {
-            (toolbarView as! UIHomeOnboardingHeaderView).updateWith(viewState: toolbarState)
+            (toolbarView as? SSOnboardingHeaderView)?.updateWith(viewState: toolbarState)
         } else if let toolbarState = toolbarState as? ExploreHeaderViewState {
-            (toolbarView as! UIExploreHeaderView).updateWith(viewState: toolbarState)
-            exploreStickyStatusBar?.updateWith(viewState: toolbarState)
+            exploreSearchState = toolbarState
         }
     }
     
+    /// Explore: the search field is part of the scrolling header (ExploreHighlightsHeaderView), so
+    /// nothing floats over the grid. Only a status-bar backdrop is pinned, fading in once photos
+    /// scroll under the clock.
     private func setupExploreHeaderView(_ toolbarState: ExploreHeaderViewState) {
-        let toolbarScrollOffsetController = scrollOffsetControllers.first
-        let toolbarView = UIExploreHeaderView(
-            render: render,
-            theme: theme,
-            viewState: toolbarState,
-            viewSpec: toolbarState.viewSpec,
-            scrollOffsetController: toolbarScrollOffsetController
-        )
-        view.addSubview(toolbarView)
-        self.toolbarView = toolbarView
-        
-        // Adjust constraints to ignore the safe area
-        toolbarView.translatesAutoresizingMaskIntoConstraints = false
+        exploreSearchState = toolbarState
+        feedCollectionView?.exploreSearchAction = { [weak self] in
+            self?.exploreSearchState?.searchOnClick()
+        }
+        let backdrop = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterialDark))
+        backdrop.contentView.backgroundColor = UIColor.ss.bg.withAlphaComponent(0.6)
+        backdrop.alpha = 0
+        backdrop.isUserInteractionEnabled = false
+        view.addSubview(backdrop)
+        backdrop.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            toolbarView.topAnchor.constraint(equalTo: view.topAnchor),
-            toolbarView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            toolbarView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+            backdrop.topAnchor.constraint(equalTo: view.topAnchor),
+            backdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            backdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            backdrop.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
         ])
-        
-        let exploreStickyStatusBar = UIExploreStatusBarView(
-            render: render,
-            theme: theme,
-            viewState: toolbarState,
-            viewSpec: toolbarState.viewSpec,
-            scrollOffsetController: toolbarScrollOffsetController
-        )
-        view.addSubview(exploreStickyStatusBar)
-        self.exploreStickyStatusBar = exploreStickyStatusBar
-        
-        exploreStickyStatusBar.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            exploreStickyStatusBar.topAnchor.constraint(equalTo: view.topAnchor),
-            exploreStickyStatusBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            exploreStickyStatusBar.trailingAnchor.constraint(equalTo: view.trailingAnchor)
-        ])
-        
-        self.view.layoutIfNeeded()
+        exploreStatusBackdrop = backdrop
+        feedCollectionView?.onScrollOffset = { [weak backdrop] y in
+            backdrop?.alpha = min(1, max(0, (y - 8) / 24))
+        }
     }
-    
+
     deinit {
         scrollToTopTask?.cancel()
+    }
+}
+
+
+/// Artist picker header ("Let's get started" / "Select 1 artist…"): dark, serif title,
+/// secondary-ink summary, left aligned. Same height as the old header so the feed spacer lines up.
+final class SSOnboardingHeaderView: UIView {
+    private let render: RenderIos
+    private var viewState: HomeOnboardingHeaderViewState
+    private let titleLabel = UILabel()
+    private let summaryLabel = UILabel()
+
+    init(render: RenderIos, viewState: HomeOnboardingHeaderViewState) {
+        self.render = render
+        self.viewState = viewState
+        super.init(frame: .zero)
+        backgroundColor = UIColor.ss.bg
+
+        titleLabel.font = SS.Typo.uiDisplay(32)
+        titleLabel.textColor = UIColor.ss.ink
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.accessibilityTraits = .header
+
+        summaryLabel.font = .systemFont(ofSize: 15)
+        summaryLabel.textColor = UIColor.ss.ink2
+        summaryLabel.numberOfLines = 2
+
+        let stack = UIStackView(arrangedSubviews: [titleLabel, summaryLabel])
+        stack.axis = .vertical
+        stack.alignment = .leading
+        stack.spacing = 6
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SSBrowse.sideMargin),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -SSBrowse.sideMargin),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -viewState.viewSpec.verticalPadding.toCGFloat()),
+            stack.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: render.windowFrame.statusBarHeight.toCGFloat())
+        ])
+        apply(viewState)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func updateWith(viewState: HomeOnboardingHeaderViewState) {
+        self.viewState = viewState
+        apply(viewState)
+    }
+
+    private func apply(_ viewState: HomeOnboardingHeaderViewState) {
+        titleLabel.text = viewState.title.string
+        summaryLabel.text = viewState.summary.string
+    }
+}
+
+
+extension UILabel {
+    /// Styles the label as a StillScenes kicker (11 pt semibold, uppercase, 0.14 em tracking, accent).
+    func ssSetKicker(_ text: String?) {
+        guard let text, !text.isEmpty else {
+            attributedText = nil
+            isHidden = true
+            return
+        }
+        isHidden = false
+        attributedText = NSAttributedString(
+            string: text.uppercased(),
+            attributes: [
+                .font: SS.Typo.uiKicker,
+                .kern: SS.Typo.kickerTracking,
+                .foregroundColor: UIColor.ss.sky
+            ]
+        )
     }
 }

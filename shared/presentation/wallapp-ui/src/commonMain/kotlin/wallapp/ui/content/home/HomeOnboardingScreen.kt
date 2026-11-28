@@ -24,6 +24,10 @@ fun HomeOnboardingScreen(
             is HomeOnboardingViewState.Success -> {
                 HomeOnboardingScreen(render, viewState, contentModifier)
             }
+
+            // Only the iPhone app draws the category grid (PlatformFeature.CategoryOnboarding);
+            // other platforms always get the artist picker above.
+            is HomeOnboardingViewState.Categories -> { }
         }
     }
 }

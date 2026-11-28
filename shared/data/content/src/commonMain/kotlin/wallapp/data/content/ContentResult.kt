@@ -1,12 +1,14 @@
 package wallapp.data.content
 
 import wallapp.content.model.Id
+import wallapp.content.model.Id.FolderId
 import wallapp.content.model.Wallpaper
 import wallapp.data.artist.Artist
 import wallapp.data.artist.ArtistState
 import wallapp.data.collection.CollectionConnectionState
 import wallapp.data.collection.CollectionState
 import wallapp.data.entitlement.EntitlementState
+import wallapp.data.folder.Folder
 import wallapp.data.folder.FolderLink
 import wallapp.data.following.FollowState
 import wallapp.data.highlight.Highlights
@@ -39,6 +41,15 @@ sealed interface ContentResult {
 
     data class ArtistsContentResult(
         val artists: List<ArtistState>?,
+    ) : ContentResult
+
+    /**
+     * Catalog v2 categories (folders with a `cat~` id, catalog order) and the picked ones' ids.
+     * [categories] is empty for catalogs without categories.
+     */
+    data class CategoriesContentResult(
+        val categories: List<Folder>,
+        val pickedIds: List<FolderId>,
     ) : ContentResult
 
     data class UnlockedCollectionsContentResult(
@@ -74,6 +85,8 @@ sealed interface ContentResult {
         val suggestedHomeContent: HomeContentResult?,
         val likedHomeContent: HomeContentResult?,
         val purchasedHomeContent: HomeContentResult?,
+        /** Titles of the categories picked in onboarding (For You's kicker); empty when none. */
+        val pickedCategoryTitles: List<String> = emptyList(),
     )
 
     data class WallpaperContentResult(

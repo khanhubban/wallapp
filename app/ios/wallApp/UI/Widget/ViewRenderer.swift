@@ -20,7 +20,7 @@ extension CommonView {
                 .frame(width: viewSpec.width.toCGFloat(), height: viewSpec.height.toCGFloat())
                 .applyClipShapes(shape)
         } else if let adViewState = viewState as? FeedAdViewState {
-            NativeAdContentView(render: render, theme: theme, maxWidth: true, fallback: adViewState.fallbackAdViewState)
+            PresetAdView(render: render, theme: theme, adViewState: adViewState.fallbackAdViewState)
                 .frame(height: FeedAdViewState.nativeAdHeight)
                 .frame(maxWidth: .infinity)
         } else if let adViewState = viewState as? AdViewState {

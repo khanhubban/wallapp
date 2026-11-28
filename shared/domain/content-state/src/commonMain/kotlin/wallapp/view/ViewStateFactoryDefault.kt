@@ -1,5 +1,6 @@
 package wallapp.view
 
+import wallapp.data.entitlement.FreeLaunch
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -82,6 +83,7 @@ import wallapp.content.state.widget.EdgeFadeViewState
 import wallapp.content.state.widget.NoDataViewState
 import wallapp.data.artist.Artist
 import wallapp.data.artist.ArtistState
+import wallapp.data.artist.hidesCredit
 import wallapp.data.collection.CollectionState
 import wallapp.data.content.ContentResult.ArtistsContentResult
 import wallapp.data.content.ContentResult.CollectionScreenContentResult
@@ -185,6 +187,9 @@ import wallapp.view.feed.FeedFormatter
 import wallapp.view.menu.MenuItemFactory
 import wallapp.view.shape.ShapeSpecFactory
 import kotlin.time.Duration
+import wallapp.content.model.Id.FolderId
+import wallapp.content.state.home.CategoryTileViewState
+import wallapp.data.folder.Folder
 
 class ViewStateFactoryDefault(
     private val viewFactory: ViewFactory,
@@ -466,8 +471,9 @@ class ViewStateFactoryDefault(
                     onChangedEvent = viewEventFactory.createReceiveNewsletter(),
                 )
             },
-            settingViewStateFactory.spacerSection,
-            restorePurchases,
+            // FreeLaunch: nothing to restore; hide the setting.
+            if (FreeLaunch.ENABLED) null else settingViewStateFactory.spacerSection,
+            if (FreeLaunch.ENABLED) null else restorePurchases,
         )
             .filterNotNull()
             .toMutableList()
@@ -587,7 +593,8 @@ class ViewStateFactoryDefault(
         val welcomeLabel = TextDisplay(strings.welcomeLabel)
         val skipLabel = TextStyleSubheading(strings.skipForNow)
 
-        val upgradeButton = if (showUpgradeButton) {
+        // FreeLaunch: never build the Join Plus button.
+        val upgradeButton = if (showUpgradeButton && !FreeLaunch.ENABLED) {
             createUpgradeButtonViewState(
                 showFullLabel = true,
                 heroSize = true,
@@ -883,6 +890,38 @@ class ViewStateFactoryDefault(
         }
     }
 
+    override fun createHomeOnboardingCategoriesViewState(
+        categories: List<Folder>,
+        pickedIds: Set<FolderId>,
+        requiredCount: Int,
+        onToggle: (FolderId) -> Unit,
+        onContinue: () -> Unit,
+    ): HomeOnboardingViewState {
+        if (categories.isEmpty()) return HomeOnboardingViewState.Loading
+
+        val tiles = categories.map { category ->
+            CategoryTileViewState(
+                id = category.id.name,
+                label = category.title,
+                coverImage = viewStateMapper.mapCategoryCoverImage(category),
+                isPicked = category.id in pickedIds,
+                onToggle = ViewEventHandler.createOnClick { onToggle(category.id) },
+            )
+        }
+        val pickedCount = categories.count { it.id in pickedIds }
+        val canContinue = pickedCount >= requiredCount
+        return HomeOnboardingViewState.Categories(
+            title = strings.pickCategoriesTitle,
+            summary = strings.pickCategoriesSummary(pickedCount, requiredCount),
+            tiles = tiles,
+            pickedCount = pickedCount,
+            requiredCount = requiredCount,
+            continueLabel = strings.`continue`,
+            canContinue = canContinue,
+            onContinue = if (canContinue) ViewEventHandler.createOnClick(onContinue) else ViewEventHandler.NoOp,
+        )
+    }
+
     private fun createExploreToolbarViewState(
         containerColor: Color,
     ): ExploreHeaderViewState {
@@ -1057,11 +1096,13 @@ class ViewStateFactoryDefault(
             )
         }
 
+        val searchPagerIds = wallpapers?.map { it.id }
         val wallpaperViews = wallpapers?.map { wallpaper ->
             viewFactory.createWallpaperFeedPreview(
                 wallpaper = wallpaper,
                 showPlusButton = wallpaper.arbitrateWallpaperPreviewShowPlusButton(),
                 showFooter = !wallpaper.arbitrateWallpaperPreviewShowPlusButton(),
+                pagerIds = searchPagerIds,
             )
         }
         val collectionViewSpec = viewSpecFactory.collectionPreviewSmallViewSpec
@@ -1263,13 +1304,22 @@ class ViewStateFactoryDefault(
             settingViewStateFactory.spacerNormal,
         )
     private val profileSettingsViewStates: List<SettingViewState>
-        get() = listOf(
-            settingViewStateFactory.spacerSmall,
-            settingViewStateFactory.settingsHeading,
-            settingViewStateFactory.themeSettingSelector,
-            settingViewStateFactory.spacerNormal,
-            settingViewStateFactory.appIconSettingSelector,
-        )
+        get() {
+            // Dark-only: no theme picker (and no spacer after it).
+            val themeSettingSelector = settingViewStateFactory.themeSettingSelector
+            // FreeLaunch: no alternate app icons in 1.0 (the old ones don't match the "Still water"
+            // icon and carry Plus-tier names). They come back with designed art in 1.1.
+            val appIconSettingSelector =
+                if (FreeLaunch.ENABLED) null else settingViewStateFactory.appIconSettingSelector
+            if (themeSettingSelector == null && appIconSettingSelector == null) return emptyList()
+            return listOfNotNull(
+                settingViewStateFactory.spacerSmall,
+                settingViewStateFactory.settingsHeading,
+                themeSettingSelector,
+                themeSettingSelector?.let { settingViewStateFactory.spacerNormal },
+                appIconSettingSelector,
+            )
+        }
     private val profileAboutViewStates: List<SettingViewState>
         get() = listOf(
             settingViewStateFactory.spacerSmall,
@@ -1277,7 +1327,8 @@ class ViewStateFactoryDefault(
             settingViewStateFactory.account,
             settingViewStateFactory.privacyPolicy,
             settingViewStateFactory.termsOfService,
-            settingViewStateFactory.openSourceLicenses,
+            // No "Licenses" row: consumer apps don't show one. The open-source list still ships
+            // in the app (OssLicensesViewModel) if it's ever needed again.
             settingViewStateFactory.appVersion,
         )
     private val profileDebugViewStates: List<SettingViewState>
@@ -1339,7 +1390,8 @@ class ViewStateFactoryDefault(
         } else {
             strings.accountSignInInstructions
         }
-        val upgradeButton = if (showPurchasePlusUi) {
+        // FreeLaunch: no Plus purchase UI in the profile header.
+        val upgradeButton = if (showPurchasePlusUi && !FreeLaunch.ENABLED) {
             menuItemFactory.createPlusButton()
         } else {
             null
@@ -1783,14 +1835,19 @@ class ViewStateFactoryDefault(
             sizedImage = SizedImage.ArtistMedium,
             imageViewSpec = imageViewSpecFactory.collectionToolbarArtistProfileImageViewSpec,
 //            eventHandler = viewEventFactory.createFollowOnly(artist.id, artistFollowState),
-            eventHandler = viewEventFactory.createNavigateToScreen(artist.id),
+            // HiddenCredit: a source-only artist ("Unsplash") has no page to open.
+            eventHandler = if (artist.hidesCredit) null else viewEventFactory.createNavigateToScreen(artist.id),
             showFollowIndicator = false,
             followState = artistFollowState
         )
 
         val title = TextDisplay(collectionState.label)
 
-        val collectionActionButtonViewState = if (activeDownloadStatus != null) {
+        val collectionActionButtonViewState = if (FreeLaunch.ENABLED) {
+            // FreeLaunch: no "Get Collection" and no "Download All" (owner request) - photos are
+            // saved one at a time from the viewer, so the header has no action button.
+            null
+        } else if (activeDownloadStatus != null) {
             createDownloadProgressCollectionButton(
                 collectionState,
                 activeDownloadStatus,
@@ -1839,7 +1896,8 @@ class ViewStateFactoryDefault(
             sizedImage = SizedImage.ArtistMedium,
             imageViewSpec = imageViewSpecFactory.collectionToolbarArtistProfileImageViewSpec,
 //            eventHandler = viewEventFactory.createFollowOnly(artist.id, artistFollowState),
-            eventHandler = viewEventFactory.createNavigateToScreen(artist.id),
+            // HiddenCredit: a source-only artist ("Unsplash") has no page to open.
+            eventHandler = if (artist.hidesCredit) null else viewEventFactory.createNavigateToScreen(artist.id),
             showFollowIndicator = false,
             followState = artistFollowState
         )
@@ -2303,6 +2361,61 @@ class ViewStateFactoryDefault(
             containerColor = searchBarContainerColor,
         )
     }
+
+    override fun createSearchSuggester(
+        metadata: List<wallapp.search.model.SearchRemixMetadata>,
+        collections: List<wallapp.data.collection.CollectionState>,
+        categories: List<Folder>,
+    ): wallapp.content.state.search.SearchSuggester {
+        if (metadata.isEmpty()) return wallapp.content.state.search.SearchSuggester.Empty
+        val photos = collections.flatMap { it.wallpapers }.associateBy { it.id }
+        val categoryById = categories.associateBy { it.id }
+        val index = wallapp.search.suggest.SearchSuggestionIndex.build(
+            metadata = metadata,
+            collections = collections.map {
+                wallapp.search.suggest.SearchSuggestionIndex.Group(it.id, it.label, it.wallpapers.size, it.wallpapers.firstOrNull()?.id)
+            },
+            categories = categories.map {
+                wallapp.search.suggest.SearchSuggestionIndex.Group(it.id, it.title, it.wallpaperIds.size, null)
+            },
+        )
+        val thumbSpec = viewSpecFactory.wallpaperPreviewViewSpecFeedSingle
+        val images = HashMap<String, ImageViewState?>()
+        fun image(s: wallapp.search.suggest.SearchSuggestion): ImageViewState? = images.getOrPut(s.normalizedLabel + s.kind) {
+            val folder = s.targetId?.let { categoryById[it] }
+            when {
+                folder != null -> viewStateMapper.mapCategoryCoverImage(folder)
+                s.coverId != null -> photos[s.coverId]?.let { viewStateMapper.mapWallpaperImage(it, thumbSpec) }
+                else -> null
+            }
+        }
+        return wallapp.content.state.search.SearchSuggester { query ->
+            index.suggest(query).map { s ->
+                wallapp.content.state.search.SearchSuggestionViewState(
+                    label = s.label,
+                    detail = when (s.kind) {
+                        wallapp.search.suggest.SearchSuggestion.Kind.Word -> if (s.photoCount == 1) "1 photo" else "${s.photoCount} photos"
+                        wallapp.search.suggest.SearchSuggestion.Kind.Collection -> "Collection"
+                        wallapp.search.suggest.SearchSuggestion.Kind.Category -> "Category"
+                    },
+                    image = image(s),
+                    searchQuery = if (s.targetId == null) s.label else null,
+                    onOpen = s.targetId?.let { viewEventFactory.createNavigateToScreen(it) },
+                )
+            }
+        }
+    }
+
+    override fun createSearchBrowseTiles(categories: List<Folder>): List<CategoryTileViewState> =
+        categories.map { category ->
+            CategoryTileViewState(
+                id = category.id.name,
+                label = category.title,
+                coverImage = viewStateMapper.mapCategoryCoverImage(category),
+                isPicked = false,
+                onToggle = viewEventFactory.createNavigateToScreen(category.id),
+            )
+        }
 
     override fun createSearchInputViewState(
         eventSink: SearchViewEventSink,

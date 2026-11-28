@@ -13,6 +13,7 @@ import wallapp.content.state.folder.FolderPreviewViewState
 import wallapp.content.state.widget.HorizontalScrollRowViewState
 import wallapp.content.state.widget.WidgetViewState
 import wallapp.data.artist.Artist
+import wallapp.data.artist.creditName
 import wallapp.data.artist.ArtistState
 import wallapp.data.collection.CollectionGroup
 import wallapp.data.collection.CollectionState
@@ -84,6 +85,7 @@ class ViewFactoryDefault(
         showPlusButton: Boolean,
         showFooter: Boolean,
         firstWallpaperId: WallpaperId?,
+        pagerIds: List<WallpaperId>?,
     ): View {
         val isSingle = wallpaper.isSingle
         val wallpaperPreviewViewSpec = if (isSingle) {
@@ -105,7 +107,7 @@ class ViewFactoryDefault(
             wallpaper,
             wallpaperPreviewViewSpec,
             viewEventFactory.createNavigateToScreen(
-                wallpaper.createWallpaperScreenArgument(firstWallpaperId = firstWallpaperId),
+                wallpaper.createWallpaperScreenArgument(firstWallpaperId = firstWallpaperId, pagerIds = pagerIds),
             ),
             viewEventFactory.createOnClickFavorite(wallpaper.id),
             onClickPlus,
@@ -280,7 +282,11 @@ class ViewFactoryDefault(
         val spacer = createWidget(menuItemFactory.createSpacer(height = 72.dp))
         val label = createWidget(
             menuItemFactory.createLabel(
-                text = TextFeedTitle("More from ${artist.name}", maxLines = 1, autoResize = true),
+                text = TextFeedTitle(
+                    artist.creditName?.let { "More from $it" } ?: "More collections",
+                    maxLines = 1,
+                    autoResize = true,
+                ),
                 contentAlignment = Alignment.Center,
                 height = 56.dp.height,
                 width = WidthFillMax(),

@@ -32,6 +32,7 @@ import wallapp.wallpaper.current.CurrentWallpaperManager
 import wallapp.wallpaper.download.WallpaperDownloadManager
 import wallapp.wallpaper.download.WallpaperDownloadState
 import wallapp.wallpaper.model.RemixIdSizeKey
+import wallapp.wallpaper.saver.WallpaperSaveOutcome
 import wallapp.wallpaper.static.StaticWallpaperManager
 import wallapp.wallpaper.static.staticWallpaperSize
 import wallapp.wallpaper.systemphotostatus.WallpaperSystemPhotoStatusManager
@@ -54,6 +55,22 @@ class WallpaperActionButtonManagerDefault(
     private val networkState: NetworkState,
     private val appConfig: AppConfig,
 ) : WallpaperActionButtonManager {
+
+    private val saveRunner = WallpaperSaveRunner(
+        wallpaperDownloadManager = wallpaperDownloadManager,
+        isOffline = {
+            val state = networkState.networkConnectionState.value
+            state == NetworkConnectionState.Disconnected || state == NetworkConnectionState.ConnectionNoInternet
+        },
+        onOffline = { appStateManager.navigateToError(ErrorScreen.Network()) },
+        onFailed = { message ->
+            // With the save toast (iOS) the toast is the whole failure UI (ruling R9: only
+            // PermissionDenied keeps a full screen); elsewhere keep the error page.
+            if (!PlatformFeature.SaveResultToast) {
+                appStateManager.navigateToError(ErrorScreen.DownloadFailed(message.orEmpty()))
+            }
+        },
+    )
 
     private val canOpenToSystemPhotosApp: Boolean
         get() = PlatformFeature.CanOpenToSystemPhotosApp
@@ -273,13 +290,18 @@ class WallpaperActionButtonManagerDefault(
                     if (staticWallpaperSize != StaticWallpaperSize.FullResolution) {
                         Log.w("Static wallpaper size must be FullResolution if the wallpaper is not unlocked.")
                     }
-                    require(remainingAds != 0) { "Remaining ads should not be 0 if the wallpaper is not unlocked" }
-                    require(showRewardAd != null) { "showRewardAd should not be null for displaying ads." }
-                    wallpaperActionButtonMapper.mapWatchRewardAdButtonState(
-                        wallpaperId = wallpaperId,
-                        remainingAds = remainingAds,
-                        showRewardAd = showRewardAd,
-                    )
+                    if (remainingAds == 0 || showRewardAd == null) {
+                        // No reward ads available (e.g. builds without an ads SDK): fail safe with
+                        // the locked/upgrade button instead of crashing or showing a dead button.
+                        Log.w("Reward ad unavailable for a locked wallpaper; showing the upgrade button.")
+                        wallpaperActionButtonMapper.mapPlusButtonState(wallpaperId)
+                    } else {
+                        wallpaperActionButtonMapper.mapWatchRewardAdButtonState(
+                            wallpaperId = wallpaperId,
+                            remainingAds = remainingAds,
+                            showRewardAd = showRewardAd,
+                        )
+                    }
                 }
             }
 
@@ -385,13 +407,18 @@ class WallpaperActionButtonManagerDefault(
                     if (staticWallpaperSize != StaticWallpaperSize.FullResolution) {
                         Log.w("Static wallpaper size must be FullResolution if the wallpaper is not unlocked.")
                     }
-                    require(remainingAds != 0) { "Remaining ads should not be 0 if the wallpaper is not unlocked" }
-                    require(showRewardAd != null) { "showRewardAd should not be null for displaying ads." }
-                    wallpaperActionButtonMapper.mapWatchRewardAdButtonState(
-                        wallpaperId = wallpaperId,
-                        remainingAds = remainingAds,
-                        showRewardAd = showRewardAd,
-                    )
+                    if (remainingAds == 0 || showRewardAd == null) {
+                        // No reward ads available (e.g. builds without an ads SDK): fail safe with
+                        // the locked/upgrade button instead of crashing or showing a dead button.
+                        Log.w("Reward ad unavailable for a locked wallpaper; showing the upgrade button.")
+                        wallpaperActionButtonMapper.mapPlusButtonState(wallpaperId)
+                    } else {
+                        wallpaperActionButtonMapper.mapWatchRewardAdButtonState(
+                            wallpaperId = wallpaperId,
+                            remainingAds = remainingAds,
+                            showRewardAd = showRewardAd,
+                        )
+                    }
                 }
             }
         }
@@ -418,21 +445,11 @@ class WallpaperActionButtonManagerDefault(
         systemPermissionManager.permissionGuardedAction(
             SystemPermissionType.SystemMedia,
             actionOnSuccess = {
-                if (networkState.networkConnectionState.value == NetworkConnectionState.Disconnected || networkState.networkConnectionState.value == NetworkConnectionState.ConnectionNoInternet) {
-                    appStateManager.navigateToError(ErrorScreen.Network())
-                    return@permissionGuardedAction
-                }
-
-                wallpaperDownloadManager.downloadStaticWallpaper(
-                    wallpaper = wallpaper,
-                    staticWallpaperSize = staticWallpaperSize,
-                ).collect {
-                    if (it is WallpaperDownloadState.Error) {
-                        appStateManager.navigateToError(ErrorScreen.DownloadFailed(it.message))
-                    }
-                }
+                // Ends once this save's outcome is known (no collector left running per tap).
+                saveRunner.run(wallpaper, staticWallpaperSize)
             },
             actionOnDenied = {
+                wallpaperDownloadManager.reportSaveOutcome(WallpaperSaveOutcome.PermissionDenied(wallpaper.id))
                 appStateManager.navigateToError(permissionSystemMediaDenied())
             }
         )

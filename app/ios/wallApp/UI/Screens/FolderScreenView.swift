@@ -54,15 +54,7 @@ struct FolderToolbarView: View {
     let theme: Theme
     let render: RenderIos
     
-    private var themeManager: ThemeManager {
-        InteropModulesIos.shared.themeManager
-    }
-    private var actualTheme: Theme {
-        theme.isLight ? themeManager.darkTheme : themeManager.lightTheme
-    }
-    
     var body: some View {
-        let backgroundColor = actualTheme.themeColors.background.toColor()
         let paddingDefault = render.defaultViewSpec.paddingDefault.toCGFloat()
         let minToolbarHeight = viewSpec.minToolbarHeight.toCGFloat()
         let maxToolbarHeight = viewSpec.maxToolbarHeight.toCGFloat()
@@ -71,7 +63,7 @@ struct FolderToolbarView: View {
             if let navigationIcon = viewState.toolbarViewState.navigationIcon {
                 BackButtonView(
                     render: render,
-                    theme: actualTheme,
+                    theme: theme,
                     menuItem: navigationIcon,
                     topPadding: paddingDefault
                 )
@@ -79,12 +71,18 @@ struct FolderToolbarView: View {
             
             VStack {
                 Spacer()
-                StyledTextView(text: viewState.name, theme: actualTheme)
+                SwiftUI.Text(viewState.name.string)
+                    .font(SS.Typo.display(30))
+                    .foregroundStyle(SS.Palette.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, SSBrowse.sideMargin)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .frame(height: maxToolbarHeight)
-        .background(backgroundColor)
+        .background(SS.Palette.bg)
     }
 }

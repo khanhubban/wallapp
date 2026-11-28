@@ -31,6 +31,7 @@ import wallapp.wallpaper.current.CurrentWallpaperManager
 import wallapp.wallpaper.download.WallpaperDownloadManager
 import wallapp.wallpaper.download.WallpaperDownloadState
 import wallapp.wallpaper.model.RemixIdSizeKey
+import wallapp.wallpaper.saver.WallpaperSaveOutcome
 import wallapp.wallpaper.static.StaticWallpaperManager
 import wallapp.wallpaper.systemphotostatus.WallpaperSystemPhotoStatusManager
 
@@ -49,6 +50,22 @@ class CollectionActionButtonManagerDefault(
     private val networkState: NetworkState,
     private val appConfig: AppConfig,
 ) : CollectionActionButtonManager {
+
+    private val saveRunner = WallpaperSaveRunner(
+        wallpaperDownloadManager = wallpaperDownloadManager,
+        isOffline = {
+            val state = networkState.networkConnectionState.value
+            state == NetworkConnectionState.Disconnected || state == NetworkConnectionState.ConnectionNoInternet
+        },
+        onOffline = { appStateManager.navigateToError(ErrorScreen.Network()) },
+        onFailed = { message ->
+            // With the save toast (iOS) the toast is the whole failure UI (ruling R9: only
+            // PermissionDenied keeps a full screen); elsewhere keep the error page.
+            if (!PlatformFeature.SaveResultToast) {
+                appStateManager.navigateToError(ErrorScreen.DownloadFailed(message.orEmpty()))
+            }
+        },
+    )
 
     private val canOpenToSystemPhotosApp: Boolean
         get() = PlatformFeature.CanOpenToSystemPhotosApp
@@ -234,21 +251,11 @@ class CollectionActionButtonManagerDefault(
         systemPermissionManager.permissionGuardedAction(
             SystemPermissionType.SystemMedia,
             actionOnSuccess = {
-                if (networkState.networkConnectionState.value == NetworkConnectionState.Disconnected || networkState.networkConnectionState.value == NetworkConnectionState.ConnectionNoInternet) {
-                    appStateManager.navigateToError(ErrorScreen.Network())
-                    return@permissionGuardedAction
-                }
-
-                wallpaperDownloadManager.downloadStaticWallpaper(
-                    wallpaper = wallpaper,
-                    staticWallpaperSize = staticWallpaperSize,
-                ).collect {
-                    if (it is WallpaperDownloadState.Error) {
-                        appStateManager.navigateToError(ErrorScreen.DownloadFailed(it.message))
-                    }
-                }
+                // Ends once this save's outcome is known (no collector left running per tap).
+                saveRunner.run(wallpaper, staticWallpaperSize)
             },
             actionOnDenied = {
+                wallpaperDownloadManager.reportSaveOutcome(WallpaperSaveOutcome.PermissionDenied(wallpaper.id))
                 appStateManager.navigateToError(permissionSystemMediaDenied())
             }
         )

@@ -53,9 +53,13 @@ class SignInViewModel(
                 toggleGlobalOverlay(true)
                 when (val signInResult = accountManager.signIn(signInMethod)) {
                     is ResultEx.Success -> {}
-                    is ResultEx.Error -> appStateManager.navigateToError(
-                        ErrorScreen.SignIn(signInResult.exception.message ?: "")
-                    )
+                    is ResultEx.Error -> {
+                        val message = signInResult.exception.message ?: ""
+                        // Closing the Apple/Google sheet is a choice, not an error: stay where we are.
+                        if (!SignInCancel.isUserCancelled(message)) {
+                            appStateManager.navigateToError(ErrorScreen.SignIn(message))
+                        }
+                    }
                 }
                 toggleGlobalOverlay(false)
             }

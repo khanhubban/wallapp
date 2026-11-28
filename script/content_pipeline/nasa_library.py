@@ -99,8 +99,12 @@ def add_to_manifest(manifest: dict, entries: list[dict], version: str, collectio
         raise ValueError(f"already in the manifest: {sorted(already)}; start from a fresh stage")
     if re.search(r"\b(official|nasa)\b", collection_label, re.I):
         raise ValueError(f"collection label {collection_label!r} could imply NASA endorsement")
+    # A later batch re-uses artists an earlier one added; listing them twice fails checkArtists().
+    known = {manifest["artist"]["id"]} | {a["id"] for a in manifest.get("artists", [])}
     artists: dict[str, dict] = {}
     for e in entries:
+        if e["artistId"] in known:
+            continue
         artists.setdefault(e["artistId"], {
             "id": e["artistId"], "label": e["credit"],
             "profileImagePath": f"media/artist/{e['artistId']}/profile.webp",

@@ -112,6 +112,16 @@ class Manifest(unittest.TestCase):
         self.assertIn("sunset", w["tags"])
         self.assertIn("earth", w["tags"])
 
+    def test_a_second_batch_does_not_repeat_artists_already_in_the_manifest(self):
+        # The first batch, as re-staged from the published catalog, already lists nasa and Don Pettit.
+        first = lib.add_to_manifest(self.base(), self.entries(), "20261104-01", "From Orbit")
+        second = [lib.wallpaper_entry("iss073e000001", "Night Lights", "city", lib.credit_for(None), True),
+                  lib.wallpaper_entry("iss073e000002", "Nile Delta", "river", lib.credit_for("Don Pettit"), False),
+                  lib.wallpaper_entry("iss073e000003", "Gulf Stream", "ocean", lib.credit_for("Jasmin Moghbeli"), False)]
+        m = lib.add_to_manifest(first, second, "20261127-01", "From Orbit")
+        self.assertEqual([a["id"] for a in m["artists"]], ["nasa", "nasa-don-pettit", "nasa-jasmin-moghbeli"])
+        self.assertEqual(m["artists"][:2], first["artists"])  # the existing entries are kept as they were
+
     def test_adding_the_same_photo_twice_is_refused(self):
         once = lib.add_to_manifest(self.base(), self.entries(), "20261104-01", "From Orbit")
         with self.assertRaises(ValueError):

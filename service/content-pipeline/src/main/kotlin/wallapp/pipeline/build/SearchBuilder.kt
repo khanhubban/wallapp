@@ -11,7 +11,7 @@ object SearchBuilder {
         val remix = m.wallpapers.map { w ->
             NetworkSearchRemixMetadata(
                 remixId = w.id,
-                artistNames = listOf(m.artist.label),
+                artistNames = listOf(m.artistOf(w).label),
                 title = w.label,
                 styles = entries(w.styles),
                 tags = entries(w.tags),
@@ -20,7 +20,7 @@ object SearchBuilder {
                 titleSuggestions = entries(listOf(w.label)),
             )
         }
-        val artist = listOf(NetworkSearchArtistMetadata(m.artist.id, entries(listOf(m.artist.label))))
+        val artist = m.allArtists.map { NetworkSearchArtistMetadata(it.id, entries(listOf(it.label))) }
         val folder = listOf(NetworkSearchFolderMetadata(m.folder.id, entries(listOf(m.folder.title))))
         return NetworkSearchMetadata(remix, artist, folder)
     }

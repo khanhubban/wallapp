@@ -18,8 +18,9 @@ object MediaMapBuilder {
             data[mediaId("${w.id}:preview")] =
                 entry(MediaEntityKind.WallpaperPreview, url(w.previewRenditionPath))
         }
-        data[mediaId("${m.artist.id}:profile")] =
-            entry(MediaEntityKind.ArtistProfile, url(m.artist.profileImagePath))
+        for (a in m.allArtists) {
+            data[mediaId("${a.id}:profile")] = entry(MediaEntityKind.ArtistProfile, url(a.profileImagePath))
+        }
         data[mediaId("${m.folder.id}:profile")] =
             entry(MediaEntityKind.FolderProfile, url(m.folder.profileImagePath))
         data[mediaId("${m.folder.id}:banner")] =

@@ -49,6 +49,8 @@ import json
 import sys
 import urllib.request
 
+from manifest_artists import artists_from, credit
+
 MEDIA_MAP_KEY = "media-1a-c-p~s"
 
 
@@ -87,15 +89,13 @@ def build(base: str, version: str) -> dict:
             sys.exit(f"{seed}: url {url} is not under {prefix}")
         return url[len(prefix):]
 
-    artist, folder = content["artists"][0], content["folders"][0]
+    # EVERY artist, not just the first: dropping one silently re-credits its wallpapers to the main artist.
+    artist, artists = artists_from(content, path_for)
+    folder = content["folders"][0]
     manifest = {
         "version": version,
         "baseUrl": base.rstrip("/"),
-        "artist": {
-            "id": artist["id"],
-            "label": artist["label"],
-            "profileImagePath": path_for(f"{artist['id']}:profile"),
-        },
+        "artist": artist,
         "folder": {
             "id": folder["id"],
             "title": folder["title"],
@@ -111,10 +111,13 @@ def build(base: str, version: str) -> dict:
                 "height": w["dlm"]["h"],
                 "downloadRenditionPath": path_for(f"{w['id']}:download"),
                 "previewRenditionPath": path_for(f"{w['id']}:preview"),
+                **credit(w, artist["id"]),
             }
             for w in content["wallpapers"]
         ],
     }
+    if artists:
+        manifest["artists"] = artists
 
     # The media map is a LinkedHashMap; its insertion order is manifest order. If content-1a listed the
     # wallpapers differently, the rebuilt JSON would differ only in entry order -- catch that here rather
@@ -122,8 +125,8 @@ def build(base: str, version: str) -> dict:
     expected = []
     for w in content["wallpapers"]:
         expected += [str(media_id(f"{w['id']}:download")), str(media_id(f"{w['id']}:preview"))]
+    expected += [str(media_id(f"{a['id']}:profile")) for a in [artist] + artists]
     expected += [
-        str(media_id(f"{artist['id']}:profile")),
         str(media_id(f"{folder['id']}:profile")),
         str(media_id(f"{folder['id']}:banner")),
     ]

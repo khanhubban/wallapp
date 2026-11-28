@@ -46,6 +46,8 @@ import os
 import sys
 import urllib.request
 
+from manifest_artists import artists_from, credit
+
 STAGING = "https://media-staging.stillscenes.app"
 PROD = "https://media.stillscenes.app"
 MEDIA_MAP_KEY = "media-1a-c-p~s"
@@ -102,15 +104,13 @@ def main() -> None:
             sys.exit(f"{seed}: url {url} is not under {prefix}")
         return url[len(prefix):]
 
-    artist, folder = content["artists"][0], content["folders"][0]
+    # EVERY artist, not just the first: dropping one silently re-credits its wallpapers to the main artist.
+    artist, artists = artists_from(content, path_for)
+    folder = content["folders"][0]
     manifest = {
         "version": args.version,
         "baseUrl": args.target_base.rstrip("/"),  # <-- selects the R2 bucket, via Main.kt bucketFor()
-        "artist": {
-            "id": artist["id"],
-            "label": artist["label"],
-            "profileImagePath": path_for(f"{artist['id']}:profile"),
-        },
+        "artist": artist,
         "folder": {
             "id": folder["id"],
             "title": folder["title"],
@@ -129,10 +129,13 @@ def main() -> None:
                 "styles": terms[w["id"]]["styles"],
                 "tags": terms[w["id"]]["tags"],
                 "colors": terms[w["id"]]["colors"],
+                **credit(w, artist["id"]),
             }
             for w in content["wallpapers"]
         ],
     }
+    if artists:
+        manifest["artists"] = artists
 
     missing_terms = [w["id"] for w in content["wallpapers"] if w["id"] not in terms]
     if missing_terms:
@@ -146,8 +149,8 @@ def main() -> None:
     paths = []
     for w in manifest["wallpapers"]:
         paths += [w["downloadRenditionPath"], w["previewRenditionPath"]]
+    paths += [a["profileImagePath"] for a in [artist] + artists]
     paths += [
-        manifest["artist"]["profileImagePath"],
         manifest["folder"]["profileImagePath"],
         manifest["folder"]["featureBannerImagePath"],
     ]
